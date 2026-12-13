@@ -304,7 +304,7 @@ async function fightL(id){
 }
 window.fightBoss=fightL;
 window.onBNA=()=>{const d=st('sofanta');if(d&&!d.met){const ev=EVENTS.find(e=>e.id==='sofanta_intro');if(ev)fireEvent(ev)}};
-window.pizzaCheck=(t,g)=>{if(/^\s*trash\s*$/i.test(String(t||''))){const d=st('grim');if(d&&!d.met){const ev=EVENTS.find(e=>e.id==='grim_intro');if(ev)fireEvent(ev,{t:String(t).trim()})}}if(/^\s*burger\s*$/i.test(String(t||''))){const d=st('dstroy');if(d&&!d.met){const ev=EVENTS.find(e=>e.id==='dstroy_intro');if(ev)fireEvent(ev)}return}const b=st('eightd');if(!b||b.met||!/^\s*pizza\s*$/i.test(String(t||'')))return;const ev=EVENTS.find(e=>e.id==='eightd_intro');if(ev)fireEvent(ev)};
+window.pizzaCheck=(t,g)=>{if(/\btrash\b/i.test(String(t||''))){const d=st('grim');if(d&&!d.met){const ev=EVENTS.find(e=>e.id==='grim_intro');if(ev)fireEvent(ev,{t:String(t).trim()})}}if(/^\s*burger\s*$/i.test(String(t||''))){const d=st('dstroy');if(d&&!d.met){const ev=EVENTS.find(e=>e.id==='dstroy_intro');if(ev)fireEvent(ev)}return}const b=st('eightd');if(!b||b.met||!/^\s*pizza\s*$/i.test(String(t||'')))return;const ev=EVENTS.find(e=>e.id==='eightd_intro');if(ev)fireEvent(ev)};
 function rush(){if(IDS.filter(i=>!BOSS[i].secret&&!BOSS[i].nem).every(i=>st(i)&&st(i).beat)&&S.boss&&S.boss.crowned)ach('boss_rush')}
 
 const oldDiss=window.dissTrack;window.dissTrack=rid=>BOSS[rid]?diss(rid):oldDiss(rid);

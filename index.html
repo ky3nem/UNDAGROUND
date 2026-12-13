@@ -123,6 +123,9 @@
 <script src="grim.js"></script>
 <script src="crew.js"></script>
 <script src="nav.js"></script>
-<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:'){const had=!!navigator.serviceWorker.controller;let done=false;
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||done)return;done=true;const g=document.getElementById('game');
+if(g&&g.classList.contains('on')){const b=document.createElement('button');b.textContent='New version ready · tap to update';b.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translateX(-50%);z-index:99999;background:#fff;color:#000;border:0;padding:10px 16px;font:700 14px sans-serif;border-radius:4px';b.onclick=()=>location.reload();document.body.appendChild(b)}else location.reload()});
+addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{}))}</script>
 </body>
 </html>
