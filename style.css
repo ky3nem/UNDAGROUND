@@ -573,3 +573,14 @@ input:focus{border-color:#fff}
 .cine .card .bossCard.sigCard small{background:var(--sc);color:#000}
 @keyframes bshake{0%,100%{transform:translate(0,0)}20%{transform:translate(-7px,4px)}40%{transform:translate(6px,-5px)}60%{transform:translate(-5px,-3px)}80%{transform:translate(5px,5px)}}
 #cnHost.bshake{animation:bshake .12s linear infinite}
+/* v9.4 boss levels and signature rewards */
+.lootBox{margin:12px 0;padding:12px 14px;border:1px solid var(--ln3,#444);background:rgba(255,255,255,.04)}
+.lootBox small{display:block;font:700 10px var(--mono,monospace);letter-spacing:.3em;text-transform:uppercase;opacity:.7}
+.lootBox>b{display:block;font-size:22px;margin:6px 0 4px;letter-spacing:.02em}
+.lootBox p{margin:6px 0 0}
+.lootPerk{padding-top:6px;border-top:1px dashed var(--ln3,#444)}
+.lootLine{margin-top:6px}
+.lvTag{display:inline-block;padding:1px 6px;margin-right:4px;background:#fff;color:#000;font:700 10px var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase}
+.lootList{display:grid;gap:8px;margin-bottom:6px}
+.lootItem{padding:10px 12px;border:1px solid var(--ln3,#444)}
+.lootItem>b{display:block}.lootItem small{display:block;opacity:.65;margin:2px 0 4px}.lootItem span{font-size:13px}

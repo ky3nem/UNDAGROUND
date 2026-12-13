@@ -26,7 +26,7 @@ window.ensureState=()=>{oldEnsure&&oldEnsure();if(!S)return;
 // your strength against him: craft first, then reputation, clout and reach
 const power=()=>clamp((S.skill+S.rep*.5+S.clout*.4+Math.min(30,Math.log10(Math.max(10,S.fans))*5))/170,.35,1.15);
 // a clash (skirmish) with Ben: his weakened aura makes him beatable
-const clash=bonus=>power()*100+rnd(-18,18)+(bonus||0)>64+(B().aura-60)*.62+rnd(-15,15);
+const clash=bonus=>power()*100+rnd(-18,18)+(bonus||0)>66+(B().aura-60)*.63+rnd(-15,15);
 function skWin(n){const b=B();b.wins++;b.aura=Math.max(55,b.aura-(n||10));ach('ben_blood');const r=ben();if(r)r.fans=Math.round(r.fans*.97)}
 function skLose(){const b=B();b.losses++;b.aura=Math.min(100,b.aura+4);const r=ben();if(r)r.fans=Math.round(r.fans*1.02)}
 const auraTxt=()=>` His aura is at <b>${Math.round(B().aura)}</b>.`;
@@ -82,20 +82,20 @@ async function bossFight(defend){
   if(fighting||!S||S.dead)return;const b=B(),r=ben();if(!r)return;fighting=true;
   try{
   b.fights++;let me=100,him=defend?88:b.aura;
-  await popup({boss:1,tag:'✶ Final boss ✶',title:defend?'Defend the crown':'THE CROWN',text:`<p>${defend?'Ben Boatson wants his crown back, live, in front of the whole underground.':'One night at the Blackout Arena: lights off, red strobes, a pit that needs medics. You against Ben Boatson, king of the underground. Three rounds. Winner runs the scene.'}</p><p>${defend?'':b.aura<100?`You've worn him down. His aura starts at <b>${Math.round(b.aura)}</b>.`:'You haven\'t landed a single clash on him. He walks in at full strength.'}</p>${bars(me,him)}`,choices:['Walk out'],sfx:'impact'});
+  await popup({boss:1,tag:'✶ Final boss · Level 5 ✶',title:defend?'Defend the crown':'THE CROWN',text:`<p>${defend?'Ben Boatson wants his crown back, live, in front of the whole underground.':'One night at the Blackout Arena: lights off, red strobes, a pit that needs medics. You against Ben Boatson, king of the underground. Three rounds. Winner runs the scene.'}</p><p>${defend?'':b.aura<100?`You've worn him down. His aura starts at <b>${Math.round(b.aura)}</b>.`:'You haven\'t landed a single clash on him. He walks in at full strength.'}</p>${bars(me,him)}`,choices:['Walk out'],sfx:'impact'});
   await runCine('ben_crown',{defend});AU.music('ben');
   // round 1: trade verses (rhythm)
   await popup({boss:1,tag:'Round 1 of 3',title:'Trade verses',text:`<p>Ben goes first: sixteen bars over blown-out synths, no breaths, the whole pit screaming along in the dark. Your turn. Hit every note.</p>${bars(me,him)}`,choices:['Grab the mic'],sfx:'crowd'});
-  const a1=await rhythmGame('Round 1 · vs Ben Boatson',{bars:8,bpm:defend?168:160});
-  const d1=Math.round((16+a1*36)*power()*.92),t1=Math.round((12+(1-a1)*24+him*.06)*1.1);him-=d1;me-=t1;
+  const a1=await rhythmGame('Round 1 · vs Ben Boatson',{bars:8,bpm:defend?172:164});
+  const d1=Math.round((16+a1*36)*power()*.88),t1=Math.round((12+(1-a1)*24+him*.06)*1.2);him-=d1;me-=t1;
   await popup({boss:1,tag:'Round 1',title:a1>.75?'Bar for bar':a1>.5?'Close round':'He ate that round',text:`<p>${a1>.75?'You matched him word for word. Ben actually nodded.':a1>.5?'Solid, not spotless. The crowd is split.':'You fumbled the second half. Ben mouthed "next" at the crowd.'}</p><p>You hit him for <b>${d1}</b>. He hit you for <b>${t1}</b>.</p>${bars(me,him)}`,choices:['Next round'],sfx:a1>.5?'good':'bad'});
   // round 2: crowd control (timing)
   if(him>0&&me>0){
     const SG=window.BOSSSIG&&BOSSSIG.ben;
     await popup({boss:1,tag:'Round 2 of 3',title:SG?SG.round:'Crowd control',text:`<p>${SG?SG.pre:'The beat cuts out. It\'s punchlines now. Land them inside the zone or the crowd turns on you.'}</p>${bars(me,him)}`,choices:[SG?SG.go:'Go a cappella'],sfx:'crowd'});
     if(SG){await runCine('ben_sig',{});window.BFX&&BFX.stop();AU.music('ben')}
-    const a2=SG&&window.bossGame?await bossGame('ben',defend?1.45:1.35):await timingGame('Round 2 · Crowd control','Land your punchlines inside the zone.',3,defend?1.45:1.35);
-    const d2=Math.round((14+a2*34)*power()*.92),t2=Math.round((10+(1-a2)*24+him*.05)*1.1);him-=d2;me-=t2;
+    const a2=SG&&window.bossGame?await bossGame('ben',defend?1.6:1.5):await timingGame('Round 2 · Crowd control','Land your punchlines inside the zone.',3,defend?1.6:1.5);
+    const d2=Math.round((14+a2*34)*power()*.88),t2=Math.round((10+(1-a2)*24+him*.05)*1.2);him-=d2;me-=t2;
     await popup({boss:1,tag:'Round 2',title:a2>.6?'The crowd flipped':'The crowd stayed with him',text:`<p>${a2>.6?'Your last line about him being scared of daylight made forty thousand people scream.':'He had a comeback for every line. The pit chanted his name over yours.'}</p><p>You hit him for <b>${d2}</b>. He hit you for <b>${t2}</b>.</p>${bars(me,him)}`,choices:['Final round'],sfx:a2>.6?'good':'bad'})}
   // round 3: your closer
   if(him>0&&me>0){
@@ -104,22 +104,24 @@ async function bossFight(defend){
     const ch=[['Run your biggest song',best?`"${best.t}" · grade ${grade(best.q)}`:'You haven\'t released anything'],['Debut a song from the vault',vb?`"${vb.t}" · grade ${grade(vb.q)} · risky`:'Your vault is empty'],guest?[`Bring out ${guest}`,'A surprise guest. Big swing.']:['Freestyle the closer','No beat. Just your skill.']];
     const i=await popup({boss:1,tag:'Round 3 of 3',title:'The closer',text:`<p>Ben closes with his biggest record. Forty thousand phones in the air. What do you close with?</p>${bars(me,him)}`,choices:ch,sfx:'crowd'});
     let d3,t3,line;
-    if(i===0){const reach=clamp(.6+S.fans/Math.max(1,r.fans),.6,1.3);d3=best?Math.round(best.q*.45*reach):6;t3=best?Math.round(Math.max(4,30-best.q*.24)):30;line=best?`The whole arena knew "${best.t}". Even his fans.`:'You had nothing to run. Silence.'}
+    if(i===0){const reach=clamp(.6+S.fans/Math.max(1,r.fans),.6,1.3);d3=best?Math.round(best.q*.45*reach):6;t3=best?Math.round(Math.max(4,30-best.q*.24)*1.2):36;line=best?`The whole arena knew "${best.t}". Even his fans.`:'You had nothing to run. Silence.'}
     else if(i===1){const q=vb?vb.q:15,hit=chance(clamp(q/100,.15,.95));d3=hit?Math.round(q*.62):Math.round(q*.15);t3=hit?6:28;if(vb){releaseSong(vb,true);vb.boost+=2.5}line=hit?`Nobody had heard "${vb.t}" before tonight. It's all anyone will talk about tomorrow.`:'New songs are a gamble. The crowd didn\'t know the words, and Ben\'s did.'}
     else if(guest){d3=fg?fg.d:30;t3=8;relAdd(fg?fg.id:guest==='Tre'?'tre':'cherry',8);line=fg?fg.line:`${guest} ran out from backstage. The roof nearly came off.`;if(fg&&fg.on)fg.on()}
-    else{d3=Math.round(S.skill*.36+rnd(-6,10));t3=Math.round(Math.max(4,26-S.skill*.16));line=S.skill>70?'Off the dome, about him, his label and his whole vampire act. Surgical.':'You ran out of words halfway. He finished your rhyme for you.'}
+    else{d3=Math.round(S.skill*.36+rnd(-6,10));t3=Math.round(Math.max(4,26-S.skill*.16)*1.2);line=S.skill>70?'Off the dome, about him, his label and his whole vampire act. Surgical.':'You ran out of words halfway. He finished your rhyme for you.'}
     him-=d3;me-=t3;
     await popup({boss:1,tag:'Round 3',title:'The closer',text:`<p>${line}</p><p>You hit him for <b>${d3}</b>. He hit you for <b>${t3}</b>.</p>${bars(me,him)}`,choices:['The judges decide'],sfx:d3>t3?'good':'bad'})}
   const win=him<=0&&me>0?true:me<=0&&him>0?false:me>=him;
   b.last=S.months;
   if(win){
     const was=b.crowned;b.crowned=1;if(defend||was)b.def++;b.aura=60;S.owned['neck:anchor']=1;S.title='King of the underground';
-    add('fans',Math.round(r.fans*.25+S.fans*.1));r.fans=Math.round(r.fans*.6);add('rep',20);add('clout',25);add('hype',20);add('mood',20);
-    const purse=Math.round(50000+S.fans*.2);S.money+=purse;relAdd(BID,15);ach('crown');if(defend)ach('crown_def');
+    // level 5 payouts, and Ben's tour (bossloot.js) the first time you take the crown
+    const RW=window.BOSSLOOT?BOSSLOOT.reward('ben',r.fans):{fans:Math.round(r.fans*.25+S.fans*.1),rep:20,clout:25,hype:20,skill:0,mult:1};
+    add('fans',RW.fans);r.fans=Math.round(r.fans*.6);add('rep',RW.rep);add('clout',RW.clout);add('hype',RW.hype);add('mood',20);if(RW.skill)add('skill',RW.skill);
+    const purse=Math.round((50000+S.fans*.2)*RW.mult);S.money+=purse;const loot=window.BOSSLOOT?BOSSLOOT.grant('ben'):'';relAdd(BID,15);ach('crown');if(defend)ach('crown_def');
     log(defend?'You defended the crown against Ben Boatson.':'You beat Ben Boatson at THE CROWN. You run the underground now.','big');
     if(window.bossKO)await bossKO('ben',true);
     await runCine('ben_win',{});
-    const w=await popup({boss:1,tag:'✶ Final boss defeated ✶',title:defend?'Still the king':'King of the underground',text:`<p>${defend?'He came for it and left with nothing. The crown stays on your head.':'Ben Boatson is dethroned. The underground has a new name at the top, and it\'s yours.'}</p><p>${usd(purse)} purse · ${fmt(S.fans)} fans · rep and clout through the roof.</p>${was||defend?'':'<p>You took his chain. The <b>iced anchor piece</b> is unlocked in your wardrobe.</p>'}`,choices:was||defend?['Continue']:['Wear his chain','Keep it in the safe'],sfx:'level'});
+    const w=await popup({boss:1,tag:'✶ Final boss defeated ✶',title:defend?'Still the king':'King of the underground',text:`<p>${defend?'He came for it and left with nothing. The crown stays on your head.':'Ben Boatson is dethroned. The underground has a new name at the top, and it\'s yours.'}</p>${loot}<p>${usd(purse)} purse · +${fmt(RW.fans)} fans · +${RW.rep} rep · +${RW.clout} clout${RW.skill?` · +${RW.skill} skill`:''}.</p>${was||defend?'':'<p>Bonus: his <b>iced anchor piece</b> is in your wardrobe.</p>'}`,choices:was||defend?['Continue']:['Wear his chain','Keep it in the safe'],sfx:'level'});
     if(!was&&!defend&&w===0){S.look.neck='anchor';refreshHome()}}
   else{
     b.losses++;b.aura=Math.min(100,b.aura+6);add('rep',-8);add('mood',-12);add('hype',-10);add('fans',Math.round(S.fans*.02));r.fans=Math.round(r.fans*1.05);relAdd(BID,-5);
@@ -215,6 +217,7 @@ window.bossSec=()=>{if(!S||!S.boss)return '';const b=S.boss,r=ben();if(!r)return
   const req=[[S.fans>=100000,`${fmt(Math.min(S.fans,100000))} / 100K fans`],[b.wins>=2,`${Math.min(b.wins,2)} / 2 wins against him`],[S.fans>=300000,'or 300K fans on your own']];
   return `<div class="shSec">Final boss</div><div class="bossBox${b.crowned?' down':''}"><div class="bbTop"><b>BEN BOATSON</b><small>${b.crowned?`Dethroned · you hold the crown${b.def?` · ${b.def} defense${b.def>1?'s':''}`:''}`:`King of the underground · ${fmt(r.fans)} fans`}</small></div>
    <div class="bossHP"><div class="bhRow boss"><span>Aura</span><i><u style="width:${clamp(b.aura,0,100)}%"></u></i><b>${Math.round(b.aura)}</b></div></div>
+   ${window.BOSSLOOT?BOSSLOOT.cardLine('ben',b.crowned):''}
    <p class="desc">${b.crowned?'He wants it back. Expect him.':b.met?`Record vs him: ${b.wins}–${b.losses}. Win clashes (diss tracks, call-outs, face-offs) to wear his aura down before the fight.`:'You haven\'t crossed paths yet. Keep climbing and he\'ll notice.'}</p>
    ${b.crowned?'':`<ul class="bossReq">${req.map(([ok,t])=>`<li class="${ok?'ok':''}">${t}</li>`).join('')}</ul>`}
    <button class="rw" data-a="boss"><span><b>${b.crowned?'Open his profile':'Challenge for the crown'}</b><small>${b.crowned?'Ben Boatson · '+LBL:w||'Ready. Winner runs the underground.'}</small></span><span class="cost">›</span></button></div>`};

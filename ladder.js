@@ -228,7 +228,7 @@ let fighting=false;
 async function fightL(id){
   if(fighting||!S||S.dead)return;const C=BOSS[id],b=st(id),r=riv(id);if(!b||!r)return;fighting=true;
   const bars=(me,him)=>`<div class="bossHP"><div class="bhRow"><span>${esc(S.stage)}</span><i><u style="width:${clamp(me,0,100)}%"></u></i><b>${Math.max(0,Math.round(me))}</b></div><div class="bhRow boss"><span>${C.n}</span><i><u style="width:${clamp(him,0,100)}%"></u></i><b>${Math.max(0,Math.round(him))}</b></div></div>`;
-  const tag=`✶ ${C.tier} ✶`;
+  const tag=`✶ ${C.tier}${C.lvl?' · Level '+C.lvl:''} ✶`;
   try{
   b.fights++;let me=100,him=b.aura;
   await popup({boss:1,tag,title:C.fight,text:`<p>${C.pitch}</p><p>${b.aura<100?`You've worn ${C.o} down. ${cap(C.p)} aura starts at <b>${Math.round(b.aura)}</b>.`:`You haven't landed a clash on ${C.o} yet. ${cap(C.s)} walks in at full strength.`}</p>${bars(me,him)}`,choices:['Walk out'],sfx:'impact'});
@@ -261,13 +261,16 @@ async function fightL(id){
   b.last=S.months;
   if(win){
     b.beat=1;b.aura=50;S.owned[C.trophy]=1;
-    add('fans',Math.round(r.fans*.2+S.fans*.08));r.fans=Math.round(r.fans*.75);add('rep',12);add('clout',14);add('hype',12);add('mood',15);
-    const purse=C.purse(S);S.money+=purse;relAdd(id,15);ach(C.ach.beat);
+    // payouts scale with the boss's level, and every boss hands over something of theirs (bossloot.js)
+    const RW=window.BOSSLOOT?BOSSLOOT.reward(id,r.fans):{fans:Math.round(r.fans*.2+S.fans*.08),rep:12,clout:14,hype:12,skill:0,mult:1};
+    add('fans',RW.fans);r.fans=Math.round(r.fans*.75);add('rep',RW.rep);add('clout',RW.clout);add('hype',RW.hype);add('mood',15);if(RW.skill)add('skill',RW.skill);
+    const purse=Math.round(C.purse(S)*RW.mult);S.money+=purse;relAdd(id,15);ach(C.ach.beat);
+    const loot=window.BOSSLOOT?BOSSLOOT.grant(id):'';
     let benTxt='';if(S.boss&&!S.boss.crowned){S.boss.aura=Math.max(55,S.boss.aura-8);benTxt=` Word travels. Somewhere in the dark, Ben Boatson just lost a little aura (<b>${Math.round(S.boss.aura)}</b>).`}
     log(`You beat ${C.n} at ${C.fight}.`,'big');
     if(window.bossKO)await bossKO(id,true);
     await runCine(id+'_win',{});
-    const w=await popup({boss:1,tag:'✶ Boss defeated ✶',title:`${C.N} DOWN`,text:`<p>${C.win}</p><p>${usd(purse)} purse · ${fmt(S.fans)} fans.${benTxt}</p><p>The <b>${C.trophyName}</b> is unlocked in your wardrobe.</p>`,choices:['Put it on','Keep it in the closet'],sfx:'level'});
+    const w=await popup({boss:1,tag:'✶ Boss defeated ✶',title:`${C.N} DOWN`,text:`<p>${C.win}</p>${loot}<p>${usd(purse)} purse · +${fmt(RW.fans)} fans · +${RW.rep} rep · +${RW.clout} clout${RW.skill?` · +${RW.skill} skill`:''}.${benTxt}</p><p>Bonus: ${C.p} <b>${C.trophyName}</b> is in your wardrobe.</p>`,choices:[`Wear the ${C.trophyName}`,'Keep it in the closet'],sfx:'level'});
     if(w===0){S.look[C.slot]=C.val;refreshHome()}
     rush()}
   else{
@@ -453,15 +456,15 @@ window.personExtra=(id,p,rows)=>{oldPE&&oldPE(id,p,rows);const C=BOSS[id];if(!C)
     else if(t==='Diss track')rows[i].fn=()=>result('Diss track',diss(id),'Beef','impact');
     else if(t==='Collab'&&!b.beat)rows[i].lock=`${cap(C.s)} doesn't feature people ${C.s} hasn't lost to`}
   rows.unshift({sec:C.tier},
-    {t:b.beat?`You beat ${C.o} at ${C.fight}`:`Challenge: ${C.fight}`,d:b.beat?`You took ${C.p} ${C.trophyName}.`:`Boss fight. Three rounds at ${C.venue}.`,lock:b.beat?'Done':why(id)||0,fn:()=>enqueue(()=>fightL(id))},
+    {t:b.beat?`You beat ${C.o} at ${C.fight}`:`Challenge: ${C.fight}`,d:b.beat?`You got ${window.BOSSLOOT?BOSSLOOT.name(id):`${C.p} ${C.trophyName}`}.`:`Level ${C.lvl||1} boss fight. Three rounds at ${C.venue}.${window.BOSSLOOT?` Win ${BOSSLOOT.name(id)}.`:''}`,lock:b.beat?'Done':why(id)||0,fn:()=>enqueue(()=>fightL(id))},
     {t:`Size ${C.o} up`,d:`Check ${C.p} aura and your record.`,e:0,fn:()=>{cine(id+'_face',{});result(C.n,`<p>${fmt((riv(id)||{}).fans||0)} fans · aura <b>${Math.round(b.aura)}</b> · your record vs ${C.o}: ${b.wins}–${b.losses}</p><p>${b.beat?`${cap(C.s)} respects you now. Mostly.`:why(id)||'Ready. Go get it.'}</p>`,C.tier,'tab')}},{sec:'Rivalry'})};
 
 // ---------- Me tab: the whole ladder ----------
 const card=id=>{const C=BOSS[id],b=st(id),r=riv(id);if(!b||!r)return '';const w=why(id);
   const req=C.gate?[[C.gate(S),`${fmt(Math.min(S.fans,C.fans))} / ${fk(C.fans)} fans`]]:[[S.fans>=C.fansLo,`${fmt(Math.min(S.fans,C.fansLo))} / ${fk(C.fansLo)} fans`],[b.wins>=1,`${Math.min(b.wins,1)} / 1 win against ${C.o}`],[S.fans>=C.fans,`or ${fk(C.fans)} fans on your own`]];
-  return `<div class="bossBox${b.beat?' down':''}"><div class="bbTop"><b>${C.N}</b><small>${C.tier} · ${b.beat?`Beaten · you took ${C.p} ${C.trophyName}`:`${C.role} · ${fmt(r.fans)} fans`}</small></div>
+  return `<div class="bossBox${b.beat?' down':''}"><div class="bbTop"><b>${C.N}</b><small>${C.tier} · ${b.beat?`Beaten · you got ${window.BOSSLOOT?BOSSLOOT.name(id):`${C.p} ${C.trophyName}`}`:`${C.role} · ${fmt(r.fans)} fans`}</small></div>
    <div class="bossHP"><div class="bhRow boss"><span>Aura</span><i><u style="width:${clamp(b.aura,0,100)}%"></u></i><b>${Math.round(b.aura)}</b></div></div>
-   ${C.extra?C.extra(b):''}<p class="desc">${b.beat?`${cap(C.s)} still talks about ${C.fight}.`:b.met?`Record vs ${C.o}: ${b.wins}–${b.losses}. ${C.nem?`Every run-in makes ${C.o} madder. The fight only opens at ${fk(C.fans)} fans.`:`Win clashes to wear ${C.p} aura down before the fight.`}`:'You haven\'t crossed paths yet. Keep climbing.'}</p>
+   ${C.extra?C.extra(b):''}${window.BOSSLOOT?BOSSLOOT.cardLine(id,b.beat):''}<p class="desc">${b.beat?`${cap(C.s)} still talks about ${C.fight}.`:b.met?`Record vs ${C.o}: ${b.wins}–${b.losses}. ${C.nem?`Every run-in makes ${C.o} madder. The fight only opens at ${fk(C.fans)} fans.`:`Win clashes to wear ${C.p} aura down before the fight.`}`:'You haven\'t crossed paths yet. Keep climbing.'}</p>
    ${b.beat?'':`<ul class="bossReq">${req.map(([ok,t])=>`<li class="${ok?'ok':''}">${t}</li>`).join('')}</ul>`}
    <button class="rw" data-a="boss" data-id="${id}"><span><b>${b.beat?`Open ${C.p} profile`:`Challenge: ${C.fight}`}</b><small>${b.beat?`${C.n} · ${C.crew}`:w||'Ready. Go get it.'}</small></span><span class="cost">›</span></button></div>`};
 const oldSec=window.bossSec;

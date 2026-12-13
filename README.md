@@ -165,3 +165,15 @@ needs it served over `https://` (or `http://localhost`):
   in the dark when the strobe hits. The secret bosses have their own too. Fights now end on
   a themed knockout splash, win or lose. All minigames work with taps, a hold button or the
   keyboard (Space, Enter, arrows).
+- **v9.4** — Boss levels and signature rewards. Every boss now has a level from 1 to 6, shown on
+  their card and at the start of the fight. Higher levels hit harder, take less damage, start
+  their signature minigame faster and push a quicker tempo in round 1. Wins pay out by level:
+  more fans, rep, clout and money the higher the boss, plus a skill bump. Each boss also hands
+  over something that's theirs, with a lasting effect, on top of their clothing piece. Sunny
+  gives you **The Slowed Tape** (a slowed version of your best song, and more streaming money
+  every month). Jolly Santuna gives you **Her Diary** (better songs, best when you're sad).
+  brickseason gives you **The Blown Speaker** (louder masters, mosh-pit tours). Ben Boatson gives
+  you **The Underworld Tour** (arena money every month while you hold the crown). shortfuze
+  leaves you **His Ring Light** and his old chat. The secret bosses have their own. Everything
+  you've won is listed under **Boss rewards** on the Me tab. Smudgo also turns up a little more
+  often.
