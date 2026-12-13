@@ -1,4 +1,4 @@
-// UNDAGROUND · 2GRIMEYY — a secret boss who only shows up after you record an F-grade song.
+// UNDAGROUND · 2GRIMEYY — a secret boss who only shows up after you name a song "trash".
 // A made-up character: everyone knows he can't rap except him. Style reference only: the loud, distorted,
 // polarizing internet sound of 2slimey. His name, crew (GRIME TIME), lines and garage are invented.
 // His theme is a clip supplied by the player (private use only). The fight is meant to be comically easy (bossloot.js: Level 0).
@@ -12,9 +12,9 @@ const meet=()=>{LD.met('grim');const b=st();if(b&&b.aura>35)b.aura=35};
 const face=(l0,l1,l2)=>()=>({l0,l1:pk(l1),l2});
 const EV=[
 {id:'grim_intro',w:0,once:1,c:s=>false,cine:'grim_intro',t:'2GRIMEYY',
- x:(s,c)=>`<p>You recorded <b>"${esc(c&&c.t||'that song')}"</b> and it came back an <b>F</b>. Ten minutes later, a DM: <i>"yo. that song is terrible. I respect it. you sound like me before I got good."</i></p><p>It's from <b>2grimeyy</b>. 1,400 fans, a green tote bag, a snakeskin shirt and an unshakeable belief that he is the greatest rapper alive. Nobody agrees. He has never noticed.</p>`,
- ch:[['"Thanks?"',s=>{meet();return 'He meant it as a compliment. Or an insult. He doesn\'t know either. "Garage. Saturday. TRIAL VERSION. Bring your worst." Secret boss unlocked.'}],
-     ['"It was bad on purpose"',s=>{meet();relAdd('grim',-3);return '"Same," he says. It is not the same. He challenges you to a battle anyway. Secret boss unlocked.'}],
+ x:(s,c)=>`<p>You named a song <b>"${esc(c&&c.t||'trash')}"</b>. Ten minutes later, a DM: <i>"yo. trash is MY word. everybody's been calling my songs that for years. I took it back. you can't just use it."</i></p><p>It's from <b>2grimeyy</b>. 1,400 fans, a green tote bag, a snakeskin shirt and an unshakeable belief that he is the greatest rapper alive. Nobody agrees. He has never noticed.</p>`,
+ ch:[['"Your word?"',s=>{meet();return 'He sends a screenshot of every comment that ever called his music trash. There are hundreds. "Garage. Saturday. TRIAL VERSION. Bring your worst." Secret boss unlocked.'}],
+     ['"It\'s just a word"',s=>{meet();relAdd('grim',-3);return '"It\'s MY word." He has been called trash more than anyone alive. He is weirdly proud of it. He challenges you to a battle. Secret boss unlocked.'}],
      ['Ask to hear his music',s=>{meet();add('mood',-3);return 'He sent nine songs. One of them is just the beat with him breathing on it. Your ears are ringing. Secret boss unlocked.'}]]},
 {id:'grim_post',w:4,cd:6,c:s=>live(),cine:'grim_face',pre:face('His story, posted at 4 AM: a ranking of the top five rappers alive.',['Number one: me. Two: me. Three: me. Four: me. Five: whoever beats me. So, me.','I\'m not cocky. I\'m accurate.','The list is final. I made it.'],'Your name isn\'t on it. Neither is anyone\'s. It\'s just him, four times, and a question mark.'),t:'Top five',
  x:()=>'<p>2grimeyy posted his "top 5 rappers alive." It\'s him four times and a question mark. 31 people liked it. 30 of them were laughing.</p>',

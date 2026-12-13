@@ -120,7 +120,7 @@ const BOSS={
   trophy:'bag:tote',slot:'bag',val:'tote',trophyName:'green tote bag',ach:{met:'gr_met',beat:'gr_beat'},
   purse:s=>40,
   tagline:'self-proclaimed greatest of all time (sources: him)',
-  intro:['A garage in the suburbs. A folding table, one speaker, a ring light pointed at the ceiling, a sign in marker: "THE ARENA."','2grimeyy. Everyone in the city knows he can\'t rap. Everyone except him.','You made a song that bad? Respect. But I\'m the king of making it sound like that. On purpose. Mostly on purpose.','His mom yells from the kitchen that dinner is in ten minutes. He pretends he didn\'t hear it.','Nobody understands my sound yet. That\'s how you know it\'s ahead of its time.'],
+  intro:['A garage in the suburbs. A folding table, one speaker, a ring light pointed at the ceiling, a sign in marker: "THE ARENA."','2grimeyy. Everyone in the city knows he can\'t rap. Everyone except him.','You named a song "trash"? That\'s MY word. People have been calling my music that for years. I took it back.','His mom yells from the kitchen that dinner is in ten minutes. He pretends he didn\'t hear it.','Nobody understands my sound yet. That\'s how you know it\'s ahead of its time.'],
   taunts:['I mixed this in the free trial. The save button is for people who make mistakes.','My beat has 47 layers. You can hear all of them. At once. Always.','Critics call me "unlistenable." That\'s a compliment if you think about it wrong.','I\'m not off beat. The beat is off me.'],
   fightWide:'TRIAL VERSION. A two-car garage, eleven people, one speaker that is already clipping. A cousin is filming on a cracked phone.',
   pitch:'TRIAL VERSION in 2grimeyy\'s garage: a folding table, one speaker turned all the way up, eleven people (four of them are his cousins), and a hand-drawn banner that says "GOAT." You against 2grimeyy. Three rounds. Nobody is worried.',
@@ -304,7 +304,7 @@ async function fightL(id){
 }
 window.fightBoss=fightL;
 window.onBNA=()=>{const d=st('sofanta');if(d&&!d.met){const ev=EVENTS.find(e=>e.id==='sofanta_intro');if(ev)fireEvent(ev)}};
-window.pizzaCheck=(t,g)=>{if(g&&grade(g.q)==='F'){const d=st('grim');if(d&&!d.met){const ev=EVENTS.find(e=>e.id==='grim_intro');if(ev)fireEvent(ev,{t:g.t})}}if(/^\s*burger\s*$/i.test(String(t||''))){const d=st('dstroy');if(d&&!d.met){const ev=EVENTS.find(e=>e.id==='dstroy_intro');if(ev)fireEvent(ev)}return}const b=st('eightd');if(!b||b.met||!/^\s*pizza\s*$/i.test(String(t||'')))return;const ev=EVENTS.find(e=>e.id==='eightd_intro');if(ev)fireEvent(ev)};
+window.pizzaCheck=(t,g)=>{if(/^\s*trash\s*$/i.test(String(t||''))){const d=st('grim');if(d&&!d.met){const ev=EVENTS.find(e=>e.id==='grim_intro');if(ev)fireEvent(ev,{t:String(t).trim()})}}if(/^\s*burger\s*$/i.test(String(t||''))){const d=st('dstroy');if(d&&!d.met){const ev=EVENTS.find(e=>e.id==='dstroy_intro');if(ev)fireEvent(ev)}return}const b=st('eightd');if(!b||b.met||!/^\s*pizza\s*$/i.test(String(t||'')))return;const ev=EVENTS.find(e=>e.id==='eightd_intro');if(ev)fireEvent(ev)};
 function rush(){if(IDS.filter(i=>!BOSS[i].secret&&!BOSS[i].nem).every(i=>st(i)&&st(i).beat)&&S.boss&&S.boss.crowned)ach('boss_rush')}
 
 const oldDiss=window.dissTrack;window.dissTrack=rid=>BOSS[rid]?diss(rid):oldDiss(rid);
