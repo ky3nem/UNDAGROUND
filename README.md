@@ -1,1 +1,167 @@
-# UNDAGROUND
+# UNDAGROUND — mobile app
+
+This folder is the complete game as an installable app (a Progressive Web App).
+Once installed, it opens full-screen from your home screen like any other app and
+works with no internet connection. Everything it needs is in this folder: the 3D
+engine, fonts, music engine and icons.
+
+## Play it or install it
+
+**Link:** https://ky3nem.github.io/UNDAGROUND/
+
+- **iPhone:** open the link in **Safari**, tap the Share button, then **Add to Home Screen**.
+- **Android:** open the link in **Chrome**, tap the ⋮ menu, then **Install app**.
+
+Open it once while online so it saves itself for offline play.
+
+## Host your own copy (about 2 minutes)
+
+The game has to be served from a web address once so your phone can install it.
+Free and easy options:
+
+**Option A: Netlify Drop (easiest, no account required to try)**
+1. On a computer, unzip `undaground-mobile.zip`.
+2. Go to https://app.netlify.com/drop and drag the `undaground-app` folder onto the page.
+3. It gives you a link like `https://something.netlify.app`. Open it on your phone.
+
+**Option B: GitHub Pages**
+1. Create a new repository and upload the contents of this folder.
+2. Settings → Pages → Deploy from branch → `main` / root.
+3. Open the `https://yourname.github.io/repo-name/` link on your phone.
+
+**Then add it to your home screen:**
+- **iPhone (Safari):** tap the Share button → **Add to Home Screen**.
+- **Android (Chrome):** tap the ⋮ menu → **Install app** (or **Add to Home screen**).
+
+Open it once while online so it can save itself for offline play. After that it
+runs in airplane mode.
+
+## Play on a computer
+
+Opening `index.html` directly also works in a desktop browser. Offline install
+needs it served over `https://` (or `http://localhost`):
+
+    cd undaground-app
+    python3 -m http.server 8000
+    # then open http://localhost:8000
+
+## Notes
+
+- Saves live on the device in the browser's storage. Deleting the app or clearing
+  site data deletes your save.
+- Sound starts after your first tap (phones block audio until then). Turn off
+  silent mode on iPhone to hear music.
+- Graphics quality is on the title screen (Graphics: …) and in the Me tab → Graphics.
+  Phones start on Medium; try High or Ultra on a strong phone, tablet or computer.
+  Retro PS2 brings back the original low-res look.
+- Mature themes can be turned off in Menu → Mature content.
+- All artists, labels and collectives in the game are fictional.
+- Background music: "KICK THE DOOR", prod. 8danBeats, a free beat posted on YouTube,
+  looped here with credit. Free beats are typically free for non-profit use only:
+  get a lease from the producer before you sell or monetize anything that uses it.
+  The original synth tracks are still on the radio (Me tab → Radio).
+- Boss theme songs, played in each boss's scenes and fights:
+  - Ben Boatson: "Promo", prod. omatbeatzz (free Ken Carson-type beat on YouTube).
+  - Sunny: pluggnb type beat, prod. luvmarko (free beat on YouTube).
+  - Jolly Santuna: a clip supplied by the player. Its source isn't identified, so
+    keep this copy private and don't share or sell it.
+- Special friend theme songs:
+  - Infantladen: free type beat, prod. xay3k (YouTube).
+  - Beamdull600: free-for-profit type beat, prod. 100K (YouTube).
+  - Webbsplurg: "crash out", prod. DJ HARMOR (free-for-profit type beat on YouTube).
+  - Beamdull600's voice line is a short clip supplied by the player from a social
+    video. Keep it private, like the Jolly Santuna theme.
+  The free-beat rules above apply to these too: credit kept, non-profit use only.
+- Smudgo (special friend, a fictional reaction streamer): his intro (thumbs-down,
+  snap zoom, name card) and its sound are recreated from a short social clip
+  supplied by the player. The sound and his theme loop are cut from that clip, so
+  keep them private like the other player-supplied clips.
+- v8.4: put up to three artists on a song; beat a boss or make a special friend to
+  unlock their theme as home music (Me tab → Background music); each character's
+  theme now plays whenever you deal with them; new come-up and big-league moves;
+  a luxury store, more cars, homes and studio upgrades; streetwear in the Archive
+  boutique; and a new studio-session minigame for recording and the beat lab.
+  All clothing text and brands are made up.
+- v8.5: two hidden characters to find on your own (no spoilers here). One of their
+  themes is a free-for-profit type beat, prod. jamxxl4 (YouTube), looped with credit;
+  the other's sound is a short clip supplied by the player, so keep it private. Also: an
+  easier studio-session game, slightly harder bosses, the original UI with an icon on
+  every activity, and a new look for the People tab and boss ladder. All names here are
+  fictional.
+- v8.6: a dozen new events with their own cinematics (power cuts, video shoots, a studio
+  fire, rooftop shows, crashes), a harder adult side behind the mature setting (18+:
+  penthouse parties, celebrity hookups, traffic stops, opps, plug debts, shrooms, raves,
+  fight nights, a subscriber page), and more music: genre mastery, songs from real life,
+  lock-in weekends, mastering, instrument lessons, open verses, secret shows, A&R
+  sessions, platinum and diamond plaques and #1 songs. Infantladen is a tomboy now.
+- v8.7: the set is a full storyline (18+, mature content on): get jumped in, put in
+  work or pay your way in; ranks from Lil homie to OG; loyalty and street cred; a homie
+  and an OG in your People tab; block videos and songs with the set; wars with a rival
+  set, funerals, a snitch deal, the set wanting a cut once you blow up, and leaving
+  clean or not. Every set, street and person is made up.
+- v8.8: a new boss on the ladder before Ben, with a free-for-profit osamason + slayr +
+  rexv2 type beat by xhj3 (YouTube) as his theme, looped with credit, and a short clip
+  supplied by the player that he sometimes plays (keep it private). Plus another hidden
+  character to find on your own, with a free-for-profit slayr + waera type beat by
+  RollieRevenge (YouTube) as his theme. New wardrobe pieces: rope twists, a double tennis
+  chain, an arcade print tee and a two-tone trucker. All names are fictional.
+- **v8.9** — Your own label is a real business now. Name it, scout talent from a scouting
+  report (which can lie), negotiate each contract's cut, then run every artist on their own
+  page: produce their sessions, drop their singles, hop on their songs, shoot their videos,
+  take them on tour, pay bonuses, change their deal or drop them. Loyalty matters: greedy
+  deals make artists restless, and unhappy ones want out. Throw label showcases, drop a
+  label tape every six months, move from a garage to an office to a label tower, take a
+  major's distribution deal or sell the whole thing. Label events come with cinematics
+  (poaching dinners, arrests, artists beefing in the parking lot, a million-fan plaque).
+  The rap battle was rebuilt for phones: full screen, pick a comeback card (flip their angle
+  for a bonus), then tap anywhere on the big pad when the ring hits the circle, with a crowd
+  meter deciding the winner. The boss timing bar is bigger and tappable too. Recording a
+  pluggnb, rage, jerk or plugg song now plays that genre's clip, from the four type-beat
+  screen recordings supplied by the player (keep them private; cropped to the video, no ads):
+  beats by luvmarko, erxmour, CraigNeedsAHug and outtafunds (YouTube). All names are fictional.
+- **v9.0** — The studio session is a new game built for phones: finish your bars by picking
+  the word that rhymes, ride your vocal level through the take (hold to push, let go to pull
+  back, stay in the moving band), then drag four faders until they glow. Beat sessions have
+  you copy a drum pattern from memory instead. Genre songs no longer show a video: the beat
+  plays with a small now-playing strip and the producer credit. Social media got its own
+  phone on top of the Social tab: four made-up apps (LOOPZ, FRAME, YAP, GLOW) with their own
+  followers, a post composer with a dozen kinds of posts, monthly trends, a feed of people you
+  know, DMs to answer (fans, producers, press, brand deals, scammers), verification, fake
+  followers that get exposed, a social media manager, and old posts that come back. Charlotte
+  is a new hometown. Plus two more hidden characters to find on your own, with themes from
+  the two screen recordings supplied by the player (keep them private): a free-for-profit
+  sofaygo + tyfontaine + its2ezzy type beat by starfinesse_ and the "EverythingK" instrumental
+  by ProdbyB3_ (YouTube). All names are fictional.
+- **v9.1** — Menus are easier to get around: menus with several sections get jump buttons at
+  the top, long menus get a search box, sub-menus have a back button to the tab you came
+  from, the open tab is marked in the dock, and Escape closes a menu. There's more energy too:
+  rows slide in, menus and popups snap open, and a hot red accent marks sections, live
+  moments and the active tab. New special friend: Recordboymax, a streamer who makes beats
+  live, brings rappers on to finish songs and hosts Song Wars. In Song Wars you get a random
+  beat, make a song in the studio game, and chat votes you against other artists, some of them
+  special characters, over three rounds. Win and you get fans, a big jump in beats and flow,
+  and the song for your vault. Embarrass yourself and you lose fans while the internet turns
+  the clip into a meme. His theme is a free-for-profit plaqueboymax x jerk type beat by
+  drippxyblue (YouTube), from the screen recording supplied by the player (keep it private).
+  New wardrobe pieces come with him: a fitted cap, a big-print tee and an iced cross with a
+  long chain. All names are fictional.
+- **v9.2** — A nemesis: **shortfuze**, a streamer and artist with a white cap worn backwards,
+  a grey zip hoodie and a permanent unimpressed face. He shows up all game long: in your
+  comments, in the front row of your shows, at the studio, at award shows, in your DMs and
+  feed, and live on stream ranting about you. Every run-in makes him angrier, and an anger
+  meter on his profile and the Me tab tracks it from "Side-eye" to "Nuclear". You can only
+  fight him (MELTDOWN, three rounds in an arena) once you have 5 million fans. Talking to him
+  or watching his live sometimes plays a recreation of the live-stream clip supplied by the
+  player (pink and purple light, chat, viewer count), with that clip's audio (keep it
+  private). His theme is a free type beat by dmntxo, from the second clip supplied by the
+  player. New wardrobe pieces: short curls, an open zip hoodie, and his backwards cap once
+  you beat him. All names are fictional.
+- **v9.3** — Every boss fight now has its own signature round. Before round 2, each boss
+  pulls their special move in a short cinematic with its own effects (slow purple smoke,
+  falling tears, a blown-out speaker strobe, a live-stream chat flooding the screen, a red
+  blackout strobe with petals and more), then you play a minigame built around that boss:
+  keep a slow pour steady, catch tears and dodge broken hearts, pump the speaker into the red
+  without blowing it, mute a crash-out in a live chat without muting the fans, tap poppies
+  in the dark when the strobe hits. The secret bosses have their own too. Fights now end on
+  a themed knockout splash, win or lose. All minigames work with taps, a hold button or the
+  keyboard (Space, Enter, arrows).

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="UNDAGROUND">
+<title>UNDAGROUND</title>
+<meta name="claude:search" content="UNDAGROUND is an underground rapper life simulator played month by month, in the style of BitLife-type life sims. You build a rapper in a clay-grey 3D model-sheet customizer, record songs, play shows, and ride out beefs, leaks, label offers and rare events, climbing a three-boss ladder of rivals to a three-round final showdown with the king of the underground, and earning three special friends with perks of their own. It looks like a grainy black-and-white night flash photo with white xerox splatter, wide sans type and chrome accents.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+<section id="boot" class="screen on">
+  <div class="bootIn">
+    <div class="logo" id="bootLogo"><span class="mark">✱</span><b>NOCTIS</b><i>interactive</i></div>
+    <button id="bootBtn" class="press">Press to start</button>
+    <p class="bootNote">Headphones recommended. Sound and music are synthesized live.</p>
+  </div>
+</section>
+
+<section id="title" class="screen">
+  <div class="host" id="tHost"></div>
+  <div class="tShade"></div>
+  <div class="tIn">
+    <h1 class="bl gameLogo">Undaground<span class="ast" aria-hidden="true">✱</span></h1>
+    <p class="tSub">a rapper life sim · from the bedroom to the main stage</p>
+    <div class="menu">
+      <button id="mNew" class="mBtn">New life</button>
+      <button id="mCont" class="mBtn">Continue</button>
+      <button id="mSound" class="mBtn small">Music: on</button>
+      <button id="mGfx" class="mBtn small">Graphics: High</button>
+    </div>
+  </div>
+  <p class="tFoot">A work of fiction. Every artist, label and collective in the game is made up. Contains mature themes (drugs, sex, violence, crime), which you can turn off in Menu.</p>
+</section>
+
+<section id="creator" class="screen">
+  <div class="cGrid">
+    <div class="cView">
+      <div class="host" id="cHost"></div>
+      <div class="rot"><button id="rotL" aria-label="Rotate left">◀</button><span>Rotate</span><button id="rotR" aria-label="Rotate right">▶</button></div>
+      <div class="cViewBar" id="cViewBar" role="toolbar" aria-label="Model view"></div>
+      <div class="cDrip" id="cDrip"></div>
+    </div>
+    <div class="cPanel">
+      <header class="cHead"><h2 class="bl" id="cTitle">Create your artist</h2></header>
+      <nav class="cTabs" id="cTabs"></nav>
+      <div class="cBody" id="cBody"></div>
+      <footer class="cFoot"><button id="cBack" class="ghost">Back</button><button id="cGo" class="cta">Begin your story</button></footer>
+    </div>
+  </div>
+</section>
+
+<section id="game" class="screen">
+  <header class="hud">
+    <div class="who"><b id="hStage"></b><span id="hReal"></span></div>
+    <div class="when"><b id="hAge"></b><span id="hDate"></span></div>
+    <div class="cash"><b id="hMoney"></b><span>bank</span></div>
+    <button id="menuBtn" class="menuBtn" aria-label="Menu, stats and settings">Menu</button>
+  </header>
+  <div class="gMain">
+    <div class="gLeft">
+      <div class="vp"><div class="host" id="gHost"></div><div class="vpTag" id="vpTag"></div><div class="vpTier" id="vpTier"></div></div>
+      <div class="nums" id="nums"></div>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="gRight">
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+  <nav class="dock">
+    <button data-tab="studio">Studio</button>
+    <button data-tab="career">Career</button>
+    <button data-tab="social">Social</button>
+    <button id="ageBtn" class="age"><span>Next month</span><small id="pips"></small></button>
+    <button data-tab="people">People</button>
+    <button data-tab="life">Life</button>
+    <button data-tab="money">Money</button>
+  </nav>
+</section>
+
+<div id="sheet" class="sheet"><div class="shIn"><header><h2 class="bl" id="shTitle"></h2><button id="shClose" class="ghost">Close</button></header><div id="shBody" class="shBody"></div></div></div>
+<div id="pop" class="pop"><div class="popIn"><div class="popTag" id="popTag"></div><h3 class="bl" id="popTitle"></h3><div id="popText" class="popText"></div><div id="popCh" class="popCh"></div></div></div>
+<div id="cine" class="cine"><div class="host" id="cnHost"></div><div class="bar top"></div><div class="bar bot"></div><div class="card" id="cnCard"></div><div class="sub" id="cnSub"></div><button id="cnSkip" class="skip">Skip ▸▸</button><div class="flash" id="cnFlash"></div></div>
+<div id="toasts"></div>
+<div class="grain"></div><div class="scan"></div>
+</div>
+<script src="three.min.js"></script>
+<script src="bgm.js"></script>
+<script src="themes.js"></script>
+<script src="audio.js"></script>
+<script src="data.js"></script>
+<script src="g3d.js"></script>
+<script src="game.js"></script>
+<script src="more.js"></script>
+<script src="story.js"></script>
+<script src="music.js"></script>
+<script src="rare.js"></script>
+<script src="boss.js"></script>
+<script src="ladder.js"></script>
+<script src="friends.js"></script>
+<script src="extras.js"></script>
+<script src="studio.js"></script>
+<script src="life.js"></script>
+<script src="label.js"></script>
+<script src="social.js"></script>
+<script src="songwars.js"></script>
+<script src="fuze.js"></script>
+<script src="bossfx.js"></script>
+<script src="nav.js"></script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body>
+</html>
