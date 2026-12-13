@@ -61,11 +61,20 @@ const FR={
   perks:['you watch him cook every night: <b>+1 beats</b> and <b>+1 flow</b> a month','he plays your songs on stream: <b>+2% fans</b> a month, and Song Wars pay out <b>double</b>, plus his <b>fitted cap</b>'],
   hang:['Six hours on his stream. He made eleven beats. Chat named every one of them.','He showed you his drum kit folder. It has four thousand kicks in it. He knows all of them by name.','You sat off camera eating wings while he judged a beat battle. He let you break the tie.','He made a beat out of you saying "nah" into the mic. It goes crazy. You hate that it goes crazy.'],
   quotes:['Chat. CHAT. We cooking.','Run it back. Run it back right now.','Who made this beat? Put the producer in the chat.','Type 1 if this a hit, type 2 if it\'s not. ...Okay chat that\'s a lot of 2s.','That\'s crazy. That\'s actually crazy.','We not leaving till this is done.'],
-  special:['Go in the booth on his stream','He makes the beat live, you write and record on stream. Song in your vault, fans, beats and flow up. Every 3 months.']}};
+  special:['Go in the booth on his stream','He makes the beat live, you write and record on stream. Song in your vault, fans, beats and flow up. Every 3 months.']},
+ scare:{n:'scaretakinn',N:'SCARETAKINN',s:'he',o:'him',p:'his',theme:'scare',sk:70,g:'plugg',cd:3,
+  role:'Special friend · next up · his own beats, his own flow',tag:'the rookie everybody says is next: beats nobody else makes, a flow nobody can copy',
+  look:{body:'m',skin:'#4a2c1c',hair:'buzz',hairCol:'#0d0b0a',hat:'flowerbeanie',hatCol:'#26232a',eyes:'specs',top:'tee',topCol:'#efefea',bottom:'cargo',botCol:'#141416',shoes:'lowtop',shoeCol:'#ecebe6',bag:'backpack',hold:'cash',beard:'goatee',ears:'studs'},
+  need:s=>s.months>=4&&s.prod>=8,needTxt:['4 months in','Beats 8+'],prog:s=>[s.months>=4,s.prod>=8],
+  gift:'hat:flowerbeanie',giftName:'flower-patch beanie',
+  perks:['you trade beats and flows every week: <b>+1 beats</b>, <b>+1 flow</b> a month and <b>+2 quality</b> on every song','his rise pulls you up with him: <b>+2% fans</b> and <b>+3 hype</b> a month, plus his <b>flower-patch beanie</b>'],
+  hang:['He played you thirty beats off his laptop. Every one sounds like a different planet. He has names for none of them.','You rode around with him counting cash he made off one show. He counted it twice. "Rookie money," he said. It was not rookie money.','He freestyled a whole verse in a pocket you didn\'t know the beat had. You asked him to do it again. He couldn\'t. He did a different one instead.','Fast food at 3 AM. He drew the next album cover on a napkin. Then he ate on the napkin.'],
+  quotes:['Rookie of the year. Write it down.','I don\'t make beats that sound like other beats.','Find the pocket nobody\'s in. Then live there.','Last month nobody knew me. Watch next month.','Every time somebody copies my flow I just make a new one.','I count it twice. Every time.'],
+  special:['Cook up with him','He builds a beat from scratch while you find a pocket on it nobody has used. Song in your vault, beats and flow up. Every 3 months.']}};
 const IDS=Object.keys(FR);
-window.FRIENDS=FR;window.FGIFT={'neck:beads':'Infantladen','top:slogantee':'Webbsplurg','neck:pearlcross':'Smudgo','neck:glove':'Solo','hat:fitted':'Recordboymax'};
-Object.assign(NPC,{infant:FR.infant.look,beam:FR.beam.look,webb:FR.webb.look,smudgo:FR.smudgo.look,solo:FR.solo.look,rbmax:FR.rbmax.look});
-Object.assign(ACH,{f_infant:'Sweet and sad',f_beam:'Nobody named Molly',f_webb:'Noticed',f_smudgo:'Certified',f_solo:'Grab your mama',f_rbmax:'Chat knows your name',sw_champ:'Song Wars champion',sw_clip:'Clipped',f_all:'Inner circle'});
+window.FRIENDS=FR;window.FGIFT={'neck:beads':'Infantladen','top:slogantee':'Webbsplurg','neck:pearlcross':'Smudgo','neck:glove':'Solo','hat:fitted':'Recordboymax','hat:flowerbeanie':'scaretakinn'};
+Object.assign(NPC,{infant:FR.infant.look,beam:FR.beam.look,webb:FR.webb.look,smudgo:FR.smudgo.look,solo:FR.solo.look,rbmax:FR.rbmax.look,scare:FR.scare.look});
+Object.assign(ACH,{f_infant:'Sweet and sad',f_beam:'Nobody named Molly',f_webb:'Noticed',f_smudgo:'Certified',f_solo:'Grab your mama',f_rbmax:'Chat knows your name',f_scare:'Next up',sw_champ:'Song Wars champion',sw_clip:'Clipped',f_all:'Inner circle'});
 const LOOKF=id=>Object.assign({},DEFLOOK,FR[id].look);
 
 // ---------- state ----------
@@ -107,17 +116,22 @@ CINE.smudgo_intro=(s,c)=>({scene:'photo',music:null,opts:{label:'',npcs:[{look:L
   return [{a:[X+.1,1.55,Z+1.5],b:[X+.08,1.55,Z+1.44],la:[X+.04,1.47,Z],d:.55,on:()=>vg(false)},
     {a:[X+.08,1.55,Z+1.44],b:[X+.07,1.55,Z+1.4],la:[X+.04,1.47,Z],d:.36,on:()=>{AU.vox&&AU.vox('smudgovox')}},
     {a:[X+.06,1.66,Z+1.02],b:[X+.05,1.67,Z+.88],la:[X+.06,1.63,Z],d:2.75,on:()=>vg(true),card:`<div class="smCard"><b>smudgo <i>✓</i></b><span>Certified Streamer</span><span>${fol} followers</span></div>`}]}});
-IDS.forEach(id=>{const C=FR[id];CINE[id+'_hang']=mkScene({scene:id==='webb'?'club':id==='smudgo'?'photo':'street',opts:{label:C.n,npcs:[{look:LOOKF(id),mode:'talk'}]},music:C.theme,
+CINE.scare_meet=mkScene({scene:'mansion',opts:{label:'A rented house, too big for one rookie',npcs:[{look:LOOKF('scare'),mode:'talk'}]},music:'scare',card:()=>vsCard('✶ Special friend ✶','SCARETAKINN',FR.scare.tag),
+  lines:()=>['A rented house with a chandelier nobody asked for. A beat is coming out of a laptop speaker that sounds like nothing you\'ve heard.','scaretakinn: "You hear that? Nobody makes that. I made that this morning."','Beanie with a little flower on it, black frames, a white tee, a backpack he never takes off, and a stack of cash he keeps counting. Every blog says he\'s next.']});
+CINE.scare_cook=mkScene({scene:'studio',opts:{label:'Cooking up',npcs:[{look:LOOKF('scare'),mode:'idle'}]},music:'scare',lines:()=>['He builds the drums first, then deletes half of them. "Space is a sound too."','scaretakinn: "Don\'t ride it like everybody. Find the pocket nobody\'s in."','You find it on the fourth try. He nods once. That\'s the whole compliment.']});
+IDS.forEach(id=>{const C=FR[id];CINE[id+'_hang']=mkScene({scene:id==='webb'?'club':id==='smudgo'?'photo':id==='scare'?'studio':'street',opts:{label:C.n,npcs:[{look:LOOKF(id),mode:'talk'}]},music:C.theme,
   lines:(s,c)=>[c.l0||`Out with ${C.n}.`,`${C.n}: "${c.l1||pk(id==='infant'&&soft()?C.quotesSoft:C.quotes)}"`,c.l2||'']})});
 
 // ---------- what they do for you ----------
-const oq=window.qBonus;window.qBonus=()=>(oq?oq():0)+(tier('infant')===2?5:tier('infant')===1?3:0);
+const oq=window.qBonus;window.qBonus=()=>(oq?oq():0)+(tier('infant')===2?5:tier('infant')===1?3:0)+(tier('scare')>=1?2:0);
 const weaken=n=>{if(S.bosses)Object.values(S.bosses).forEach(b=>{if(!b.beat)b.aura=Math.max(50,b.aura-n)});if(S.boss&&!S.boss.crowned)S.boss.aura=Math.max(55,S.boss.aura-n)};
 const oldHook=window.HOOK_month;
 window.HOOK_month=()=>{oldHook&&oldHook();if(!S)return;ensureF();
   const ti=tier('infant'),tb=tier('beam'),tw=tier('webb'),ts=tier('smudgo');
   if(ts){add('hype',ts===2?5:3);add('fans',Math.round(S.fans*(ts===2?.03:.02)));if(ts===2)add('clout',2)}
   if(ti===2)add('clout',2);
+  {const F=f('scare');if(F){if(F.fans==null)F.fans=9000;const k=rnd(.08,.16);F.fans=Math.round(F.fans*(1+k));F.up=Math.round(k*100)}}
+  const tsc=tier('scare');if(tsc){add('prod',1);add('skill',1);if(tsc===2){add('fans',Math.round(S.fans*.02));add('hype',3)}}
   const trb=tier('rbmax');if(trb){add('prod',1);add('skill',1);if(trb===2)add('fans',Math.round(S.fans*.02))}
   const tso=tier('solo');if(tso){add('rep',tso===2?5:3);if(S.rivals&&S.rivals.length){const r=pk(S.rivals);if(S.rel[r.id])relAdd(r.id,-1)}if(tso===2){add('clout',2);weaken(1)}}
   if(tb){add('mood',tb===2?8:4);if(tb===2)add('heat',-1);
@@ -128,6 +142,7 @@ window.HOOK_month=()=>{oldHook&&oldHook();if(!S)return;ensureF();
 // the surprise guest in boss fights (round 3)
 window.friendGuest=()=>{if(!S||!S.friends)return null;
   if(met('solo')&&rel('solo')>=60&&chance(.5))return {n:'Solo',id:'solo',d:32,line:'Solo walked out with eleven people behind him, pointed at the other side, then leaned into your mic: "Grab your mama." Nobody knows why. The room went insane.'};
+  if(met('scare')&&rel('scare')>=60&&chance(.4))return {n:'scaretakinn',id:'scare',d:34,line:'scaretakinn walked out, cut the beat, and played one of his own off his phone through the PA. Nobody had heard anything like it. The room lost its mind, then found it again on the drop.'};
   if(tier('webb')>=1)return {n:'Webbsplurg',id:'webb',d:42,line:'Webbsplurg walked out from backstage. The room went silent, then lost its mind.'};
   if(met('infant')&&rel('infant')>=60)return {n:'Infantladen',id:'infant',d:34,line:'Infantladen ran out and sang the hook so softly the whole room went quiet to hear her. Devastating.'};
   if(met('smudgo')&&rel('smudgo')>=60)return {n:'Smudgo',id:'smudgo',d:28,line:'Smudgo ran out filming, stopped dead center stage, threw a thumbs down at the other side, and the whole room screamed his intro.',on:()=>AU.vox&&AU.vox('smudgovox')};
@@ -148,6 +163,8 @@ function special(id){const C=FR[id];f(id).sp=S.months;let t;
   else if(id==='rbmax'){f(id).sp=S.months;cine('rbmax_booth',{});enqueue(async()=>{const sc=window.studioSession?await studioSession('In the booth · live on stream',{bars:3,mode:'song'}):.6;
       const g=makeSong({q:clamp(sc*55+S.skill*.35+FR.rbmax.sk*.25+rnd(-3,5),5,99),g:pk(['jerk','rage','pluggnb','plugg'])});const fg=Math.round(300+S.fans*(.02+sc*.05));add('fans',fg);add('prod',ri(2,4));add('skill',ri(2,4));relAdd(id,6);
       await popup({tag:'Special friend',title:'In the booth',text:`<p>"${esc2(g.t)}" (prod. Recordboymax) is in your vault. Grade ${grade(g.q)}.</p><p>${sc>.7?'Chat called it the best one of the month.':sc>.45?'Chat was split. The replays were not.':'Chat was quiet. He kept it anyway.'} +${fmt(fg)} fans.</p>`,choices:['Continue']});render();save()});return}
+  else if(id==='scare'){cine('scare_cook',{});const g=makeSong({q:clamp(S.skill*.5+S.prod*.25+C.sk*.3+rnd(-2,10),5,99),g:pk(['plugg','pluggnb','jerk','digi'])});g.p='scare';add('prod',ri(2,3));add('skill',ri(2,3));relAdd(id,6);
+    t=`"${esc2(g.t)}" (prod. scaretakinn) is in your vault. Grade ${grade(g.q)}. ${g.q>=60?'He played it back twice and said "okay. okay." That\'s a lot, from him.':'He said the beat carried you. He\'s right. You\'re still keeping it.'}`;result(C.special[0],t,'Special friend','good');return}
   else if(id==='solo'){relAdd(id,6);add('rep',6);add('clout',5);add('heat',6);weaken(3);const r=S.rivals&&S.rivals.length?pk(S.rivals):null;if(r&&S.rel[r.id])relAdd(r.id,-8);
     t=`Three hours, every side of the city. ${r?`Somehow you ended up outside ${r.n}'s studio. Solo did all the talking. ${r.n} posted a peace sign the next morning.`:'Everybody you passed nodded at you.'} On the way home: "Tell your mama I said wassup."`;
     if(MAT()&&chance(.12)&&!S.caseQ){S.caseQ={c:'disorderly conduct',sev:1,m:S.months+2};t+=' Then the blue lights. Solo ran. You did not. Court date in two months.'}}
@@ -162,6 +179,7 @@ window.personExtra=(id,p,rows)=>{oldPE&&oldPE(id,p,rows);const C=FR[id];if(!C||!
     ...(id==='infant'&&soft()?[{t:'She\'s soft on you',d:'Only you, only like this. Bigger bonds, sweeter lines.',keep:1,fn:()=>{}}]:[]),
     ...(id==='infant'&&F.dating?[{t:'Date night',d:soft()?'She planned the whole thing.':'She\'s yours, but she\'s tougher when you\'re not in the skirt.',e:1,cost:300,fn:infDate}]:[]),
     ...(id==='rbmax'?[{t:'Enter Song Wars',d:'Random beat, one hour, chat votes. Three rounds against whoever he booked.',e:2,lock:window.songWarsLock?songWarsLock():0,fn:()=>window.songWars&&songWars()}]:[]),
+    ...(id==='scare'?[{t:'His rise',d:`${fmt(F.fans||9000)} fans and climbing (+${F.up||10}% last month). Every blog has him on a "next up" list.`,right:'<span class="grade">↑</span>',keep:1,fn:()=>{}}]:[]),
     ...(id==='solo'&&S.rel.mom?[{t:'Grab your mama',d:F.mamaDone?'She asks about him every week now.':`He has asked ${F.mama||1} time${(F.mama||1)>1?'s':''}. Just do it.`,e:1,fn:grabMama}]:[]),
     {t:'Hang out',d:'Time together. Bond up, mood up.',e:1,fn:()=>hang(id)},
     {t:'Make a song together',d:`${C.n} on the song.`,e:2,lock:r<30?'Get closer first (30+)':0,fn:()=>collab(id)},
@@ -257,6 +275,19 @@ const FRIEND_EVENTS=[
      ['Pass',s=>{relAdd('smudgo',-2);return 'He sent you a thumbs down. The real one.'}]]}
 ];
 FRIEND_EVENTS.push(
+{id:'scare_meet',w:9,once:1,c:s=>!met('scare')&&FR.scare.need(s),cine:'scare_meet',t:'SCARETAKINN',
+ x:()=>'<p><b>scaretakinn</b> is the rookie every blog has on its "next up" list: he makes his own beats, and they don\'t sound like anybody else\'s. His flow is the same way. Six months ago nobody knew his name. Now he\'s counting cash in a rented house with a chandelier.</p><p>He heard one of your beats and DM\'d you: "you cook too? pull up."</p><p>He\'s a <b>special friend</b>: get close for perks.</p>',
+ ch:[['Pull up with your laptop',s=>{meet('scare',24);add('prod',2);return '"Show me what you got." You played him four beats. He skipped three. He stopped on the fourth and started rapping on it. "We\'re keeping this one."'}],
+     ['Ask how he found his flow',s=>{meet('scare',20);add('skill',2);return '"I stopped listening to everybody for a year." He means it. He showed you a pocket on the beat you never noticed. You can\'t un-hear it now.'}],
+     ['Just say congrats on the run',s=>{meet('scare',16);add('mood',3);return '"Appreciate it. It\'s the rookie year. Next year\'s the real one." He gave you a beat pack on the way out.'}]]},
+{id:'scare_list',w:4,cd:6,c:s=>met('scare'),cine:'scare_hang',pre:()=>({l0:'A big music blog just dropped its "next up" list.',l1:pk(['Rookie of the year. Write it down.','They put me at number one. I\'m putting me at number one too.','Last month nobody knew me. Look at this month.']),l2:'He\'s number one. He sent you the screenshot with no message.'}),t:'Next up',
+ x:()=>'<p>A big blog put scaretakinn at <b>number one</b> on its "next up" list. He sent you the screenshot with no message. Then: "you\'re on the next one. watch."</p>',
+ ch:[['Post him: "told y\'all"',s=>{relAdd('scare',8);add('fans',Math.round(80+s.fans*.012));return 'His fans found your page. Some of them stayed. He replied with one word: "rookie." He means it nicely.'}],
+     ['Ask him to put you on',s=>{relAdd('scare',4);if(rel('scare')>=40){add('hype',5);add('fans',Math.round(120+s.fans*.02));return 'He did. One story, your song, no caption. That was enough.'}return '"When you\'re ready." You\'re not ready yet. You know it. He knows it.'}]]},
+{id:'scare_pack',w:3,cd:8,c:s=>met('scare')&&rel('scare')>=25,cine:'scare_hang',pre:()=>({l0:'A zip file lands in your inbox. 40 beats. No names, just numbers.',l1:'Use whatever. Don\'t tell nobody where you got it.',l2:'Beat 17 is the one. You know it instantly.'}),t:'Beat pack',
+ x:()=>'<p>scaretakinn sent you a zip file: <b>40 beats</b>, no names, just numbers. "Use whatever. Don\'t tell nobody."</p>',
+ ch:[['Record on beat 17 tonight',s=>{const g=makeSong({q:clamp(s.skill*.55+FR.scare.sk*.4+rnd(-2,10),5,99),g:'plugg'});g.p='scare';relAdd('scare',5);add('skill',1);return `"${esc2(g.t)}" (prod. scaretakinn) is in your vault. Grade ${grade(g.q)}.`}],
+     ['Save the pack',s=>{S.inv.pack=(S.inv.pack||0)+1;relAdd('scare',3);return 'You kept it for later. Your next song gets a boost.'}]]},
 {id:'rbmax_meet',w:9,once:1,c:s=>!met('rbmax')&&FR.rbmax.need(s),cine:'rbmax_meet',t:'RECORDBOYMAX',
  x:()=>'<p><b>Recordboymax</b> is the streamer every underground rapper wants to be on: he makes beats live, brings rappers on to finish songs in front of forty thousand people, and hosts <b>Song Wars</b>, where artists get a random beat and one hour, and chat picks the winner. He just called you on stream.</p><p>"Song Wars is tonight. I got a spot. You in?"</p><p>He\'s a <b>special friend</b>: get close to unlock his perks.</p>',
  ch:[['Get in the bracket',s=>{meet('rbmax',26);if(window.songWars)songWars(true);return ''}],

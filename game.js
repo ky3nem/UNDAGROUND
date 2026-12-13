@@ -523,7 +523,7 @@ function openSongForm(){
       const pr=prods.find(x=>x.id===st.p);
       let q=bonus+songQ(pr.q)+(st.g===S.genre?3:-4)+(st.g===S.trend?2:0)+rel(st.p)/25+FS.reduce((a,c)=>a+c.q,0)+(FS.length>1?(FS.length-1)*2:0);
       const g=makeSong({t:cleanTxt(st.t)||songName(),g:st.g,p:st.p,q:clamp(q,3,99),feat:FS.length?featName(FS.map(c=>c.n)):null});g.fn=FS.length;
-      FS.forEach(c=>{if(c.fixed)delete S.inv.feat;else if(S.rel[c.id])relAdd(c.id,4)});if(FS.length>1)ach('posse_cut');if(window.pizzaCheck)pizzaCheck(g.t);
+      FS.forEach(c=>{if(c.fixed)delete S.inv.feat;else if(S.rel[c.id])relAdd(c.id,4)});if(FS.length>1)ach('posse_cut');if(window.pizzaCheck)pizzaCheck(g.t,g);
       add('skill',1);if(st.p!=='self')relAdd(st.p,3);else add('prod',1);
       log(`Recorded "${g.t}"${g.feat?' feat. '+g.feat:''} — ${GN(g.g)}, grade <b>${grade(g.q)}</b>.`);
       if(!S.ach.includes('first_song')){ach('first_song');cine('record',{t:g.t})}
@@ -651,7 +651,7 @@ function drawCreator(){
   }else if(crTab==='body'){
     h=cyc('Top','top',OPT.top,L.top,lockedFor)+sw('Top colour','topCol',SWATCH,L.topCol)+cyc('Bottoms','bottom',OPT.bottom,L.bottom)+sw('Bottoms colour','botCol',SWATCH,L.botCol)+cyc('Shoes','shoes',OPT.shoes,L.shoes)+sw('Shoe colour','shoeCol',SWATCH,L.shoeCol);
   }else if(crTab==='extras'){
-    h=cyc('Neck','neck',OPT.neck,L.neck,lockedFor)+cyc('Face tattoos','face',OPT.face,L.face)+cyc('Piercings','pierce',OPT.pierce,L.pierce)+cyc('Grill','grill',OPT.grill,L.grill,lockedFor)+cyc('Gloves','gloves',OPT.gloves,L.gloves)+cyc('Earrings','ears',OPT.ears,L.ears||'none')+cyc('Wrist','wrist',OPT.wrist,L.wrist||'none')+cyc('Arm tattoos','tats',OPT.tats,L.tats||'none')+cyc('Neck tattoo','ntat',OPT.ntat,L.ntat||'none');
+    h=cyc('Neck','neck',OPT.neck,L.neck,lockedFor)+cyc('Face tattoos','face',OPT.face,L.face)+cyc('Piercings','pierce',OPT.pierce,L.pierce)+cyc('Grill','grill',OPT.grill,L.grill,lockedFor)+cyc('Gloves','gloves',OPT.gloves,L.gloves)+cyc('Earrings','ears',OPT.ears,L.ears||'none')+cyc('Wrist','wrist',OPT.wrist,L.wrist||'none')+cyc('Arm tattoos','tats',OPT.tats,L.tats||'none')+cyc('Neck tattoo','ntat',OPT.ntat,L.ntat||'none')+cyc('Bag','bag',OPT.bag,L.bag||'none',lockedFor)+cyc('In hand','hold',OPT.hold,L.hold||'none');
   }else{
     h=`<p class="desc">Starting points based on what the 2025–26 underground actually wears. Tweak anything after.</p><div class="chips">${PRESETS.map((p,i)=>`<button class="chip" data-pr="${i}">${p[0]}</button>`).join('')}</div><button class="ghost" id="crShuffle">Randomize everything</button>`;
   }

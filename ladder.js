@@ -114,6 +114,27 @@ const BOSS={
   lose:'dstroyerr keeps the convention. His fans gave him a trophy shaped like a sword. He doesn\'t know where to put it.',
   diss:['SIDE QUEST','NPC ENERGY','LOW LEVEL','LAG','PAY TO WIN','TUTORIAL'],answer:['GAME OVER','RAGE QUIT','SPEEDRUN','PATCH NOTES'],
   face:['A burger spot at midnight. He\'s in a booth with three fans in full cosplay who followed him in.',['They followed me from the convention. I don\'t know them.','Do you know what "lore" is? They keep asking about my lore.','You want some fries? They bought me fries. They always buy me fries.'],'One of the fans is quietly drawing both of you.']},
+ grim:{n:'2grimeyy',N:'2GRIMEYY',s:'he',o:'him',p:'his',tier:'Secret boss',role:'Thinks he\'s the greatest rapper alive. Everyone else has heard him.',crew:'GRIME TIME',fight:'TRIAL VERSION',venue:'his mom\'s garage, which he calls "the arena"',size:'house',music:'grim',theme:'grim',scale:1,eye:1.74,secret:1,home:'the garage',
+  gate:s=>true,gateTxt:'',
+  base:5,k:.1,dm:3,hm:.15,bpm:118,spd:.6,fans:0,fansLo:0,cap:9000,
+  trophy:'bag:tote',slot:'bag',val:'tote',trophyName:'green tote bag',ach:{met:'gr_met',beat:'gr_beat'},
+  purse:s=>40,
+  tagline:'self-proclaimed greatest of all time (sources: him)',
+  intro:['A garage in the suburbs. A folding table, one speaker, a ring light pointed at the ceiling, a sign in marker: "THE ARENA."','2grimeyy. Everyone in the city knows he can\'t rap. Everyone except him.','You made a song that bad? Respect. But I\'m the king of making it sound like that. On purpose. Mostly on purpose.','His mom yells from the kitchen that dinner is in ten minutes. He pretends he didn\'t hear it.','Nobody understands my sound yet. That\'s how you know it\'s ahead of its time.'],
+  taunts:['I mixed this in the free trial. The save button is for people who make mistakes.','My beat has 47 layers. You can hear all of them. At once. Always.','Critics call me "unlistenable." That\'s a compliment if you think about it wrong.','I\'m not off beat. The beat is off me.'],
+  fightWide:'TRIAL VERSION. A two-car garage, eleven people, one speaker that is already clipping. A cousin is filming on a cracked phone.',
+  pitch:'TRIAL VERSION in 2grimeyy\'s garage: a folding table, one speaker turned all the way up, eleven people (four of them are his cousins), and a hand-drawn banner that says "GOAT." You against 2grimeyy. Three rounds. Nobody is worried.',
+  r1:'2grimeyy goes first. He starts two bars late, raps over his own hook, and finishes before the beat does. He bows. Your turn.',
+  r1r:['You won that round so hard his cousin started clapping for you.','You won that round. He thinks he won it. He\'s doing a victory lap around the car.','You somehow lost that round. He is just as shocked as you are.'],
+  r2:'2grimeyy plays his newest beat. It\'s loud. It\'s distorted. It is somehow in three keys at once. Land your punchlines inside the zone.',
+  r2r:['The garage turned on him. Even his mom, from the kitchen, said "that one was good" about your verse.','He played the beat louder. That was his whole comeback. It almost worked.'],
+  r3:'2grimeyy closes with "the song that\'s gonna change everything." He has been saying that about this song for two years. What do you close with?',
+  winCine:['The garage erupts. Eleven people. It feels like forty. His cousin is crying laughing.','2grimeyy hands you his green tote bag like it\'s a championship belt. "Keep it safe. I\'ll want it back when I win."'],
+  win:'You beat 2grimeyy in his own garage. He posted about it: "let them have this one. the real ones know." The post has four likes. Two are bots.',
+  loseCine:'2grimeyy: "See? SEE?! I told everybody!" He is texting everyone he knows. Most of them are at dinner.',
+  lose:'You lost to 2grimeyy. Somehow. He\'s printing shirts. This will come up at every family function he attends for the rest of his life.',
+  diss:['FREE TRIAL','NO SAVE','CLIPPING','GARAGE BAND','MOM\'S CAR','UNLISTENABLE','BUFFERING'],answer:['STILL THE GOAT','AHEAD OF MY TIME','YOU DON\'T GET IT','47 LAYERS'],
+  face:['A gas station at noon. He\'s showing the cashier a song on his phone. The cashier is not into it.',['You heard my new one? It\'s the hardest thing ever made. I made it last night in 20 minutes.','Real ones know. You don\'t know yet, but you will.','I don\'t need features. Features need me. Nobody\'s asked, but they need me.'],'The cashier gives you a look that says "please take him somewhere else."']},
  fuze:{n:'shortfuze',N:'SHORTFUZE',s:'he',o:'him',p:'his',tier:'Nemesis',role:'Mad at you. Only you.',crew:'NO CHILL',fight:'MELTDOWN',venue:'a sold-out arena he booked just to fight you',size:'club',music:'fuze',theme:'fuze',scale:1,eye:1.74,nem:1,home:'his ring light',
   base:70,k:.62,dm:.92,hm:1.22,bpm:150,spd:1.4,fans:5000000,fansLo:5000000,cap:9000000,
   gate:s=>s.fans>=5000000,gateTxt:'Need 5M fans. He says he doesn\'t fight anybody smaller',
@@ -158,7 +179,7 @@ const BOSS={
 const IDS=Object.keys(BOSS);
 window.BOSSES=BOSS;
 
-Object.assign(ACH,{sunny_met:'Into the Hollow',sundown:'Slowed down',jolly_met:'Dear diary',ice_out:'Teardrop',boss_rush:'Boss rush',e8_met:'Secret menu',e8_beat:'Extra hot',brick_met:'No interviews',brick_beat:'Blown out',ds_met:'Side quest',ds_beat:'Game over',sf_met:'Up next',sf_beat:'Not his year',fz_met:'Short fuse',fz_beat:'Meltdown',fz_nuke:'Nuclear'});
+Object.assign(ACH,{sunny_met:'Into the Hollow',sundown:'Slowed down',jolly_met:'Dear diary',ice_out:'Teardrop',boss_rush:'Boss rush',e8_met:'Secret menu',e8_beat:'Extra hot',brick_met:'No interviews',brick_beat:'Blown out',ds_met:'Side quest',ds_beat:'Game over',gr_met:'Free trial',gr_beat:'Mercy rule',sf_met:'Up next',sf_beat:'Not his year',fz_met:'Short fuse',fz_beat:'Meltdown',fz_nuke:'Nuclear'});
 
 // ---------- state ----------
 const oldEnsure=window.ensureState;
@@ -228,7 +249,7 @@ let fighting=false;
 async function fightL(id){
   if(fighting||!S||S.dead)return;const C=BOSS[id],b=st(id),r=riv(id);if(!b||!r)return;fighting=true;
   const bars=(me,him)=>`<div class="bossHP"><div class="bhRow"><span>${esc(S.stage)}</span><i><u style="width:${clamp(me,0,100)}%"></u></i><b>${Math.max(0,Math.round(me))}</b></div><div class="bhRow boss"><span>${C.n}</span><i><u style="width:${clamp(him,0,100)}%"></u></i><b>${Math.max(0,Math.round(him))}</b></div></div>`;
-  const tag=`✶ ${C.tier}${C.lvl?' · Level '+C.lvl:''} ✶`;
+  const tag=`✶ ${C.tier}${C.lvl!=null?' · Level '+C.lvl:''} ✶`;
   try{
   b.fights++;let me=100,him=b.aura;
   await popup({boss:1,tag,title:C.fight,text:`<p>${C.pitch}</p><p>${b.aura<100?`You've worn ${C.o} down. ${cap(C.p)} aura starts at <b>${Math.round(b.aura)}</b>.`:`You haven't landed a clash on ${C.o} yet. ${cap(C.s)} walks in at full strength.`}</p>${bars(me,him)}`,choices:['Walk out'],sfx:'impact'});
@@ -283,7 +304,7 @@ async function fightL(id){
 }
 window.fightBoss=fightL;
 window.onBNA=()=>{const d=st('sofanta');if(d&&!d.met){const ev=EVENTS.find(e=>e.id==='sofanta_intro');if(ev)fireEvent(ev)}};
-window.pizzaCheck=t=>{if(/^\s*burger\s*$/i.test(String(t||''))){const d=st('dstroy');if(d&&!d.met){const ev=EVENTS.find(e=>e.id==='dstroy_intro');if(ev)fireEvent(ev)}return}const b=st('eightd');if(!b||b.met||!/^\s*pizza\s*$/i.test(String(t||'')))return;const ev=EVENTS.find(e=>e.id==='eightd_intro');if(ev)fireEvent(ev)};
+window.pizzaCheck=(t,g)=>{if(g&&grade(g.q)==='F'){const d=st('grim');if(d&&!d.met){const ev=EVENTS.find(e=>e.id==='grim_intro');if(ev)fireEvent(ev,{t:g.t})}}if(/^\s*burger\s*$/i.test(String(t||''))){const d=st('dstroy');if(d&&!d.met){const ev=EVENTS.find(e=>e.id==='dstroy_intro');if(ev)fireEvent(ev)}return}const b=st('eightd');if(!b||b.met||!/^\s*pizza\s*$/i.test(String(t||'')))return;const ev=EVENTS.find(e=>e.id==='eightd_intro');if(ev)fireEvent(ev)};
 function rush(){if(IDS.filter(i=>!BOSS[i].secret&&!BOSS[i].nem).every(i=>st(i)&&st(i).beat)&&S.boss&&S.boss.crowned)ach('boss_rush')}
 
 const oldDiss=window.dissTrack;window.dissTrack=rid=>BOSS[rid]?diss(rid):oldDiss(rid);
@@ -456,7 +477,7 @@ window.personExtra=(id,p,rows)=>{oldPE&&oldPE(id,p,rows);const C=BOSS[id];if(!C)
     else if(t==='Diss track')rows[i].fn=()=>result('Diss track',diss(id),'Beef','impact');
     else if(t==='Collab'&&!b.beat)rows[i].lock=`${cap(C.s)} doesn't feature people ${C.s} hasn't lost to`}
   rows.unshift({sec:C.tier},
-    {t:b.beat?`You beat ${C.o} at ${C.fight}`:`Challenge: ${C.fight}`,d:b.beat?`You got ${window.BOSSLOOT?BOSSLOOT.name(id):`${C.p} ${C.trophyName}`}.`:`Level ${C.lvl||1} boss fight. Three rounds at ${C.venue}.${window.BOSSLOOT?` Win ${BOSSLOOT.name(id)}.`:''}`,lock:b.beat?'Done':why(id)||0,fn:()=>enqueue(()=>fightL(id))},
+    {t:b.beat?`You beat ${C.o} at ${C.fight}`:`Challenge: ${C.fight}`,d:b.beat?`You got ${window.BOSSLOOT?BOSSLOOT.name(id):`${C.p} ${C.trophyName}`}.`:`Level ${C.lvl!=null?C.lvl:1} boss fight. Three rounds at ${C.venue}.${window.BOSSLOOT?` Win ${BOSSLOOT.name(id)}.`:''}`,lock:b.beat?'Done':why(id)||0,fn:()=>enqueue(()=>fightL(id))},
     {t:`Size ${C.o} up`,d:`Check ${C.p} aura and your record.`,e:0,fn:()=>{cine(id+'_face',{});result(C.n,`<p>${fmt((riv(id)||{}).fans||0)} fans · aura <b>${Math.round(b.aura)}</b> · your record vs ${C.o}: ${b.wins}–${b.losses}</p><p>${b.beat?`${cap(C.s)} respects you now. Mostly.`:why(id)||'Ready. Go get it.'}</p>`,C.tier,'tab')}},{sec:'Rivalry'})};
 
 // ---------- Me tab: the whole ladder ----------

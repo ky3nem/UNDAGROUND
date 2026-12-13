@@ -3,10 +3,10 @@
 // their signature minigame runs) and how much a win pays. Each boss also hands over something that's theirs, with
 // a lasting effect, on top of the clothing piece. All names and items are made up.
 (()=>{
-const LV={sunny:1,jolly:2,brick:3,eightd:3,sofanta:3,dstroy:4,ben:5,fuze:6};
+const LV={grim:0,sunny:1,jolly:2,brick:3,eightd:3,sofanta:3,dstroy:4,ben:5,fuze:6};
 // difficulty per level: clash threshold, aura weight, your damage, their damage, minigame speed, extra tempo for round 1
 // (level 5 is Ben, tuned in boss.js)
-const DIFF={1:{base:32,k:.52,dm:1.28,hm:.86,spd:1.15,bpm:0},2:{base:46,k:.56,dm:1.1,hm:1,spd:1.25,bpm:2},3:{base:56,k:.6,dm:1,hm:1.1,spd:1.35,bpm:4},
+const DIFF={0:{base:-30,k:.05,dm:3.2,hm:.12,spd:.6,bpm:-24},1:{base:32,k:.52,dm:1.28,hm:.86,spd:1.15,bpm:0},2:{base:46,k:.56,dm:1.1,hm:1,spd:1.25,bpm:2},3:{base:56,k:.6,dm:1,hm:1.1,spd:1.35,bpm:4},
   4:{base:62,k:.62,dm:.95,hm:1.17,spd:1.45,bpm:6},6:{base:74,k:.64,dm:.86,hm:1.28,spd:1.6,bpm:10}};
 if(window.BOSSES)Object.keys(LV).forEach(id=>{const C=BOSSES[id],D=DIFF[LV[id]];if(!C)return;C.lvl=LV[id];if(D){const bpm=C.bpm;Object.assign(C,D);C.bpm=bpm+D.bpm}});
 window.BOSSLV=LV;
@@ -46,6 +46,10 @@ const LOOT={
   from:'dstroyerr\'s army of nerds, cosplayers and speedrunners finally found an artist they understand. They follow you now. He still doesn\'t get it.',
   perk:'<b>+2% fans</b> a month from the Guild, plus convention bookings: <b>extra money</b> every month.',
   give:()=>{const g=Math.round(S.fans*.03);add('fans',g);return `The Guild raided your page the same night: <b>+${fmt(g)} fans</b>.`}},
+ grim:{name:'The Participation Trophy',
+  from:'2grimeyy hands you a plastic trophy he ordered for himself. The plate says WORLD\'S BEST RAPPER. He crossed out "WORLD\'S BEST" with a marker and wrote "for now."',
+  perk:'Every time you remember beating him: <b>+3 mood</b> a month. And your F-grade songs flop softer (his fans think they\'re disses on him).',
+  give:()=>{add('mood',20);return 'You laughed about it for a whole day: <b>+20 mood</b>.'}},
  ben:{name:'The Underworld Tour',
   from:'Ben hands over his tour: the Blackout Arena dates, the all-black crowds that line up for hours, the pit that needs medics. "It\'s yours as long as the crown is."',
   perk:'While you hold the crown: <b>arena money</b>, <b>+1.5% fans</b> and <b>+3 hype</b> every month.',
@@ -79,6 +83,7 @@ window.makeSong=o=>{const g=mk(o);if(!S||!S.loot||!g)return g;let b=0;
   if(has('jolly'))b+=S.mood<45?10:4;
   if(has('brick'))b+=g.g==='rage'?8:3;
   if(has('eightd'))b+=3;
+  if(has('grim')&&g.q<30)b+=4;
   if(has('sofanta')&&S.loot.sfBeats>0){S.loot.sfBeats--;b+=12;g.sf=1;log(`"${g.t}" is on one of sofanta's shelved beats. ${S.loot.sfBeats} left.`,'good')}
   if(b)g.q=clamp(g.q+b,1,99);return g};
 // energy: the studio key
@@ -94,6 +99,7 @@ window.HOOK_month=()=>{oH&&oH();if(!S||S.dead)return;const o=ens();
   if(o.dstroy){const g=Math.round(S.fans*.02),m=Math.round(1500+S.fans*.002);add('fans',g);S.money+=m;if(chance(.3))log(`The Guild booked you at a convention panel: ${usd(m)}, +${fmt(g)} fans.`,'good')}
   if(o.ben&&crowned()){const m=Math.round(8000+S.fans*.01),g=Math.round(S.fans*.015);S.money+=m;add('fans',g);add('hype',3);log(`The Underworld Tour: ${usd(m)}, +${fmt(g)} fans. The crowds still come in all black.`,'good')}
   if(o.fuze){add('fans',Math.round(S.fans*.03));add('hype',4)}
+  if(o.grim)add('mood',3);
   if(o.brick&&(o.tprev||0)>0&&(S.tour||0)<o.tprev){const m=Math.round((5000+S.fans*.06)*.25),g=Math.round(S.fans*.02);S.money+=m;add('fans',g);log(`Mosh pits every night of the tour: +${usd(m)}, +${fmt(g)} fans.`,'good')}
   o.tprev=S.tour||0};
 

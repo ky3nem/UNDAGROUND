@@ -18,7 +18,7 @@ const fanLock=(n,txt)=>S.fans<n?`Needs ${fmt(n)} fans${txt?' · '+txt:''}`:0;
 // =====================================================================
 // 1. Everyone's theme plays whenever you deal with them
 // =====================================================================
-const THEME_OF={ben:'ben',sunny:'sunny',jolly:'jolly',infant:'infant',beam:'beam',webb:'webb',smudgo:'smudgo',eightd:'eightd',brick:'brick',dstroy:'dstroy',sofanta:'sofanta',solo:'solo',rbmax:'rbmax',fuze:'fuze'};
+const THEME_OF={ben:'ben',sunny:'sunny',jolly:'jolly',infant:'infant',beam:'beam',webb:'webb',smudgo:'smudgo',eightd:'eightd',brick:'brick',dstroy:'dstroy',grim:'grim',sofanta:'sofanta',solo:'solo',rbmax:'rbmax',scare:'scare',fuze:'fuze'};
 window.THEME_OF=THEME_OF;
 let held=null,hT=null,idle=0;
 const minigameOn=()=>!!(document.getElementById('rgC')||document.getElementById('ssC'));
@@ -42,6 +42,7 @@ const BGM=[
   {k:'eightd',n:'eightdangerous theme',by:'prod. jamxxl4',need:'???',hide:()=>!(S.bosses&&S.bosses.eightd&&S.bosses.eightd.met),ok:()=>S.bosses&&S.bosses.eightd&&S.bosses.eightd.beat},
   {k:'brick',n:'brickseason theme',by:'prod. xhj3',need:'Beat brickseason',ok:()=>S.bosses&&S.bosses.brick&&S.bosses.brick.beat},
   {k:'dstroy',n:'dstroyerr theme',by:'prod. RollieRevenge',need:'???',hide:()=>!(S.bosses&&S.bosses.dstroy&&S.bosses.dstroy.met),ok:()=>S.bosses&&S.bosses.dstroy&&S.bosses.dstroy.beat},
+  {k:'grim',n:'2grimeyy theme',by:'clip supplied by the player',need:'???',hide:()=>!(S.bosses&&S.bosses.grim&&S.bosses.grim.met),ok:()=>S.bosses&&S.bosses.grim&&S.bosses.grim.beat},
   {k:'sofanta',n:'sofanta theme',by:'prod. starfinesse_',need:'???',hide:()=>!(S.bosses&&S.bosses.sofanta&&S.bosses.sofanta.met),ok:()=>S.bosses&&S.bosses.sofanta&&S.bosses.sofanta.beat},
   {k:'infant',n:'Infantladen theme',by:'prod. xay3k',need:'Become friends with Infantladen',ok:()=>fmet('infant')},
   {k:'beam',n:'Beamdull600 theme',by:'prod. 100K',need:'Become friends with Beamdull600',ok:()=>fmet('beam')},
@@ -49,9 +50,10 @@ const BGM=[
   {k:'smudgo',n:'Smudgo intro loop',by:'clip supplied by the player',need:'Become friends with Smudgo',ok:()=>fmet('smudgo')},
   {k:'solo',n:'Solo theme',by:'prod. ProdbyB3_',need:'???',hide:()=>!fmet('solo'),ok:()=>fmet('solo')},
   {k:'rbmax',n:'Recordboymax theme',by:'prod. drippxyblue',need:'Become friends with Recordboymax',ok:()=>fmet('rbmax')},
+  {k:'scare',n:'scaretakinn theme',by:'boohavinn type beat, prod. lazermade',need:'Become friends with scaretakinn',ok:()=>fmet('scare')},
   {k:'fuze',n:'shortfuze theme',by:'prod. dmntxo',need:'Run into shortfuze',ok:()=>S.bosses&&S.bosses.fuze&&S.bosses.fuze.met}];
 const BGV=()=>BGM.filter(b=>!b.hide||!b.hide());
-window.SECRET_ACH={sf_met:1,sf_beat:1,f_solo:1,ds_met:1,ds_beat:1,e8_met:1,e8_beat:1,bruck_met:1,bruck_fire:1,bruck_trash:1};window.SECRET_LOCK={'grill:ruby':1,'hat:redbrim':1,'top:bomber':1,'neck:glove':1};
+window.SECRET_ACH={gr_met:1,gr_beat:1,sf_met:1,sf_beat:1,f_solo:1,ds_met:1,ds_beat:1,e8_met:1,e8_beat:1,bruck_met:1,bruck_fire:1,bruck_trash:1};window.SECRET_LOCK={'bag:tote':1,'grill:ruby':1,'hat:redbrim':1,'top:bomber':1,'neck:glove':1};
 function bgmOk(k){if(!k)return true;const b=BGM.find(x=>x.k===k);return !!(b&&S&&b.ok())}
 window.bgmRow=()=>{if(!S)return '';const n=BGV().filter(b=>b.ok()).length,cur=S.bgm&&BGM.find(b=>b.k===S.bgm);
   return `<button class="rw" data-a="bgm"><span><b>Background music · ${cur?cur.n:'Radio'}</b><small>${n}/${BGV().length} themes unlocked · beat bosses and make special friends to unlock more</small></span><span class="cost">pick ›</span></button>`};

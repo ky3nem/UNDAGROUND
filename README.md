@@ -213,3 +213,18 @@ needs it served over `https://` (or `http://localhost`):
   other parent, their siblings and Uncle Tre. If you're still alive you show up in their
   story; if not, they might find your unreleased songs. The trophy case keeps a family tree
   across generations.
+- **v9.7** — Link up with the crew, a new special friend and a secret. **Link up with the
+  crew** (Life tab): pick two to four people (special friends, Tre, your partner, Cherry,
+  even bosses you made peace with) and do something together: a studio night where everyone
+  gets a verse on one posse cut, a cypher, a night out, a road trip, a pickup game, a content
+  day or a cookout. Everybody shows up in the cinematic, every relationship moves, people
+  bond with each other, and some of them bring their own chaos. The group chat also makes
+  plans for you sometimes. **scaretakinn** is a new special friend: the rookie every blog
+  calls "next up", with beats that don't sound like anyone else's and a flow nobody can copy.
+  His perks build your beats and flow, his rise is tracked on his profile, and his special is
+  cooking up a song from scratch together. His theme is a free-for-profit type beat, prod.
+  lazermade (from a clip supplied by the player, keep it private). Somewhere out there is
+  also a secret boss. You'll know him when you hear him. New wardrobe pieces: a big curly
+  mop, black frames, a snakeskin overshirt, a flower-patch beanie, and two new slots, a bag
+  (green tote or backpack) and something in your hand (a stack of cash). All names are
+  fictional.

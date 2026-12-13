@@ -107,6 +107,8 @@ const TR={
   solo:{name:'EverythingK instrumental (prod. ProdbyB3_) · Solo theme',sample:1,src:'solo',bpm:150,gain:1.45},
   rbmax:{name:'jerk type beat (prod. drippxyblue) · Recordboymax theme',sample:1,src:'rbmax',bpm:179,gain:1.0},
   fuze:{name:'type beat (prod. dmntxo) · shortfuze theme',sample:1,src:'fuze',bpm:169,gain:1.3},
+  grim:{name:'2grimeyy theme (clip supplied by the player)',sample:1,src:'grim',bpm:153,gain:.3},
+  scare:{name:'boohavinn type beat (prod. lazermade) · scaretakinn theme',sample:1,src:'scare',bpm:127,gain:.3},
   dstroy:{name:'type beat (prod. RollieRevenge) · dstroyerr theme',sample:1,src:'dstroy',bpm:153,gain:2.6},
   vamp:{name:'VAMPIRE MASS',bpm:150,key:54,b:30,chords:[[0,3,7],[0,3,7],[-4,0,3],[-2,2,5]],
     lead:[12,0,7,0,15,0,7,12,19,0,15,0,12,10,7,3],leadI:'saw',kick:[0,10],snr:[8],clap:false,hats:'roll',

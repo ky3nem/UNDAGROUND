@@ -23,6 +23,7 @@ const SIG={
  dstroy:{move:'COMBO BREAKER',round:'Game over',go:'Pick up the controller',pre:'The convention screen switches to a fighting-game HUD with your name on it, and dstroyerr\'s fans start yelling button combos. Enter them before the timer runs out.',line:'dstroyerr: "Why are they yelling button inputs. Why do they KNOW them."',mode:'dance',cam:'side',ko:['GAME OVER','K.O.'],col:'#2affb0'},
  sofanta:{move:'COUNTDOWN',round:'Drop date',go:'Watch the clock',pre:'sofanta puts his album countdown on the big screen. "When it hits zero, it drops." Stop it on exactly zero and the room is yours. The clock goes dark before it gets there.',line:'sofanta: "Any second now. For real this time."',mode:'pose',cam:'flash',ko:['ALBUM DELAYED','MY YEAR'],col:'#ffd36e'},
  fuze:{move:'CRASH OUT',round:'Meltdown',go:'Moderate the chat',pre:'shortfuze goes live in the middle of the battle and the arena screen turns into his chat. Mute his all-caps crash-outs before they hit the top. Don\'t mute your own fans.',line:'shortfuze: "I\'M NOT CRASHING OUT. I\'M INFORMING."',mode:'thumbsdown',cam:'phone',ko:['STREAM ENDED','CRASHED OUT'],col:'#fe2c55'},
+ grim:{move:'FREE TRIAL',round:'Trial version',go:'Find the plug',pre:'2grimeyy plays "the beat that\'s gonna change everything" off a laptop that says TRIAL VERSION in red. The speaker is clipping so hard the garage door is rattling. Somebody has to unplug it.',line:'2grimeyy: "Forty-seven layers. You can hear every single one. At the same time."',mode:'dance',cam:'close',ko:['UNPLUGGED','HE WON?? HOW'],col:'#5bd16a'},
  ben:{move:'BLACKOUT',round:'Blackout',go:'Find the poppies',pre:'Ben kills every light in the Blackout Arena. Only the red strobe is left. When it flashes, tap the black poppies before it goes dark again.',line:'Ben Boatson: "Lights out. Let\'s see what you got in the dark."',mode:'perform',cam:'dark',ko:['CROWN TAKEN','LONG LIVE THE KING'],col:'#e0202e'}
 };
 window.BOSSSIG=SIG;
@@ -202,6 +203,18 @@ fuze:{title:'Meltdown',help:'Tap his ALL-CAPS crash-outs to mute them before the
    if(m.dead&&!m.gone){x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(m.x+4,m.y-4);x.lineTo(m.x+m.w-4,m.y-4);x.stroke()}x.restore()});
   if(s.gl>0)for(let i=0;i<6;i++){const y=rnd(0,H),h=rnd(4,16);x.drawImage(x.canvas,0,y*x.canvas.height/H,x.canvas.width,h*x.canvas.height/H,rnd(-14,14),y,W,h)}
   T(x,`🔇 ${s.muted}`,14,H-12,14,'#fff',{a:'left',f:PIX,w:400})}},
+// 2grimeyy: his beat is clipping so hard somebody has to unplug it. That's the whole round.
+grim:{title:'Trial version',help:'His beat is clipping so hard the garage door is rattling. Tap the plug (or the button). That\'s it. That\'s the round.',btn:'UNPLUG IT',dur:0,
+ init:s=>{s.pull=0;s.w=0;s.bars=Array.from({length:24},()=>1)},
+ down:s=>{if(s.pull)return;s.pull=1;s.w=1.3;s.say('SILENCE');snd('cash')},
+ update:(s,dt)=>{if(!s.pull){s.bars=s.bars.map(()=>.75+Math.random()*.25);if(s.t>6){s.pull=1;s.w=1.3;s.say('HIS MOM UNPLUGGED IT');snd('cash')}}else{s.bars=s.bars.map(b=>b*.8);s.w-=dt;if(s.w<=0)s.done=true}},
+ score:s=>1,
+ draw:(x,s)=>{x.fillStyle=s.pull?'#0c140e':'#1a0606';x.fillRect(0,0,W,H);if(!s.pull&&Math.random()<.5)x.translate(rnd(-3,3),rnd(-2,2));
+  s.bars.forEach((b,i)=>{const h=b*120;x.fillStyle=b>.9?'#ff2a3c':'#5bd16a';x.fillRect(20+i*13.5,150-h/2,9,h)});
+  x.fillStyle='#ff2a3c';x.fillRect(20,86,320,3);x.fillRect(20,211,320,3);T(x,s.pull?'':'CLIPPING',W/2,74,14,'#ff2a3c',{f:PIX,w:400});
+  x.fillStyle='#111';rr(x,92,232,176,44,6);x.fill();x.strokeStyle='#333';x.stroke();T(x,'TRIAL VERSION · SAVE DISABLED',W/2,254,12,'#ff5a5a',{f:PIX,w:400});
+  x.fillStyle=s.pull?'#666':'#e8e6e0';x.fillRect(296,256+(s.pull?14:0),16,22);x.fillRect(299,248+(s.pull?14:0),3,8);x.fillRect(306,248+(s.pull?14:0),3,8);
+  T(x,'2GRIMEYY · 47 LAYERS',W/2,24,16,'#5bd16a',{f:PIX,w:400})}},
 // Ben Boatson: lights out, tap the poppies in the red strobe
 ben:{title:'Blackout',help:'Lights out. When the red strobe hits, tap the black poppies before it goes dark again.',dur:12,
  init:s=>{s.p=[];s.next=.4;s.tot=0;s.hit=0;s.miss=0;s.str=0},
@@ -238,9 +251,10 @@ const SPAWN={
  dstroy:(w,h)=>({k:'px',x:rnd(0,w),y:rnd(0,h),vx:0,vy:rnd(-30,30),r:pk([8,12,16]),c:pk(['#2affb0','#ff4fc8','#7fe0ff','#ffd36e']),life:rnd(.3,.9)}),
  sofanta:(w,h)=>Math.random()<.5?{k:'digit',x:rnd(0,w),y:-30,vx:0,vy:rnd(80,160),r:rnd(22,46),t:String(ri(0,9))}:{k:'conf',x:rnd(0,w),y:-10,vx:rnd(-40,40),vy:rnd(120,240),r:rnd(4,8),c:pk(['#ffd36e','#fff','#ff8fc8']),rot:rnd(0,6),vr:rnd(-8,8)},
  fuze:(w,h)=>({k:'chat',x:rnd(8,Math.max(8,w-300)),y:h+20,vx:0,vy:rnd(-160,-90),t:pk(FZ_HIS),r:16}),
+ grim:(w,h)=>({k:'note',x:rnd(0,w),y:-30,vx:rnd(-60,60),vy:rnd(90,220),r:rnd(20,40),rot:rnd(-1,1),vr:rnd(-6,6),t:pk(['♪','♫','?!','♬','L'])}),
  ben:(w,h)=>({k:'petal',x:rnd(0,w),y:-20,vx:rnd(-40,40),vy:rnd(60,140),r:rnd(8,14),rot:rnd(0,6),vr:rnd(-3,3)})
 };
-const RATE={sunny:10,jolly:22,brick:30,eightd:7,dstroy:26,sofanta:16,fuze:7,ben:22};
+const RATE={grim:14,sunny:10,jolly:22,brick:30,eightd:7,dstroy:26,sofanta:16,fuze:7,ben:22};
 function drawP(x,p){x.save();
   switch(p.k){
   case'smoke':{const g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);g.addColorStop(0,`rgba(${p.c},.28)`);g.addColorStop(1,`rgba(${p.c},0)`);x.fillStyle=g;x.fillRect(p.x-p.r,p.y-p.r,p.r*2,p.r*2);break}
@@ -252,6 +266,7 @@ function drawP(x,p){x.save();
   case'digit':x.globalAlpha=.55;T(x,p.t,p.x,p.y,p.r,'#ffd36e',{f:PIX,w:400});break;
   case'conf':x.translate(p.x,p.y);x.rotate(p.rot);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r,p.r,p.r*2);break;
   case'chat':{x.font='800 15px sans-serif';const w=x.measureText('shortfuze  '+p.t).width+20,cw=innerWidth;if(p.x+w>cw-6)p.x=Math.max(6,cw-6-w);x.fillStyle='rgba(254,44,85,.9)';rr(x,p.x,p.y-14,w,26,10);x.fill();x.fillStyle='#fff';x.textAlign='left';x.textBaseline='middle';x.fillText('shortfuze  '+p.t,p.x+10,p.y);break}
+  case'note':x.translate(p.x,p.y);x.rotate(p.rot);T(x,p.t,0,0,p.r,'#5bd16a',{st:3,sc:'#000'});break;
   case'petal':x.translate(p.x,p.y);x.rotate(p.rot);x.fillStyle='#b3101c';x.beginPath();x.ellipse(0,0,p.r,p.r*.55,0,0,TAU);x.fill();break}
   x.restore()}
 let fxRun=null;
