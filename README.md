@@ -177,3 +177,16 @@ needs it served over `https://` (or `http://localhost`):
   leaves you **His Ring Light** and his old chat. The secret bosses have their own. Everything
   you've won is listed under **Boss rewards** on the Me tab. Smudgo also turns up a little more
   often.
+- **v9.5** — Events, endings, the trophy case and more of Tre. Thirteen new events, each with
+  its own cinematic: radio freestyles, sample clearances, promoters, leaked DMs, fashion week,
+  murals, royalty checks, benefit shows and more. Some choices now have requirements (enough
+  flow, rep, clout, money, health or a plaque). When you don't meet one, the choice shows a
+  lock and what it needs. The **Trophy case** on the Me tab is a 3D glass cabinet: award
+  statues on top, everything the bosses gave you in the middle, gold and platinum plaques at
+  the bottom, with a list of each underneath. A run can now end in several ways besides
+  growing old. A **public heat** meter fills when your rep takes hits after you blow up. Let
+  it max out and you face a cancellation you might not survive. You can also fall off, go
+  down for good after too many arrests, or walk away on your own terms. Each ending has its
+  own cinematic, and the end screen tracks which endings you've found across runs. Tre gets a
+  full storyline across your career, with choices that shape where he ends up and whether
+  you two are still together at the end.

@@ -1274,6 +1274,42 @@ crashlive(){// phone-camera close-up in a dark bedroom: pink and purple LED ligh
   const rl=add(s,new THREE.TorusGeometry(.32,.03,8,32),E('#fff2fa'),-1.5,1.6,.2);rl.rotation.y=.9;
   return {s,P:[0,0,6],ry:Math.PI,mode:'idle',spots:[[0,0,0,0]],cam:{p:[0,1.62,.5],t:[0,1.64,0]},key:{c:0xff7ad0,i:1.5,o:[-.8,1.2,1.2]},rim:{crashlive:{c:0x8a5cff,i:1.4}},label:'',upd(t){}};
 },
+trophycase(o){// v9.5: a lit glass cabinet. Top shelf: award statues. Middle: what each boss gave you. Bottom: plaques. Empty spots wait.
+  o=o||{};const s=mk('#09080b',7,22);amb(s,'#6a6070',.7);dl(s,0xfff0dc,.35,1.5,4,4);
+  const sp=[pl(s,0xffe2b0,1.6,6,-1.2,3.1,.2),pl(s,0xffe2b0,1.6,6,1.2,3.1,.2),pl(s,0xff2040,.5,7,0,.4,1.5)];
+  add(s,BX(10,.1,10),M('#141216'),0,-.05,0);add(s,BX(10,5,.1),M('#1a1619'),0,2.5,-1.6);
+  const wood=M('#2a1d16'),gold=M('#d9ae45'),gold2=M('#f0cf6a'),blk=M('#0d0d0f'),dim=new THREE.MeshBasicMaterial({color:0x2a272e,transparent:true,opacity:.55});
+  // the cabinet
+  add(s,BX(4.6,2.9,.08),wood,0,1.55,-1.32);[-2.3,2.3].forEach(x=>add(s,BX(.1,2.9,.75),wood,x,1.55,-1));add(s,BX(4.7,.12,.8),wood,0,3.04,-1);add(s,BX(4.7,.16,.8),wood,0,.08,-1);
+  const SH=[.95,1.72,2.45];SH.forEach(y=>{add(s,BX(4.5,.05,.66),M('#3a2a20'),0,y-.03,-1);add(s,BX(4.4,.012,.012),E('#ffd9a0'),0,y+.62,-.7)});
+  const glass=new THREE.MeshBasicMaterial({color:0xbfd8ff,transparent:true,opacity:.06,depthWrite:false});add(s,BX(4.5,2.8,.01),glass,0,1.6,-.66);
+  add(s,BX(1.8,.3,.02),E('#ffffff',{map:tex(192,32,x=>{x.fillStyle='#0b0a0c';x.fillRect(0,0,192,32);x.fillStyle='#e8c25a';x.font='bold 20px monospace';x.textAlign='center';x.textBaseline='middle';x.fillText('TROPHY CASE',96,17)})}),0,3.35,-1.52);
+  const slot=(n,i,w)=>-((n-1)*w)/2+i*w;
+  // top shelf: golden mic statues for every award
+  const A=Math.min(8,o.awards||0),nA=Math.max(A,4);
+  for(let i=0;i<nA;i++){const x=slot(nA,i,4/nA),y=SH[2],g=new THREE.Group();g.position.set(x,y,-1);s.add(g);
+    if(i<A){add(g,BX(.2,.08,.2),blk,0,.04,0);add(g,CY(.03,.045,.32,8),gold,0,.24,0);add(g,new THREE.SphereGeometry(.075,12,10),gold2,0,.46,0);add(g,new THREE.TorusGeometry(.078,.012,6,16),gold,0,.46,0).rotation.x=Math.PI/2}
+    else add(g,BX(.2,.5,.2),dim,0,.25,0)}
+  // middle shelf: the boss rewards
+  const L=o.loot||[],IDS=['sunny','jolly','brick','eightd','sofanta','dstroy','ben','fuze'];
+  IDS.forEach((id,i)=>{const x=slot(8,i,.52),y=SH[1],g=new THREE.Group();g.position.set(x,y,-1);s.add(g);
+    if(!L.includes(id)){add(g,BX(.2,.2,.14),dim,0,.1,0);return}
+    add(g,CY(.1,.11,.04,10),blk,0,.02,0);
+    if(id==='sunny'){const t=add(g,BX(.26,.16,.03),M('#5b2a9a'),0,.13,0);t.rotation.x=-.25;[-.06,.06].forEach(d=>add(g,CY(.025,.025,.035,10),M('#eeeeee'),d,.13,.012).rotation.x=Math.PI/2-.25)}
+    else if(id==='jolly'){add(g,BX(.18,.24,.05),M('#16090f'),0,.16,0);add(g,BX(.08,.07,.052),M('#ff4f86'),0,.18,0)}
+    else if(id==='brick'){const c=add(g,CN(.12,.1,12),M('#1a1a1a'),0,.16,0);c.rotation.x=-Math.PI/2;add(g,new THREE.TorusGeometry(.12,.012,6,18),M('#c81e2a'),0,.16,.05)}
+    else if(id==='eightd'){add(g,CY(.012,.012,.2,6),gold,0,.16,0).rotation.z=Math.PI/2;add(g,new THREE.TorusGeometry(.04,.012,6,14),gold,-.12,.16,0);add(g,BX(.03,.05,.012),gold,.07,.13,0)}
+    else if(id==='sofanta'){add(g,BX(.22,.05,.15),M('#b8bcc4'),0,.07,0);add(g,BX(.02,.012,.01),E('#7dff9a'),.08,.075,.078);add(g,BX(.14,.02,.003),E('#ffd36e'),-.02,.1,0)}
+    else if(id==='dstroy'){add(g,BX(.24,.07,.12),M('#2affb0'),0,.08,0);[-.08,.08].forEach(d=>add(g,CY(.035,.035,.06,10),M('#ff4fc8'),d,.06,.02))}
+    else if(id==='ben'){add(g,CY(.09,.09,.06,12,1,true),M('#1a0b0e'),0,.08,0);for(let k=0;k<5;k++){const a=k/5*Math.PI*2;add(g,CN(.025,.08,5),M('#b3101c'),Math.cos(a)*.085,.15,Math.sin(a)*.085)}}
+    else if(id==='fuze'){add(g,CY(.006,.006,.22,5),blk,0,.13,0);add(g,new THREE.TorusGeometry(.08,.014,8,24),E('#fff2fa'),0,.3,0)}});
+  // bottom shelf: framed plaques (gold, or platinum past 50M)
+  const Pq=Math.min(6,o.plaques||0),nP=Math.max(Pq,3);
+  for(let i=0;i<nP;i++){const x=slot(nP,i,4/nP),y=SH[0],g=new THREE.Group();g.position.set(x,y+.28,-1.2);g.rotation.x=-.12;s.add(g);
+    if(i<Pq){add(g,BX(.42,.52,.03),blk,0,0,0);add(g,CY(.13,.13,.012,20),i<(o.plat||0)?M('#e7ecf2'):gold2,0,.05,.02).rotation.x=Math.PI/2;add(g,BX(.26,.05,.005),M('#e9e2cf'),0,-.17,.018)}
+    else add(g,BX(.42,.52,.02),dim,0,0,0)}
+  return {s,P:[2.75,0,.6],ry:-.9,mode:'idle',cam:{p:[0,1.75,3.4],t:[0,1.65,-1]},label:'Trophy case',key:{c:0xffe2b0,i:1,o:[1,3,1.6]},upd(t){sp[2].intensity=.45+Math.sin(t*1.4)*.12}};
+},
 photo(){
   const s=mk('#d8d6d2',10,30);amb(s,'#ffffff',.9);dl(s,0xffffff,.5,2,4,5);const fl=[pl(s,0xffffff,0,10,-2.2,2.4,1.5),pl(s,0xffffff,0,10,2.2,2.4,1.5)];
   add(s,BX(14,.1,14),M('#ecebe8'),0,-.05,0);add(s,BX(10,6,.1),M('#f2f1ee'),0,3,-3);

@@ -584,3 +584,21 @@ input:focus{border-color:#fff}
 .lootList{display:grid;gap:8px;margin-bottom:6px}
 .lootItem{padding:10px 12px;border:1px solid var(--ln3,#444)}
 .lootItem>b{display:block}.lootItem small{display:block;opacity:.65;margin:2px 0 4px}.lootItem span{font-size:13px}
+/* v9.5 locked and unlocked event choices */
+#popCh button.lockC{opacity:.42;cursor:not-allowed;border-style:dashed}
+#popCh button.lockC::before{content:'🔒 ';}
+#popCh button.lockC small{color:#ff8080}
+#popCh button.reqOk small{color:#9be7a3}
+/* v9.5 trophy case, endings list, public heat */
+.tcView{position:relative;height:min(44vh,330px);margin:0 -4px 6px;background:#000;border:1px solid var(--ln3,#333);overflow:hidden}
+.tcView canvas{width:100%!important;height:100%!important;display:block}
+.tcList{display:grid;gap:6px;margin-bottom:6px}
+.tcItem{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--ln3,#333)}
+.tcItem i{font-style:normal;font-size:22px;width:28px;text-align:center}
+.tcItem b{display:block}.tcItem small{opacity:.65}
+.endList{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+.endList small{flex-basis:100%;font:700 10px var(--mono,monospace);letter-spacing:.3em;text-transform:uppercase;opacity:.7}
+.endList span{padding:3px 8px;border:1px dashed var(--ln3,#444);opacity:.45;font-size:12px}
+.endList span.on{opacity:1;border-style:solid}
+.endList span.now{background:#fff;color:#000}
+.pubOp{margin-top:8px}

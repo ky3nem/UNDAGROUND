@@ -74,10 +74,11 @@ function enqueue(fn){Q.push(fn);if(!qBusy)runQ()}
 async function runQ(){qBusy=true;while(Q.length){const f=Q.shift();try{await f()}catch(e){console.error(e)}}qBusy=false;if(S&&$('#game').classList.contains('on')){render();save()}}
 function popup(o){return new Promise(res=>{
   $('#pop').classList.toggle('rare',!!o.rare);$('#pop').classList.toggle('boss',!!o.boss);$('#popTag').textContent=o.tag||'';$('#popTitle').textContent=o.title||'';$('#popText').innerHTML=o.text||'';
-  const ch=$('#popCh');ch.innerHTML=o.choices.map((c,i)=>`<button data-i="${i}">${Array.isArray(c)?c[0]+`<small>${c[1]}</small>`:c}</button>`).join('');
+  // a choice is a label, [label, subtitle], or {t, sub, lock}: locked choices show what they need and can't be picked
+  const ch=$('#popCh');ch.innerHTML=o.choices.map((c,i)=>c&&c.lock?`<button data-i="${i}" class="lockC" disabled aria-disabled="true">${c.t}<small>${c.sub||'Locked'}</small></button>`:`<button data-i="${i}"${c&&c.ok?' class="reqOk"':''}>${c&&c.t?c.t+(c.sub?`<small>${c.sub}</small>`:''):Array.isArray(c)?c[0]+`<small>${c[1]}</small>`:c}</button>`).join('');
   $('#pop').classList.add('on');AU.play(o.sfx||'notify');
-  ch.onclick=e=>{const b=e.target.closest('button');if(!b)return;AU.play('click');$('#pop').classList.remove('on');ch.onclick=null;res(+b.dataset.i)};
-  setTimeout(()=>{const b=ch.querySelector('button');b&&b.focus()},50);
+  ch.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;AU.play('click');$('#pop').classList.remove('on');ch.onclick=null;res(+b.dataset.i)};
+  setTimeout(()=>{const b=ch.querySelector('button:not([disabled])');b&&b.focus()},50);
 })}
 function result(title,text,tag,sfx){enqueue(()=>popup({tag:tag||'Result',title,text,choices:['Continue'],sfx:sfx||'notify'}))}
 function fireEvent(ev,ctxOverride){
@@ -85,7 +86,7 @@ function fireEvent(ev,ctxOverride){
     if(window.onEvent)try{onEvent(ev)}catch(e){}
     const c=ctxOverride||(ev.pre?ev.pre(S):{});
     if(ev.cine)await runCine(typeof ev.cine==='function'?ev.cine(S,c):ev.cine,c);
-    const i=await popup({rare:ev.rare,tag:ev.rare?'✶ Rare event ✶':'Event',title:ev.t,text:typeof ev.x==='function'?ev.x(S,c):ev.x,choices:ev.ch.map(x=>x[0]),sfx:'notify'});
+    const i=await popup({rare:ev.rare,tag:ev.rare?'✶ Rare event ✶':'Event',title:ev.t,text:typeof ev.x==='function'?ev.x(S,c):ev.x,choices:reqChoices(ev.ch,c),sfx:'notify'});
     collect=[];let msg='';try{msg=ev.ch[i][1](S,c)}catch(e){console.error(e)}
     const cs=collect;collect=null;
     render();
@@ -94,6 +95,12 @@ function fireEvent(ev,ctxOverride){
     render();save();
   });
 }
+// choices can carry a requirement as a third item: {ok:(s,c)=>bool, t:'60 skill'}
+function reqChoices(chs,c){
+  const out=chs.map(x=>{const r=x[2],lab=Array.isArray(x[0])?x[0][0]:x[0];if(!r||!r.t)return x[0];let ok=true;try{ok=!!r.ok(S,c)}catch(e){}
+    return ok?{t:lab,sub:'✓ '+r.t,ok:1}:{t:lab,sub:'Needs '+r.t,lock:1}});
+  if(out.every(o=>o&&o.lock))out.forEach(o=>{o.lock=0;o.sub=''});
+  return out}
 function pickEvent(list){
   const el=list.filter(e=>(!e.once||!S.flags['ev_'+e.id])&&!(S.cd[e.id]>S.months)&&(!e.c||e.c(S)));
   if(!el.length)return null;let tot=el.reduce((a,e)=>a+(e.w||1),0),r=Math.random()*tot;
@@ -334,9 +341,10 @@ function die(why){
   cine('death');
   enqueue(()=>ending('Rest in peace',why));
 }
-async function ending(title,why){
+async function ending(title,why,kind){
   const leg=Math.round(S.fans/1000+S.streamsTotal/1e5+S.ach.length*10+S.rep);
-  await popup({tag:'Legacy',title,text:`<p>${why}</p><p><b>${S.stage}</b> · ${TIERS[tierOf(S.fans)][1]}<br>${fmt(S.fans)} fans · ${fmt(S.streamsTotal)} lifetime streams<br>${released().length} songs out · ${S.projects.length} projects · ${S.ach.length} achievements</p><p>Legacy score: <b>${fmt(leg)}</b></p>`,choices:['Start a new life'],sfx:'impact'});
+  const endH=window.endingsSeen?endingsSeen(kind||(title==='Rest in peace'?'death':'retire')):'';
+  await popup({tag:'Legacy',title,text:`<p>${why}</p><p><b>${S.stage}</b> · ${TIERS[tierOf(S.fans)][1]}<br>${fmt(S.fans)} fans · ${fmt(S.streamsTotal)} lifetime streams<br>${released().length} songs out · ${S.projects.length} projects · ${S.ach.length} achievements</p><p>Legacy score: <b>${fmt(leg)}</b></p>${endH}`,choices:['Start a new life'],sfx:'impact'});
   try{localStorage.removeItem(SAVE)}catch(e){}
   S=null;window.S=null;goTitle();
 }
@@ -449,6 +457,7 @@ me(){
    <div class="kv"><div><b>${fmt(S.fans)}</b><span>Fans · ${S.title||TIERS[t][1]}</span></div><div><b>${fmt(S.streamsTotal)}</b><span>Lifetime streams</span></div><div><b>${usd(S.money)}</b><span>Bank</span></div><div><b>${drip()}</b><span>Drip</span></div><div><b>${GN(S.genre)}</b><span>Sound · trend: ${GN(S.trend)}</span></div><div><b>${S.label?S.label.n:'Independent'}</b><span>Label</span></div></div>
    <div class="shSec">Rivals</div>
    ${S.rivals.map(r=>`<div class="rw" style="cursor:default"><span><b>${r.n}</b><small>${GN(r.g)} · ${fmt(r.fans)} fans</small></span><span class="cost">${r.boss?(window.bossTag?bossTag(r.id):S.boss&&S.boss.crowned?'dethroned':'final boss'):rel(r.id)<-20?'beef':rel(r.id)>50?'cool':'neutral'}</span></div>`).join('')}
+   ${window.trophyRow?trophyRow():''}
    ${window.bossSec?bossSec():''}
    <div class="shSec">Achievements · ${S.ach.length}/${Object.keys(ACH).length}</div>
    <div class="achs">${Object.entries(ACH).map(([k,v])=>`<div class="ach ${S.ach.includes(k)?'on':''}">${S.ach.includes(k)||!(window.SECRET_ACH&&SECRET_ACH[k])?v:'???'}</div>`).join('')}</div>
@@ -473,17 +482,18 @@ me(){
      else if(a==='edges'){G3.setEdges(!G3.edges);refreshHome();TABS.me()}
      else if(a==='wire'){G3.setWire(!G3.wire);refreshHome();TABS.me()}
      else if(a==='boss'){window.bossOpen&&bossOpen(el.dataset.id)}
+     else if(a==='trophies'){window.openTrophies&&openTrophies()}
      else if(a==='gfx'){const n=G3.cycleQuality();toast('Graphics: '+G3.qualityName,'Settings');refreshHome();TABS.me()}
      else if(a==='actcine'){S.opts.actCine=S.opts.actCine===false;save();TABS.me()}
      else if(a==='sfx'){AU.setOn('sfx',!AU.on.sfx);TABS.me()}
      else if(a==='cine'){S.opts.cine=S.opts.cine===false;save();TABS.me()}
      else if(a==='mature'){S.opts.mature=S.opts.mature===false;save();TABS.me()}
      else if(a==='cat')openCatalog();
-     else if(a==='retire'){closeSheet();enqueue(async()=>{const i=await popup({tag:'Retire',title:'Hang it up?',text:'This ends your life story for good.',choices:['Retire','Keep going']});if(i===0){S.dead=true;await ending('Retired',`${S.stage} walked away at ${S.age}.`)}})}
+     else if(a==='retire'){closeSheet();enqueue(async()=>{const i=await popup({tag:'Retire',title:'Hang it up?',text:'This ends your life story for good.',choices:['Retire','Keep going']});if(i===0){if(window.endRun)endRun('retire');else{S.dead=true;await ending('Retired',`${S.stage} walked away at ${S.age}.`)}}})}
      else if(a==='title'){save();closeSheet();goTitle()}}});
 }
 };
-Object.assign(window,{person,TABS,CINE,list,result,fireEvent,popup,enqueue,toast,closeSheet,openSheet,render,save,pickEvent,grade,openShop,openCars,openHomes,openStudio,openWardrobe,refreshHome,party,maxEnergy,die,songName,runCine,homeScene,carCol});
+Object.assign(window,{ending,person,TABS,CINE,list,result,fireEvent,popup,enqueue,toast,closeSheet,openSheet,render,save,pickEvent,grade,openShop,openCars,openHomes,openStudio,openWardrobe,refreshHome,party,maxEnergy,die,songName,runCine,homeScene,carCol});
 document.querySelectorAll('.dock [data-tab]').forEach(b=>b.onclick=()=>{if(qBusy||!S)return;AU.play('tab');TABS[b.dataset.tab]()});
 $('#ageBtn').onclick=nextMonth;
 $('#menuBtn').onclick=()=>{if(qBusy||!S)return;AU.play('tab');TABS.me()};
