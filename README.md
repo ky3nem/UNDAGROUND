@@ -190,3 +190,26 @@ needs it served over `https://` (or `http://localhost`):
   own cinematic, and the end screen tracks which endings you've found across runs. Tre gets a
   full storyline across your career, with choices that shape where he ends up and whether
   you two are still together at the end.
+- **v9.6** — Thirty more events, deeper romance, kids and playing on as your kid. Thirty new
+  events, each with its own cinematic: a blackout mid-session, park cyphers, a fan with your
+  face tattooed on his arm, a documentary crew, a video game soundtrack, a stolen laptop, a
+  festival stage dive, a haunted studio, a beat battle, a race for number one, a streamer
+  reacting live, an OG who wants to mentor you, bootleg merch, a broken-down tour van, a
+  magazine cover, a storm at an outdoor show, your own fast-food meal, someone impersonating
+  you, and more. Many of them have choices that need enough flow, money, health, clout or
+  drip. **Dating** now gives you three matches to pick from (on the apps, through Tre or in
+  your DMs), and each person brings something different to your life: a painter makes your
+  songs better, a nurse keeps you healthy, an influencer brings fans and drama. You go on a
+  first date, make it official, meet their family, move in, get engaged and get married, with
+  romance events along the way: anniversaries, jealousy, paparazzi, an ex who comes back,
+  getting caught, and a partner who might leave if you neglect them. **Kids:** once you live
+  together or get married you can start a family through pregnancy, adoption or a surrogate.
+  Kids grow up a year at a time with their own music talent and school grades. You can help
+  with homework, bring them to the studio, pay for lessons or put them on a song, and they
+  have their own events: first words, first day of school, talent shows, going viral, dissing
+  you, coming on tour, graduating. **Play as your kid:** when a run ends, the end screen offers
+  to carry on as one of your kids. If they're still young, the game skips ahead to when they
+  turn 17. They start with an inheritance, a head start from your name, your chain, their
+  other parent, their siblings and Uncle Tre. If you're still alive you show up in their
+  story; if not, they might find your unreleased songs. The trophy case keeps a family tree
+  across generations.

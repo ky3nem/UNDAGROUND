@@ -287,6 +287,7 @@ window.openTrophies=()=>{if(!S)return;closeSheet();
    sec(`Awards · ${aw.length}`,aw.slice().reverse().map(t=>`<div class="tcItem"><i>🏆</i><span><b>${esc(t.c)}</b><small>${esc(t.show||'')} · ${t.y}</small></span></div>`),'No awards yet. Nominations come every year once people know your name.')+
    sec(`Plaques · ${pq.length}`,pq.map(g=>`<div class="tcItem"><i>${g.st>=5e7?'💿':'📀'}</i><span><b>"${esc(g.t)}"</b><small>${g.st>=5e7?'Platinum':'Gold'} · ${fmt(Math.round(g.st))} streams</small></span></div>`),'A song past 10M streams earns a gold plaque. Past 50M, platinum.')+
    sec(`Boss rewards · ${lo.length}`,lo.map(k=>`<div class="tcItem"><i>✶</i><span><b>${BOSSLOOT.LOOT[k].name}</b><small>Level ${(window.BOSSLV||{})[k]||''} boss</small></span></div>`),'Beat a boss to put what they give you in the case.')+
+   ((S.lineage||[]).length?sec(`Family · generation ${S.gen||2}`,S.lineage.map((l,i)=>`<div class="tcItem"><i>${i===S.lineage.length-1?'👪':'🕯️'}</i><span><b>${esc(l.stage)}</b><small>${esc(l.n)} · ${fmt(l.fans||0)} fans · ${({death:'passed away',cancelled:'cancelled',felloff:'fell off',legend:'retired a legend',walk:'walked away',lifer:'locked up',home:'went home',retire:'retired'})[l.end]||'retired'}</small></span></div>`),''):'')+
    (S.flags.treplaque?sec('Special',[`<div class="tcItem"><i>🤝</i><span><b>Day One plaque</b><small>Both your names on it. Tre has the other one.</small></span></div>`],''):'');
   openSheet('Trophy case',html);
   if(aw.length+pq.length+lo.length>=12)ach('case_full');

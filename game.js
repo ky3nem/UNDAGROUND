@@ -344,9 +344,13 @@ function die(why){
 async function ending(title,why,kind){
   const leg=Math.round(S.fans/1000+S.streamsTotal/1e5+S.ach.length*10+S.rep);
   const endH=window.endingsSeen?endingsSeen(kind||(title==='Rest in peace'?'death':'retire')):'';
-  await popup({tag:'Legacy',title,text:`<p>${why}</p><p><b>${S.stage}</b> · ${TIERS[tierOf(S.fans)][1]}<br>${fmt(S.fans)} fans · ${fmt(S.streamsTotal)} lifetime streams<br>${released().length} songs out · ${S.projects.length} projects · ${S.ach.length} achievements</p><p>Legacy score: <b>${fmt(leg)}</b></p>${endH}`,choices:['Start a new life'],sfx:'impact'});
+  if(!S.endKind)S.endKind=kind||(title==='Rest in peace'?'death':'retire');S.legacy=leg;
+  const heirs=window.heirChoices?heirChoices():[],heirH=heirs.length&&window.heirNote?heirNote(heirs):'';
+  const pick_=await popup({tag:'Legacy',title,text:`<p>${why}</p><p><b>${S.stage}</b> · ${TIERS[tierOf(S.fans)][1]}<br>${fmt(S.fans)} fans · ${fmt(S.streamsTotal)} lifetime streams<br>${released().length} songs out · ${S.projects.length} projects · ${S.ach.length} achievements</p><p>Legacy score: <b>${fmt(leg)}</b></p>${endH}${heirH}`,choices:heirs.map(h=>h.label).concat(['Start a new life']),sfx:'impact'});
   try{localStorage.removeItem(SAVE)}catch(e){}
-  S=null;window.S=null;goTitle();
+  const par=S;S=null;window.S=null;
+  if(pick_<heirs.length&&window.playAsHeir){try{playAsHeir(par,heirs[pick_]);return}catch(e){console.error(e)}}
+  goTitle();
 }
 
 // ---------- sheets ----------
@@ -493,7 +497,7 @@ me(){
      else if(a==='title'){save();closeSheet();goTitle()}}});
 }
 };
-Object.assign(window,{ending,person,TABS,CINE,list,result,fireEvent,popup,enqueue,toast,closeSheet,openSheet,render,save,pickEvent,grade,openShop,openCars,openHomes,openStudio,openWardrobe,refreshHome,party,maxEnergy,die,songName,runCine,homeScene,carCol});
+Object.assign(window,{ending,person,TABS,CINE,list,result,fireEvent,popup,enqueue,toast,closeSheet,openSheet,render,save,pickEvent,grade,openShop,openCars,openHomes,openStudio,openWardrobe,refreshHome,party,maxEnergy,die,openCreator,songName,runCine,homeScene,carCol});
 document.querySelectorAll('.dock [data-tab]').forEach(b=>b.onclick=()=>{if(qBusy||!S)return;AU.play('tab');TABS[b.dataset.tab]()});
 $('#ageBtn').onclick=nextMonth;
 $('#menuBtn').onclick=()=>{if(qBusy||!S)return;AU.play('tab');TABS.me()};
@@ -654,7 +658,7 @@ function drawCreator(){
   $('#cBody').innerHTML=h;
   $('#cDrip').innerHTML=`Drip <b>${drip(L)}</b>`;
   $('#cTitle').textContent=wardrobe?'Wardrobe':'Create your artist';
-  $('#cGo').textContent=wardrobe?'Save the fit':'Begin your story';
+  $('#cGo').textContent=wardrobe?'Save the fit':CR&&CR.heir?'Carry on the name':'Begin your story';
   $('#cBack').textContent=wardrobe?'Cancel':'Back';
 }
 function isLocked(key,v){const k=key+':'+v;return LOCKED[k]&&!(S&&S.owned[k])}
@@ -686,9 +690,10 @@ $('#cViewBar').onclick=e=>{const v=e.target.closest('[data-vw]'),t=e.target.clos
   drawViewBar()};
 {let dx=null;const h=$('#cHost');h.addEventListener('pointerdown',e=>{dx=e.clientX});window.addEventListener('pointerup',()=>dx=null);h.addEventListener('pointermove',e=>{if(dx==null)return;G3.yaw((e.clientX-dx)*.012);dx=e.clientX})}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
-function openCreator(){
+function openCreator(pre){
   wardrobe=false;crTab='identity';
   CR={name:pick(NAMES),stage:stageName(),city:pick(CITIES),genre:'rage',origin:'bedroom',look:Object.assign(JSON.parse(JSON.stringify(DEFLOOK)),PRESETS[0][1])};
+  if(pre)Object.assign(CR,pre);
   show('creator');G3.mount($('#cHost'));crScene();AU.home();drawCreator();
 }
 function openWardrobe(){
@@ -700,17 +705,17 @@ $('#cGo').onclick=()=>{
   AU.play('impact');
   if(wardrobe){S.look=CR.look;add('mood',2);log(`New fit. Drip ${drip()}.`);show('game');refreshHome();save();return}
   CR.name=cleanTxt(CR.name,20)||pick(NAMES);CR.stage=cleanTxt(CR.stage,20)||stageName();
-  S=window.S=newState(CR);group();
-  log(`You are <b>${S.name}</b>, 17, from ${S.city}. You go by <b>${S.stage}</b>.`,'big');
+  S=window.S=newState(CR);if(CR.heir&&window.applyHeir)applyHeir(S,CR.heir);group();
+  log(`You are <b>${S.name}</b>, ${S.age}, from ${S.city}. You go by <b>${S.stage}</b>.`,'big');
   log(`Your sound: ${GN(S.genre)}. The scene right now is obsessed with ${GN(S.trend)}.`);
   log('Tip: Studio → Record a song. Then hit Next month.');
-  startGame(true);
+  startGame(CR.heir?'heir':true);
 };
 function startGame(intro){
   if(window.ensureState)ensureState();
   show('game');G3.mount($('#gHost'));const [sc,o]=homeScene();G3.setScene(sc,Object.assign({carCol:carCol()},o),S.look);
   renderLog();render();save();AU.home();
-  if(intro)enqueue(()=>runCine('intro'));
+  if(intro)enqueue(()=>runCine(intro==='heir'&&CINE.heir_intro?'heir_intro':'intro'));
 }
 
 // ---------- title / boot ----------
