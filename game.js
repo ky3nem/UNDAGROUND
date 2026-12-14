@@ -462,6 +462,7 @@ me(){
    <div class="shSec">Rivals</div>
    ${S.rivals.map(r=>`<div class="rw" style="cursor:default"><span><b>${r.n}</b><small>${GN(r.g)} · ${fmt(r.fans)} fans</small></span><span class="cost">${r.boss?(window.bossTag?bossTag(r.id):S.boss&&S.boss.crowned?'dethroned':'final boss'):rel(r.id)<-20?'beef':rel(r.id)>50?'cool':'neutral'}</span></div>`).join('')}
    ${window.trophyRow?trophyRow():''}
+   ${window.introRow?introRow():''}
    ${window.bossSec?bossSec():''}
    <div class="shSec">Achievements · ${S.ach.length}/${Object.keys(ACH).length}</div>
    <div class="achs">${Object.entries(ACH).map(([k,v])=>`<div class="ach ${S.ach.includes(k)?'on':''}">${S.ach.includes(k)||!(window.SECRET_ACH&&SECRET_ACH[k])?v:'???'}</div>`).join('')}</div>
@@ -487,6 +488,7 @@ me(){
      else if(a==='wire'){G3.setWire(!G3.wire);refreshHome();TABS.me()}
      else if(a==='boss'){window.bossOpen&&bossOpen(el.dataset.id)}
      else if(a==='trophies'){window.openTrophies&&openTrophies()}
+     else if(a==='intros'){window.openIntros&&openIntros()}
      else if(a==='gfx'){const n=G3.cycleQuality();toast('Graphics: '+G3.qualityName,'Settings');refreshHome();TABS.me()}
      else if(a==='actcine'){S.opts.actCine=S.opts.actCine===false;save();TABS.me()}
      else if(a==='sfx'){AU.setOn('sfx',!AU.on.sfx);TABS.me()}

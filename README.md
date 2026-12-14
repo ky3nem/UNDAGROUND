@@ -228,3 +228,8 @@ needs it served over `https://` (or `http://localhost`):
   mop, black frames, a snakeskin overshirt, a flower-patch beanie, and two new slots, a bag
   (green tote or backpack) and something in your hand (a stack of cash). All names are
   fictional.
+- **v9.7.1** — **Intros** (Menu): replay any character's intro cinematic whenever you want,
+  even with cinematics turned off: the bosses, Ben, shortfuze and one of his live rants, every
+  special friend (and Smudgo's signature intro), Tre and Cherry. Secret characters stay
+  hidden until you've met them once, and the game remembers that on your device across runs.
+  The installed app now updates itself right away instead of on the launch after.
