@@ -121,6 +121,8 @@ CINE.scare_meet=mkScene({scene:'mansion',opts:{label:'A rented house, too big fo
 CINE.scare_cook=mkScene({scene:'studio',opts:{label:'Cooking up',npcs:[{look:LOOKF('scare'),mode:'idle'}]},music:'scare',lines:()=>['He builds the drums first, then deletes half of them. "Space is a sound too."','scaretakinn: "Don\'t ride it like everybody. Find the pocket nobody\'s in."','You find it on the fourth try. He nods once. That\'s the whole compliment.']});
 IDS.forEach(id=>{const C=FR[id];CINE[id+'_hang']=mkScene({scene:id==='webb'?'club':id==='smudgo'?'photo':id==='scare'?'studio':'street',opts:{label:C.n,npcs:[{look:LOOKF(id),mode:'talk'}]},music:C.theme,
   lines:(s,c)=>[c.l0||`Out with ${C.n}.`,`${C.n}: "${c.l1||pk(id==='infant'&&soft()?C.quotesSoft:C.quotes)}"`,c.l2||'']})});
+// v9.7.3: Beamdull600's voice line plays inside his cinematics, on the shot where he talks, so it lines up with "How old u is, Molly?" and plays in Intros replays too
+['beam_meet','beam_hang'].forEach(k=>{const f=CINE[k];if(!f)return;CINE[k]=(s,c)=>{const r=f(s,c),sh=r.shots;r.shots=m=>{const L=sh(m),i=L.findIndex(x=>/^Beamdull600:/.test(x.line||'')),x=L[i>=0?i:Math.min(1,L.length-1)];if(x){const o=x.on;x.on=mm=>{if(o)o(mm);vox('beam')}}return L};return r}});
 
 // ---------- what they do for you ----------
 const oq=window.qBonus;window.qBonus=()=>(oq?oq():0)+(tier('infant')===2?5:tier('infant')===1?3:0)+(tier('scare')>=1?2:0);
@@ -150,7 +152,7 @@ window.friendGuest=()=>{if(!S||!S.friends)return null;
   return null};
 
 // ---------- their profiles ----------
-function hang(id){const C=FR[id],sf=id==='infant'&&soft();relAdd(id,ri(7,11)+(sf?ri(4,7):0));add('mood',ri(4,8)+(sf?4:0));vox(id);if(id!=='smudgo')cine(id+'_hang',{});
+function hang(id){const C=FR[id],sf=id==='infant'&&soft();relAdd(id,ri(7,11)+(sf?ri(4,7):0));add('mood',ri(4,8)+(sf?4:0));if(id==='smudgo'||(S.opts&&S.opts.cine===false))vox(id);if(id!=='smudgo')cine(id+'_hang',{});
   let t=pk(sf?C.hangSoft:C.hang);if(id==='infant'&&!sf&&chance(.3)){add('mood',-2);t+=' On the way home she roasted your shoes for ten straight minutes.'}
   result(C.n,t,'Special friend','good')}
 function collab(id){const C=FR[id],g=makeSong({feat:C.n,q:clamp(S.skill*.6+C.sk*.45+rnd(-2,9),5,99),g:C.g});relAdd(id,8);vox(id);cine(id+'_hang',{l0:'Studio. Lights low. Phones off.'});result('Collab',`"${g.t}" feat. ${C.n} is in the vault. Grade ${grade(g.q)}.`,'New song','bass')}
@@ -224,7 +226,7 @@ const FRIEND_EVENTS=[
  ch:[['Post your own fit check',s=>{add('clout',4);add('fans',Math.round(500+s.fans*.02));relAdd('infant',4);return 'Side by side, the internet decided you two are a duo now.'}],
      ['Comment "me"',s=>{add('fans',Math.round(300+s.fans*.015));relAdd('infant',2);return 'Twelve thousand likes on a comment that just says "me."'}],
      ['Stay mysterious',s=>{add('hype',4);return 'You said nothing. The mystery did more than a post would have.'}]]},
-{id:'beam_meet',w:9,once:1,c:s=>!met('beam')&&FR.beam.need(s),pre:s=>{setTimeout(()=>vox('beam'),2900);return {}},cine:'beam_meet',t:'BEAMDULL600',
+{id:'beam_meet',w:9,once:1,c:s=>!met('beam')&&FR.beam.need(s),pre:s=>{if(S.opts&&S.opts.cine===false)vox('beam');return {}},cine:'beam_meet',t:'BEAMDULL600',
  x:()=>'<p><b>Beamdull600</b> just walked up to you in a parking lot, asked you a question meant for somebody named Molly, and started filming. Nobody understands his songs: distorted booms, lyrics that change subject mid-bar. Everybody plays them anyway.</p><p>He\'s a <b>special friend</b>: get close to unlock his perks.</p>',
  ch:[['Answer the question',s=>{meet('beam',25);add('mood',4);vox('beam');return '"Wrong answer," he said. Then he laughed for a full minute and followed you.'}],
      ['Ask who Molly is',s=>{meet('beam',22);vox('beam');return 'He looked at you like you were the strange one, then sent you a voice memo of himself saying it again. You saved it.'}],

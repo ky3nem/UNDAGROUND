@@ -235,3 +235,5 @@ needs it served over `https://` (or `http://localhost`):
   The installed app now updates itself right away instead of on the launch after.
 
 **v9.7.2:** on phones where the game is installed to the home screen, the top bar (your name, age and money) now sits below the status bar and notch instead of behind them. Pop-ups, menus and notifications move down to match.
+
+**v9.7.3:** Beamdull600's "How old u is, Molly?" voice line now plays inside his cinematics, right when he says it. That includes replaying his intro from Menu → Intros, which used to be silent, and hanging out with him.
