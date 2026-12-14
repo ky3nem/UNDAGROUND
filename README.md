@@ -233,3 +233,5 @@ needs it served over `https://` (or `http://localhost`):
   special friend (and Smudgo's signature intro), Tre and Cherry. Secret characters stay
   hidden until you've met them once, and the game remembers that on your device across runs.
   The installed app now updates itself right away instead of on the launch after.
+
+**v9.7.2:** on phones where the game is installed to the home screen, the top bar (your name, age and money) now sits below the status bar and notch instead of behind them. Pop-ups, menus and notifications move down to match.
