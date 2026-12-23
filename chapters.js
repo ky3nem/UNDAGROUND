@@ -70,6 +70,7 @@ C('end_felloff',{scene:'street',opts:{label:'Nobody turns around'},music:null,li
 C('end_legend',{scene:'stage',opts:s=>({size:'big',screen:esc(String(s.stage||'').toUpperCase()),label:'The last show',pm:'perform'}),music:'rage',lines:s=>['Last show. Forty thousand people. Every phone in the air.','','"That\'s it. I\'m done. Thank you for all of it."','']});
 C('end_walk',{scene:'dinner',opts:{label:'Sunday dinner',npcs:[{look:P.mom,mode:'sittalk'}]},music:'calm',lines:s=>['No studio tonight. No studio tomorrow either.','Mom: "So what are you going to do now?"','"Sleep. Then I\'ll figure it out."','Mom: "Good. Eat."']});
 C('end_lifer',{scene:'cell',opts:{label:'Twenty-five years'},music:null,lines:s=>['The door closes. The sound is different when it\'s for good.','','Somewhere outside, somebody is still selling FREE shirts with your name on them.','']});
+C('end_actor',{scene:'stage',opts:{size:'big',screen:'BEST ACTOR',label:'Awards night',pm:'talk',fit:{top:'suit',topCol:'#0b0b0c',bottom:'slim',botCol:'#0b0b0c',hat:'none'}},music:'nite',sfx:'flash',lines:s=>['The credits used to say "Gangster #2." Tonight they say your name first.','Reporter: "How did you prepare for the role?"','"About ten years. Nobody told me I was preparing."']});
 C('end_home',{scene:'street',opts:{label:'The old block',npcs:[{look:TRE(),mode:'talk'}]},music:'calm',lines:s=>['Same stoop. Same corner store. No cameras this time.','Tre: "You really walked away from all of it?"','"I got everything I wanted out of it. You were here before any of it."','Tre: "Day one."']});
 
 // ---------- new events ----------
@@ -171,9 +172,10 @@ const END={
  legend:{t:'Retired a legend',c:'end_legend',why:s=>`${s.stage} walked off the biggest stage of their life at ${s.age} and never came back. Everyone wanted one more album. That's how you know.`},
  walk:{t:'Walked away',c:'end_walk',why:s=>`${s.stage} walked away from music at ${s.age}. No farewell tour. Just Sunday dinners.`},
  lifer:{t:'Locked up for good',c:'end_lifer',why:s=>`Third strike. ${s.stage} was sentenced to twenty-five years at ${s.age}. The FREE ${String(s.stage).toUpperCase()} shirts are still selling.`},
+ actor:{t:'Best actor',c:'end_actor',why:s=>`${s.stage} quit music at ${s.age} and signed a three-picture deal. The whole gangster thing turned out to be the role that got them the job. The awards speech thanked CAP PATROL by name.`},
  home:{t:'Back on the block',c:'end_home',why:s=>`${s.stage} walked away from all of it at ${s.age} and went home with Tre. Same stoop, same corner. Day ones.`}
 };
-const ORDER=['death','cancelled','felloff','legend','walk','lifer','home'];
+const ORDER=['death','cancelled','felloff','legend','walk','lifer','home','actor'];
 const KEY='undaground.endings';
 const seen=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}};
 window.endingsSeen=kind=>{let l=seen();if(kind&&END[kind]&&!l.includes(kind)){l.push(kind);try{localStorage.setItem(KEY,JSON.stringify(l))}catch(e){}}
@@ -287,7 +289,7 @@ window.openTrophies=()=>{if(!S)return;closeSheet();
    sec(`Awards · ${aw.length}`,aw.slice().reverse().map(t=>`<div class="tcItem"><i>🏆</i><span><b>${esc(t.c)}</b><small>${esc(t.show||'')} · ${t.y}</small></span></div>`),'No awards yet. Nominations come every year once people know your name.')+
    sec(`Plaques · ${pq.length}`,pq.map(g=>`<div class="tcItem"><i>${g.st>=5e7?'💿':'📀'}</i><span><b>"${esc(g.t)}"</b><small>${g.st>=5e7?'Platinum':'Gold'} · ${fmt(Math.round(g.st))} streams</small></span></div>`),'A song past 10M streams earns a gold plaque. Past 50M, platinum.')+
    sec(`Boss rewards · ${lo.length}`,lo.map(k=>`<div class="tcItem"><i>✶</i><span><b>${BOSSLOOT.LOOT[k].name}</b><small>Level ${(window.BOSSLV||{})[k]||''} boss</small></span></div>`),'Beat a boss to put what they give you in the case.')+
-   ((S.lineage||[]).length?sec(`Family · generation ${S.gen||2}`,S.lineage.map((l,i)=>`<div class="tcItem"><i>${i===S.lineage.length-1?'👪':'🕯️'}</i><span><b>${esc(l.stage)}</b><small>${esc(l.n)} · ${fmt(l.fans||0)} fans · ${({death:'passed away',cancelled:'cancelled',felloff:'fell off',legend:'retired a legend',walk:'walked away',lifer:'locked up',home:'went home',retire:'retired'})[l.end]||'retired'}</small></span></div>`),''):'')+
+   ((S.lineage||[]).length?sec(`Family · generation ${S.gen||2}`,S.lineage.map((l,i)=>`<div class="tcItem"><i>${i===S.lineage.length-1?'👪':'🕯️'}</i><span><b>${esc(l.stage)}</b><small>${esc(l.n)} · ${fmt(l.fans||0)} fans · ${({death:'passed away',cancelled:'cancelled',felloff:'fell off',legend:'retired a legend',walk:'walked away',lifer:'locked up',home:'went home',actor:'became an actor',retire:'retired'})[l.end]||'retired'}</small></span></div>`),''):'')+
    (S.flags.treplaque?sec('Special',[`<div class="tcItem"><i>🤝</i><span><b>Day One plaque</b><small>Both your names on it. Tre has the other one.</small></span></div>`],''):'');
   openSheet('Trophy case',html);
   if(aw.length+pq.length+lo.length>=12)ach('case_full');

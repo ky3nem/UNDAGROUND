@@ -185,19 +185,19 @@ async function runCine(name,c){
   if(S&&S.opts&&S.opts.cine===false&&!['intro','death','smudgo_intro'].includes(name))return;
   const def=CINE[name](S,c||{});const el=$('#cine');skipAll=false;
   el.className='cine on'+(def.fx?' '+def.fx:'');
-  G3.mount($('#cnHost'));const m=G3.setScene(def.scene,def.opts||{},S.look);
+  G3.mount($('#cnHost'));const fit=def.opts&&def.opts.fit,m=G3.setScene(def.scene,def.opts||{},fit?Object.assign({},S.look,fit):S.look);// fit: what you wear for this one scene
   const prevMusic=AU.mode;if(def.music!==undefined)AU.music(def.music);
   let shotImg=null;
   for(const sh of def.shots(m)){
     if(skipAll)break;
     G3.shot(sh.a,sh.b,sh.la,sh.lb,sh.d);if(sh.on)try{sh.on(m)}catch(e){}[].concat(sh.sfx||[]).forEach(k=>{AU.play(k);G3.cue(k)});if(sh.flash){flash();G3.cue('flash')}
-    if(sh.cover&&c.p){c.p.cover=makeCover(shotImg,c.p.t);card(`<div><img src="${c.p.cover}" alt="Cover of ${c.p.t}"><h2 style="font-size:clamp(36px,6vw,70px)">${c.p.t}</h2><p>out now${c.p.chart?' · #'+c.p.chart:''}</p></div>`)}
+    if(sh.cover&&c.p&&c.p.t){c.p.cover=makeCover(shotImg,c.p.t);card(`<div><img src="${c.p.cover}" alt="Cover of ${c.p.t}"><h2 style="font-size:clamp(36px,6vw,70px)">${c.p.t}</h2><p>out now${c.p.chart?' · #'+c.p.chart:''}</p></div>`)}
     else card(sh.card||'');
     typeLine(sh.line||'');G3.say(sh.line||'',sh.d);
     await wait(sh.d*1000);
     if(sh.snap){G3.render();shotImg=document.createElement('canvas');shotImg.width=G3.canvas.width;shotImg.height=G3.canvas.height;shotImg.getContext('2d').drawImage(G3.canvas,0,0)}
   }
-  if(c&&c.p&&!c.p.cover)c.p.cover=makeCover(shotImg,c.p.t);
+  if(c&&c.p&&c.p.t&&!c.p.cover)c.p.cover=makeCover(shotImg,c.p.t);
   card('');typeLine('');el.className='cine';
   G3.camReset();
   if($('#game').classList.contains('on')){G3.mount($('#gHost'));const [sc,o]=homeScene();G3.setScene(sc,Object.assign({carCol:carCol()},o),S.look);AU.home()}
@@ -232,12 +232,18 @@ function newState(f){
   ['health','mood','skill','prod','rep','clout','hype','heat'].forEach(k=>s[k]=clamp(s[k],0,100));
   return s;
 }
-function save(){if(!S)return;try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){try{S.projects.forEach(p=>p.cover=null);localStorage.setItem(SAVE,JSON.stringify(S))}catch(e2){}}}
-function load(){try{const s=JSON.parse(localStorage.getItem(SAVE)||'null');return s&&s.v===1&&!s.dead?s:null}catch(e){return null}}
+// saving writes the whole life to storage, so back-to-back saves are folded into one; leaving the page saves right away
+let saveQ=0,saveS=null;
+function saveNow(){clearTimeout(saveQ);saveQ=0;const s=saveS;saveS=null;if(!s)return;try{localStorage.setItem(SAVE,JSON.stringify(s))}catch(e){try{s.projects.forEach(p=>p.cover=null);localStorage.setItem(SAVE,JSON.stringify(s))}catch(e2){}}}
+function save(){if(!S)return;if(saveS&&saveS!==S)saveNow();saveS=S;if(S.dead){saveNow();return}if(!saveQ)saveQ=setTimeout(saveNow,350)}
+addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
+function load(){saveNow();try{const s=JSON.parse(localStorage.getItem(SAVE)||'null');return s&&s.v===1&&!s.dead?s:null}catch(e){return null}}
 
 // ---------- log ----------
 function group(){S.log.push({h:`Age ${S.age} · ${MON[S.month]} ${S.year}`,e:[]});if(S.log.length>70)S.log.shift()}
-window.log=(t,cls)=>{if(!S)return;if(!S.log.length)group();S.log[S.log.length-1].e.push([t,cls||'']);renderLog()};
+window.log=(t,cls)=>{if(!S)return;if(!S.log.length)group();S.log[S.log.length-1].e.push([t,cls||'']);logSoon()};
+// a month can add a dozen lines: draw the log once per frame, not once per line
+let logQ=0;const logSoon=()=>{if(logQ)return;logQ=1;setTimeout(()=>{logQ=0;renderLog()},0)};
 function renderLog(){const el=$('#log');if(!el||!S)return;el.innerHTML=S.log.map(g=>`<div class="lg"><h4>${g.h}</h4>${g.e.map(e=>`<p class="${e[1]}">${e[0]}</p>`).join('')}</div>`).join('');el.scrollTop=el.scrollHeight}
 
 // ---------- render ----------
@@ -347,7 +353,7 @@ async function ending(title,why,kind){
   if(!S.endKind)S.endKind=kind||(title==='Rest in peace'?'death':'retire');S.legacy=leg;
   const heirs=window.heirChoices?heirChoices():[],heirH=heirs.length&&window.heirNote?heirNote(heirs):'';
   const pick_=await popup({tag:'Legacy',title,text:`<p>${why}</p><p><b>${S.stage}</b> · ${TIERS[tierOf(S.fans)][1]}<br>${fmt(S.fans)} fans · ${fmt(S.streamsTotal)} lifetime streams<br>${released().length} songs out · ${S.projects.length} projects · ${S.ach.length} achievements</p><p>Legacy score: <b>${fmt(leg)}</b></p>${endH}${heirH}`,choices:heirs.map(h=>h.label).concat(['Start a new life']),sfx:'impact'});
-  try{localStorage.removeItem(SAVE)}catch(e){}
+  clearTimeout(saveQ);saveQ=0;saveS=null;try{localStorage.removeItem(SAVE)}catch(e){}
   const par=S;S=null;window.S=null;
   if(pick_<heirs.length&&window.playAsHeir){try{playAsHeir(par,heirs[pick_]);return}catch(e){console.error(e)}}
   goTitle();
@@ -734,5 +740,6 @@ $('#bootBtn').onclick=()=>{
   AU.init();AU.play('boot');$('#bootBtn').style.visibility='hidden';$('#bootLogo').classList.add('lit');
   setTimeout(()=>{goTitle()},2600);
 };
+if(G3.ok&&!window.G3_NODYN){const nl=[{look:DEFLOOK,mode:'talk'}];G3.warm([['street',{npcs:nl}],['bedroom',{}],['dress',{}],['stage',{size:'club',npcs:nl}],['studio',{npcs:nl}],['club',{npcs:nl}],['stage',{size:'big'}]],()=>$('#boot').classList.contains('on'))}
 if(!G3.ok)toast('3D could not start in this browser. The game still works without graphics.','Notice');
 }

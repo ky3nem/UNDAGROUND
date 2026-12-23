@@ -1,12 +1,13 @@
 // UNDAGROUND — PS2-style renderer: low internal resolution, vertex snapping, flat shading, fog.
 const G3=(()=>{
-if(!window.THREE){const n=()=>{};return {ok:false,render:n,scene:null,mount:n,setMode:n,setEdges:n,fov:n,edges:false,setScene:()=>({P:[0,0,0],H:0,N:[]}),shot:n,camReset:n,swap:n,yaw:n,canvas:document.createElement('canvas'),label:()=>'',quality:'retro',qualityName:'Retro PS2',setQuality:n,cycleQuality:()=>'retro',wire:false,setWire:n,clay:false,setClay:n,sheet:false,setSheet:n,view:n,say:n,act:n,duo:n,fight:()=>0,shake:n,punch:n,mood:n,over:n,home:n,later:(d,f)=>setTimeout(f,d*1000),npc:()=>null,crowdPop:n,slowmo:n,cue:n,pair:n}}
+if(!window.THREE){const n=()=>{};return {ok:false,render:n,scene:null,mount:n,setMode:n,setEdges:n,fov:n,edges:false,setScene:()=>({P:[0,0,0],H:0,N:[]}),shot:n,camReset:n,swap:n,yaw:n,canvas:document.createElement('canvas'),label:()=>'',quality:'retro',qualityName:'Retro PS2',setQuality:n,cycleQuality:()=>'retro',wire:false,setWire:n,clay:false,setClay:n,sheet:false,setSheet:n,view:n,say:n,act:n,duo:n,fight:()=>0,shake:n,punch:n,mood:n,over:n,home:n,later:(d,f)=>setTimeout(f,d*1000),npc:()=>null,crowdPop:n,slowmo:n,cue:n,pair:n,warm:n}}
 const V=(a)=>new THREE.Vector3(a[0],a[1],a[2]);
 // ---------- quality tiers ----------
 const QS=['ultra','high','medium','retro'],QN={ultra:'Ultra',high:'High',medium:'Medium',retro:'Retro PS2'};
 let Q=(()=>{try{const v=localStorage.getItem('undaground.quality');if(QS.includes(v))return v}catch(e){}const mob=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||Math.min(screen.width,screen.height)<700;return mob?'medium':'high'})();
 let HD,SHADOWS,REFL,ULTRA;function qflags(){HD=Q!=='retro';ULTRA=Q==='ultra';SHADOWS=Q==='ultra'||Q==='high';REFL=SHADOWS}qflags();
-const R=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});
+const R=new THREE.WebGLRenderer({antialias:false,stencil:false,powerPreference:'high-performance'});
+R.debug.checkShaderErrors=!!window.G3_NODYN;// reading shader logs stalls the GPU, so only the test pages do it
 R.setPixelRatio(1);
 const GL2=R.capabilities.isWebGL2;
 const HALF=GL2&&!!R.getContext().getExtension('EXT_color_buffer_float');
@@ -1243,8 +1244,9 @@ street(o){
   if(o.police){const pc=car(s,-2.8,4,'#eeeeee',-.4);const lb=new THREE.Group();lb.position.set(0,1.38,-.2);pc.add(lb);add(lb,BX(.6,.15,.3),E('#ff0020'),-.35,0,0);add(lb,BX(.6,.15,.3),E('#1030ff'),.35,0,0);pr=pl(s,0xff0020,0,16,-3.2,2,4);pb=pl(s,0x1030ff,0,16,-2.4,2,4)}
   const rainU=rain(s,HD?1600:900,12,[-20,10],14,0x8890b0);
   pl(s,0xff1a3a,1.6,6,-1.5,2.2,1.5);
+  const gs=o.goose?goose(s):null;let g0=null;
   if(o.npc){const n=buildChar(o.npc);n.position.set(0,0,o.npcZ||2.8);n.rotation.y=Math.PI;n.userData.baseY=0;s.add(n);npcs.push(n)}
-  return {s,P:[0,0,0],ry:0,mode:'idle',cam:{p:[0,1.5,4.2],t:[0,1.3,0]},label:o.label||'Downtown, 2 AM',upd(t){rainU();trf(t);if(pr){const f=Math.sin(t*12)>0;pr.intensity=f?3.5:0;pb.intensity=f?0:3.5}}};
+  return {s,P:[0,0,0],ry:0,mode:'idle',cam:{p:[0,1.5,4.2],t:[0,1.3,0]},label:o.label||'Downtown, 2 AM',upd(t){rainU();trf(t);if(gs)gs(t-(g0=g0==null?t:g0));if(pr){const f=Math.sin(t*12)>0;pr.intensity=f?3.5:0;pb.intensity=f?0:3.5}}};
 },
 office(o){
   const s=mk('#0a0a0d',8,30);amb(s,'#8a8aa0',.75);dl(s,0xffffff,.5,2,5,4);pl(s,0xff1030,1,8,-3,2,-2);
@@ -1570,34 +1572,66 @@ function hdScene(name,o){const s=SC.s,P=SC.P,ce=Object.assign({},o);
 }
 function dispose(o){o.traverse(c=>{if(c.skeleton)c.skeleton.dispose();if(c.geometry)c.geometry.dispose();if(c.material)[].concat(c.material).forEach(m=>{if(m.userData&&m.userData.keep)return;if(m.map&&!m.map.__keep)m.map.dispose();m.dispose()})})}
 let lastLook=null,CLAYV=false,SHEET=false,VIEWA=null;
+// Finished characters wait here instead of being thrown away: walking back into a scene picks the same body up again.
+const POOL=new Map(),POOLN=6;
+const lookKey=L=>Q+(WIRE?'w':'')+(EDGES?'e':'')+JSON.stringify(L);
+function getChar(look){const k=lookKey(look),l=POOL.get(k);if(l&&l.length){const c=l.pop();if(!l.length)POOL.delete(k);c.position.set(0,0,0);c.rotation.set(0,0,0);c.scale.setScalar(1);c.visible=true;const u=c.userData;if(u.blob){u.blob.visible=true;u.blob.position.set(0,.006,0);u.blob.scale.set(1,1,1)}delete u.me;delete u.mode;delete u.baseY;MO.fresh(c);return c}
+  const c=buildChar(look);c.userData.pk=k;c.userData.pn=c.children.length;return c}
+function dropChar(c){if(c.parent)c.parent.remove(c);const u=c.userData;if(!u.pk||c.children.length!==u.pn||!c.scale){dispose(c);return}
+  const l=POOL.get(u.pk)||[];POOL.delete(u.pk);l.push(c);POOL.set(u.pk,l);let n=0;POOL.forEach(v=>n+=v.length);
+  while(n>POOLN){const k=POOL.keys().next().value,v=POOL.get(k);dispose(v.shift());if(!v.length)POOL.delete(k);n--}}
+function clearPool(){POOL.forEach(v=>v.forEach(dispose));POOL.clear();if(HELD){dispose(HELD.sc.s);HELD=null}}
+let HELD=null;// the last room without other people in it (home), ready to walk back into
+function leaveScene(){if(!SC)return;if(player)dropChar(player);npcs.forEach(dropChar);(SC.extra||[]).forEach(c=>{if(c.parent){SC.s.remove(c);dispose(c)}});SC.extra=[];
+  if(SC._hk){if(HELD&&HELD.sc!==SC)dispose(HELD.sc.s);HELD={sc:SC,xu:xupd}}else dispose(SC.s);SC=null}
 function placePlayer(look){
-  if(player){SC.s.remove(player);dispose(player);player=null}
-  (SC.extra||[]).forEach(c=>{SC.s.remove(c);dispose(c);const i=npcs.indexOf(c);if(i>=0)npcs.splice(i,1)});SC.extra=[];
+  if(player){dropChar(player);player=null}
+  (SC.extra||[]).forEach(c=>{const i=npcs.indexOf(c);if(i>=0){npcs.splice(i,1);dropChar(c)}else{SC.s.remove(c);dispose(c)}});SC.extra=[];
   lastLook=look;if(!look)return;
   const dz=SC.name==='dress',sheet=dz&&SHEET;if(dz)look=Object.assign({},look,{clay:CLAYV?1:0});
-  player=buildChar(look);player.position.set(SC.P[0],SC.P[1],SC.P[2]);player.rotation.y=SC.ry||0;player.userData.baseY=SC.P[1];
+  player=getChar(look);player.position.set(SC.P[0],SC.P[1],SC.P[2]);player.rotation.y=SC.ry||0;player.userData.baseY=SC.P[1];
   player.userData.me=1;if(SC.mode==='lie'){player.rotation.x=-Math.PI/2;if(player.userData.blob)player.userData.blob.visible=false}
   SC.s.add(player);
   if(dz){SC.cam=sheet?{p:[0,.98,3.05],t:[0,.93,0]}:{p:[0,1.15,3.4],t:[0,.98,0]};if(sheet){player.position.x=-1.3;player.rotation.y=0;const lm=new THREE.LineBasicMaterial({color:0x9a9aa2,transparent:true,opacity:.45});
-    [[0,Math.PI/2],[1.3,Math.PI]].forEach(([x,ry])=>{const c=buildChar(look);c.position.set(x,0,0);c.rotation.y=ry;c.userData.baseY=0;c.userData.mode=SC.mode;SC.s.add(c);npcs.push(c);SC.extra.push(c)});
+    [[0,Math.PI/2],[1.3,Math.PI]].forEach(([x,ry])=>{const c=getChar(look);c.position.set(x,0,0);c.rotation.y=ry;c.userData.baseY=0;c.userData.mode=SC.mode;SC.s.add(c);npcs.push(c);SC.extra.push(c)});
     [-1.3,0,1.3].forEach(x=>{const pts=[];for(let i=0;i<=48;i++){const a=i/48*Math.PI*2;pts.push(new THREE.Vector3(x+Math.cos(a)*.62,.006,Math.sin(a)*.3))}const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),lm);SC.s.add(l);SC.extra.push(l)})}}
 }
 let xupd=[];
 function setScene(name,o,look){
   if(name==='hospital'&&o&&o.npcs&&!o.pp){const i=o.npcs.findIndex(n=>n.mode==='lie');if(i>=0)o=Object.assign({},o,{pp:[1.15,0,-1.15,-1.5],pm:'talk',npcs:o.npcs.map((n,j)=>j===i?Object.assign({},n,{p:[0,.6,-.3],ry:0}):n)})}
-  if(SC){dispose(SC.s)}npcs=[];MO.reset();SHEET=false;CLAYV=false;VIEWA=null;player=null;camAnim=null;yawOff=0;xupd=[];o=o||{};
-  cam.fov=cam.userData.fov=o.fov||50;cam.updateProjectionMatrix();trauma=punchV=popV=bO=0;fresh=true;
-  SC=SCENES[name](o);SC.name=name;
+  leaveScene();npcs=[];MO.reset();SHEET=false;CLAYV=false;VIEWA=null;player=null;camAnim=null;yawOff=0;xupd=[];o=o||{};
+  cam.fov=cam.userData.fov=o.fov||50;cam.updateProjectionMatrix();trauma=punchV=popV=bO=0;fresh=true;force=3;settle=24;
+  const hk=HD&&!o.pp&&!o.pm&&!o.rain$&&!(o.npcs||[]).length&&['bedroom','studio','mansion','cell'].includes(name)?Q+name+JSON.stringify(o):null;
+  if(hk&&HELD&&HELD.sc._hk===hk){SC=HELD.sc;xupd=HELD.xu;HELD=null;SC.mode=SC._m0;SC.trav=null;SC.N=[];HDU.uRim.value.copy(SC._rim);placePlayer(look);return SC}
+  SC=SCENES[name](o);SC.name=name;SC._hk=hk;SC._m0=SC.mode;
   if(o.pp){SC.P=o.pp.slice(0,3);if(o.pp[3]!=null)SC.ry=o.pp[3]}
   if(o.pm)SC.mode=o.pm;
   placePlayer(look);
   if(o.label)SC.label=o.label;
-  SC.N=[];(o.npcs||[]).forEach((n,i)=>{const P=SC.P,sp=n.p||(SC.spots&&SC.spots[i])||[P[0]+(i%2?-1.1:1.1)*(1+(i>>1)*.6),P[1],P[2]+.8+(i>>1)*.4];const c=buildChar(n.look);c.position.set(sp[0],sp[1],sp[2]);c.rotation.y=n.ry!=null?n.ry:sp[3]!=null?sp[3]:Math.atan2(P[0]-sp[0],P[2]-sp[2]);if(n.s)c.scale.setScalar(n.s);c.userData.baseY=sp[1];c.userData.mode=n.mode||'idle';if(n.mode==='lie'){c.rotation.x=-Math.PI/2;if(c.userData.blob)c.userData.blob.visible=false}SC.s.add(c);npcs.push(c);SC.N.push({p:[sp[0],sp[1],sp[2]],h:1.55*(n.s||1),o:c})});
+  SC.N=[];(o.npcs||[]).forEach((n,i)=>{const P=SC.P,sp=n.p||(SC.spots&&SC.spots[i])||[P[0]+(i%2?-1.1:1.1)*(1+(i>>1)*.6),P[1],P[2]+.8+(i>>1)*.4];const c=getChar(n.look);c.position.set(sp[0],sp[1],sp[2]);c.rotation.y=n.ry!=null?n.ry:sp[3]!=null?sp[3]:Math.atan2(P[0]-sp[0],P[2]-sp[2]);if(n.s)c.scale.setScalar(n.s);c.userData.baseY=sp[1];c.userData.mode=n.mode||'idle';if(n.mode==='lie'){c.rotation.x=-Math.PI/2;if(c.userData.blob)c.userData.blob.visible=false}SC.s.add(c);npcs.push(c);SC.N.push({p:[sp[0],sp[1],sp[2]],h:1.55*(n.s||1),o:c})});
   if(o.rain$)moneyRain(SC.s,o.rain$);
   if(HD)hdScene(name,o);
-  bakeCrowd(name);
+  bakeCrowd(name);SC._rim=HDU.uRim.value.clone();
   return SC;
 }
+// While the start screen waits for a tap, build the common places once off-screen so their shaders are ready before they're needed.
+// Two steps per place: hand the shaders to the graphics driver, then a moment later draw one small frame with them.
+// The canvas isn't on the page yet, so the browser would sit on the work until it is: flush() makes it start now.
+function warm(list,alive){if(!HD)return;
+  const inside=f=>{const k=[SC,player,npcs,xupd,camAnim,lastLook,cam.fov];try{f()}catch(e){}[SC,player,npcs,xupd,camAnim,lastLook]=k;cam.fov=cam.userData.fov=k[6];cam.updateProjectionMatrix();if(SC&&SC._rim)HDU.uRim.value.copy(SC._rim);R.setRenderTarget(null)};
+  const go=()=>{if(!list.length||!alive())return;const [name,o]=list.shift();let w=null;
+    inside(()=>{SC=null;player=null;npcs=[];setScene(name,o||{},DEFLOOK);if(!PP.main)PP.size(96,168);R.setRenderTarget(PP.main);R.compile(SC.s,cam);R.getContext().flush();w=[SC,player,npcs,xupd]});
+    setTimeout(()=>{if(w)inside(()=>{[SC,player,npcs,xupd]=w;if(alive()&&HD){const c=SC.cam;cam.position.set(c.p[0],c.p[1],c.p[2]);cam.lookAt(c.t[0],c.t[1],c.t[2]);draw();R.getContext().flush()}leaveScene()});setTimeout(go,60)},260)};
+  setTimeout(go,300)}
+// one goose, and somebody running from it (doorbell camera footage)
+function goose(s){const ball=(r,a,b)=>new THREE.SphereGeometry(r,a,b);const g=new THREE.Group(),w=M('#e9e6dc'),k=M('#17161a'),o=M('#e08a1e'),b=M('#8d8676');s.add(g);
+  const body=add(g,ball(.2,12,9),w,0,.42,0);body.scale.set(.85,.8,1.5);const tail=add(g,CN(.1,.26,6),b,0,.5,-.34);tail.rotation.x=-1.9;
+  const nk=new THREE.Group();nk.position.set(0,.5,.22);g.add(nk);add(nk,CY(.042,.06,.42,8),k,0,.2,0);const hd=add(nk,ball(.075,10,8),k,0,.44,.03);hd.scale.z=1.2;const ch=add(nk,ball(.05,8,6),w,0,.41,.035);ch.scale.set(1.45,.6,1);const top=add(nk,CN(.03,.13,6),o,0,.45,.16);top.rotation.x=Math.PI/2;const low=add(nk,CN(.026,.11,6),o,0,.42,.14);
+  const wg=[-1,1].map(x=>{const p=new THREE.Group();p.position.set(x*.15,.5,0);g.add(p);const q=add(p,ball(.16,10,7),b,x*.13,0,-.04);q.scale.set(1.25,.2,1.7);return p}),lg=[-1,1].map(x=>{const p=new THREE.Group();p.position.set(x*.08,.27,0);g.add(p);add(p,CY(.013,.013,.25,5),o,0,-.12,0);add(p,BX(.09,.015,.12),o,0,-.255,.03);return p});
+  g.traverse(m=>{if(m.isMesh)m.castShadow=true});
+  return q=>{const k=q%3.4,z=-9+3.6*k;if(player){player.position.set(0,0,z);player.rotation.y=0;SC.mode='run'}
+    g.position.set(.42+.1*Math.sin(q*3),Math.abs(Math.sin(q*13))*.05,z-1.9);g.rotation.set(.12,.12*Math.sin(q*3+1.5),.12*Math.sin(q*13));nk.rotation.x=.75+.12*Math.sin(q*13);low.rotation.x=Math.PI/2+.35+.3*Math.sin(q*17);
+    const f=Math.sin(q*24);wg[0].rotation.z=-.5+.75*f;wg[1].rotation.z=.5-.75*f;lg[0].rotation.x=.9*Math.sin(q*13);lg[1].rotation.x=-.9*Math.sin(q*13)}}
 function moneyRain(s,n){const bills=[],m=E('#ffffff',{map:tex(8,4,x=>{x.fillStyle='#4a7a3a';x.fillRect(0,0,8,4);x.fillStyle='#bfe0a0';x.fillRect(3,1,2,2)}),side:THREE.DoubleSide});
   const g=new THREE.PlaneGeometry(.16,.07);const c=SC.P;for(let i=0;i<(n===true?80:n);i++){const b=new THREE.Mesh(g,m);b.position.set(c[0]+rr(-2.5,2.5),rr(0,4),c[2]+rr(-2,2));b.userData={v:rr(.6,1.2),r:rr(1,4)};s.add(b);bills.push(b)}
   let last=performance.now()/1000;xupd.push(t=>{const dt=Math.min(.05,t-last);last=t;bills.forEach(b=>{b.position.y-=b.userData.v*dt;b.rotation.x+=b.userData.r*dt;b.rotation.y+=b.userData.r*.7*dt;if(b.position.y<0)b.position.y=4})})}
@@ -1689,7 +1723,7 @@ const PP=(()=>{
       gl_FragColor=vec4(clamp(c,0.,1.),1.);}`,cu);
   function mk(w,h,depth){const t=new THREE.WebGLRenderTarget(w,h,Object.assign({depthBuffer:!!depth,stencilBuffer:false},rtO));t.texture.generateMipmaps=false;return t}
   function free(){[main,refl,bright].concat(tmp,lvl).forEach(t=>t&&t.dispose());main=refl=bright=null;tmp=[];lvl=[]}
-  function size(w,h){const want=GL2?(Q==='medium'?2:4):0;if(main&&w===W&&h===H&&ms===want)return;free();W=w;H=h;ms=want;
+  function size(w,h){const want=GL2&&STEP[LV][2]?(Q==='medium'?2:4):0;if(main&&w===W&&h===H&&ms===want)return;free();W=w;H=h;ms=want;
     if(want){main=new THREE.WebGLMultisampleRenderTarget(w,h,Object.assign({depthBuffer:true,stencilBuffer:false},rtO));main.samples=want}else main=mk(w,h,true);
     refl=new THREE.WebGLRenderTarget(Math.max(2,w>>1),Math.max(2,h>>1),{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,type,depthBuffer:true,stencilBuffer:false});refl.texture.generateMipmaps=false;HDU.tRefl.value=refl.texture;
     const base=Q==='medium'?2:1;let bw=Math.max(2,w>>base),bh=Math.max(2,h>>base);bright=mk(bw,bh);
@@ -1697,7 +1731,7 @@ const PP=(()=>{
     ['tB0','tB1','tB2','tB3','tB4'].forEach((k,i)=>cu[k].value=lvl[i].texture);cu.uRes.value.set(w,h)}
   function pass(m,t){quad.material=m;R.setRenderTarget(t);R.render(qs,qc)}
   function run(t,P){bp.uniforms.t.value=main.texture;bp.uniforms.px.value.set(1/W,1/H);bp.uniforms.thr.value=P.thr;pass(bp,bright);
-    let src=bright;for(let i=0;i<5;i++){const T=tmp[i],L=lvl[i];bl.uniforms.t.value=src.texture;bl.uniforms.dir.value.set(1/T.width,0);pass(bl,T);bl.uniforms.t.value=T.texture;bl.uniforms.dir.value.set(0,1/L.height);pass(bl,L);src=L}
+    const nb=window.G3_NODYN?5:STEP[LV][1];let src=bright;for(let i=0;i<5;i++)cu['tB'+i].value=lvl[Math.min(i,nb-1)].texture;for(let i=0;i<nb;i++){const T=tmp[i],L=lvl[i];bl.uniforms.t.value=src.texture;bl.uniforms.dir.value.set(1/T.width,0);pass(bl,T);bl.uniforms.t.value=T.texture;bl.uniforms.dir.value.set(0,1/L.height);pass(bl,L);src=L}
     cu.tS.value=main.texture;cu.uT.value=t;cu.uBloom.value=P.bloom;cu.uExp.value=P.exp;cu.uSat.value=P.sat;cu.uCon.value=P.con;cu.uVig.value=P.vig;cu.uGrain.value=P.grain;cu.uCA.value=ULTRA?1:Q==='high'?.7:0;cu.uTone.value=P.tone;cu.uLo.value.set(P.lo);cu.uHi.value.set(P.hi);
     pass(co,null)}
   return {size,run,free,get main(){return main},get refl(){return refl}}
@@ -1713,19 +1747,37 @@ function renderRefl(){const f=SC.refl;_rp.set(0,f.y,0);cam.updateMatrixWorld();_
   _q.x=(Math.sign(_cl.x)+pm[8])/pm[0];_q.y=(Math.sign(_cl.y)+pm[9])/pm[5];_q.z=-1;_q.w=(1+pm[10])/pm[14];_cl.multiplyScalar(2/_cl.dot(_q));pm[2]=_cl.x;pm[6]=_cl.y;pm[10]=_cl.z+1-.003;pm[14]=_cl.w;
   f.meshes.forEach(m=>m.visible=false);const bl=[];if(player&&player.userData.blob)bl.push(player.userData.blob);npcs.forEach(n=>n.userData.blob&&bl.push(n.userData.blob));bl.forEach(b=>b.visible=false);
   R.setRenderTarget(PP.refl);R.clear();R.render(SC.s,vcam);f.meshes.forEach(m=>m.visible=true);bl.forEach(b=>b.visible=true)}
+// three.js throws a shader away when the last material using it goes, then compiles it again for the next scene.
+// Holding one extra reference keeps them, so a scene type only ever compiles once.
+let progN=0;function keepProg(){const P=R.info.programs;if(P.length===progN)return;for(const p of P)if(!p._k){p._k=1;p.usedTimes++}
+  if(P.length>150)for(let i=0,n=40;i<P.length&&n;i++)if(P[i].usedTimes===1){const p=P[i];P.splice(i--,1);p.usedTimes=0;p.destroy();n--}progN=P.length}
 function draw(t){if(!SC)return;
-  if(!HD){R.setRenderTarget(null);R.render(SC.s,cam);return}
+  if(!HD){R.setRenderTarget(null);R.render(SC.s,cam);keepProg();return}
   if(!PP.main){resize();if(!PP.main)return}
   R.shadowMap.needsUpdate=true;
   if(REFL&&SC.refl)renderRefl();
   R.setRenderTarget(PP.main);R.clear();R.render(SC.s,cam);
-  PP.run(t||performance.now()/1000,SC.post||POST0)}
-let lastT=0,ema=1/60,fc=0,DYN=1,aT=0;
+  PP.run(t||performance.now()/1000,SC.post||POST0);keepProg()}
+// Adaptive quality: aims for 60 frames a second and gives up sharpness in small steps until it gets there.
+// The step this phone settled on is remembered, so the next launch starts smooth.
+const STEP=[[1,5,1],[.88,5,1],[.8,3,1],[.72,3,0],[.62,3,0],[.52,2,0]];// resolution, bloom levels, antialiasing
+let LV=(()=>{try{return Math.min(STEP.length-1,Math.max(0,+localStorage.getItem('undaground.step.'+Q)||0))}catch(e){return 0}})(),lvMin=0,lvT=0,lvUp=0,hold=0,at=[],force=2,settle=0,skipN=0;
+let lastT=0,ema=1/60,fc=0,DYN=window.G3_NODYN?1:STEP[LV][0],aT=0;
+function setStep(n){LV=n;DYN=STEP[n][0];ema=1/60;settle=20;resize();try{localStorage.setItem('undaground.step.'+Q,n)}catch(e){}}
+function adapt(t){const dt=t-lastT;if(!lastT||dt>.25||settle>0){if(settle>0)settle--;return}
+  ema+=(dt-ema)*.08;if(++fc<40)return;fc=0;if(t<hold)return;at[LV]=ema;
+  if(ema>1/48){if(LV<STEP.length-1){if(lvUp&&t-lvT<12)lvMin=LV+1;lvUp=0;setStep(LV+1);lvT=t}
+    else{// lowest step and still slow: the browser itself may be capped (battery saver runs at 30). Go back to the sharpest step that was just as fast.
+      const best=Math.min(...at.filter(v=>v)),i=at.findIndex(v=>v&&v<=best*1.08);at=[];hold=t+600;if(i>=0&&i!==LV)setStep(i)}}
+  else if(ema<1/57&&LV>lvMin&&t-lvT>14){lvUp=1;setStep(LV-1);lvT=t}}
+// menus and pop-ups over the room: the 3D behind them only needs a few frames a second
+const gH=document.getElementById('gHost'),shE=document.getElementById('sheet'),poE=document.getElementById('pop');
+const covered=()=>cv.parentElement===gH&&((shE&&shE.classList.contains('on'))||(poE&&poE.classList.contains('on')));
 function loop(){
   requestAnimationFrame(loop);
   if(!SC||!cv.isConnected||document.hidden)return;
   const t=performance.now()/1000;
-  if(HD&&lastT&&!window.G3_NODYN){const dt=Math.min(.25,t-lastT);ema=ema*.95+dt*.05;if(++fc>90){fc=0;const tgt=1/30;if(ema>tgt*1.35&&DYN>.5){DYN=Math.max(.5,DYN*.85);resize()}else if(ema<tgt*.6&&DYN<1){DYN=Math.min(1,DYN*1.1);resize()}}}lastT=t;
+  if(!window.G3_NODYN){const cvd=covered();if(HD&&!cvd)adapt(t);lastT=t;if(force>0)force--;else if(cvd&&++skipN%4)return}
   CWU.uCT.value=t%3600;CWU.uCB.value=MO.CK.g%4096;CWU.uPop.value=popV;if(player)CWU.uLk.value.copy(player.position);
   if(SC.upd)SC.upd(t);
   xupd.forEach(f=>f(t));
@@ -1740,14 +1792,14 @@ function resize(){const h=cv.parentElement;if(!h)return;const w=Math.max(1,h.cli
   cv.classList.toggle('retro',!HD);cam.aspect=w/hh;cam.updateProjectionMatrix();
   if(!HD){const s=Math.max(1,w/400);const iw=Math.max(80,Math.round(w/s)),ih=Math.max(60,Math.round(hh/s));R.setSize(iw,ih,false);snapU.value.set(iw/2,ih/2);return}
   let pr=Math.min(window.devicePixelRatio||1,PRMAX[Q]);if(w*hh*pr*pr>PXCAP[Q])pr=Math.sqrt(PXCAP[Q]/(w*hh));pr*=DYN;
-  const iw=Math.max(2,Math.round(w*pr)),ih=Math.max(2,Math.round(hh*pr));R.setSize(iw,ih,false);PP.size(iw,ih)}
+  const iw=Math.max(2,Math.round(w*pr)),ih=Math.max(2,Math.round(hh*pr));if(R.domElement.width!==iw||R.domElement.height!==ih)R.setSize(iw,ih,false);force=Math.max(force,2);PP.size(iw,ih)}
 const ro=new ResizeObserver(resize);
-function mount(host){if(cv.parentElement!==host){host.prepend(cv)}ro.disconnect();ro.observe(host);resize()}
-function setQuality(q){if(!QS.includes(q))return;Q=q;qflags();DYN=1;try{localStorage.setItem('undaground.quality',q)}catch(e){}R.shadowMap.enabled=SHADOWS;if(!HD)PP.free();resize()}
+function mount(host){force=3;if(cv.parentElement!==host){host.prepend(cv)}ro.disconnect();ro.observe(host);resize()}
+function setQuality(q){if(!QS.includes(q))return;clearPool();Q=q;qflags();LV=lvMin=hold=0;at=[];DYN=1;settle=30;try{localStorage.removeItem('undaground.step.'+q)}catch(e){}try{localStorage.setItem('undaground.quality',q)}catch(e){}R.shadowMap.enabled=SHADOWS;if(!HD)PP.free();resize()}
 R.shadowMap.enabled=SHADOWS;
 requestAnimationFrame(loop);
 function dressPost(){return SHEET||CLAYV?{thr:.985,bloom:.28,exp:.9,sat:.92,vig:.35,lo:'#1c1c22',hi:'#f4efe8',tone:.85}:{thr:.94,bloom:.5,exp:.98,sat:1,lo:'#121216',hi:'#f6f0e6'}}
 function rebuild(){if(SC&&lastLook){if(SC.name==='dress'&&SC.post)SC.post=Object.assign({},POST0,dressPost());placePlayer(lastLook)}}
-return {ok:true,get wire(){return WIRE},setWire(v){WIRE=!!v;try{localStorage.setItem('undaground.wire',v?'1':'0')}catch(e){}rebuild()},get clay(){return CLAYV},setClay(v){CLAYV=!!v;rebuild()},get sheet(){return SHEET},setSheet(v){SHEET=!!v;rebuild()},view(a){VIEWA=a;yawOff=0},setEdges(v){EDGES=!!v;try{localStorage.setItem('undaground.edges',v?'1':'0')}catch(e){}},get edges(){return EDGES&&!HD},fov(v){cam.fov=cam.userData.fov=v||50;cam.updateProjectionMatrix()},mount,setScene,setMode,swap,shot,camReset,shake,punch,crowdPop,npc:who,say:sayLine,cue,pair:(a,b,d)=>pair(who(a),who(b),d,'two'),act:(w,n,o)=>MO.act(who(w),n,o),duo:(a,b,n,o)=>MO.duo(who(a),who(b),n,o),fight:brawl,mood:(w,m)=>MO.mood(who(w),m),over:(w,m)=>MO.over(who(w),m),home:w=>{const c=who(w);if(c)MO.home(c)},later:(d,f)=>MO.later(d,f),slowmo:(k,d)=>MO.slowmo(k,d),canvas:cv,yaw(d){yawOff+=d},render(){draw()},get scene(){return SC},
+return {ok:true,get wire(){return WIRE},setWire(v){WIRE=!!v;try{localStorage.setItem('undaground.wire',v?'1':'0')}catch(e){}rebuild()},get clay(){return CLAYV},setClay(v){CLAYV=!!v;rebuild()},get sheet(){return SHEET},setSheet(v){SHEET=!!v;rebuild()},view(a){VIEWA=a;yawOff=0},setEdges(v){EDGES=!!v;try{localStorage.setItem('undaground.edges',v?'1':'0')}catch(e){}},get edges(){return EDGES&&!HD},fov(v){cam.fov=cam.userData.fov=v||50;cam.updateProjectionMatrix()},mount,setScene,setMode,swap,shot,camReset,shake,punch,crowdPop,npc:who,say:sayLine,cue,pair:(a,b,d)=>pair(who(a),who(b),d,'two'),act:(w,n,o)=>MO.act(who(w),n,o),duo:(a,b,n,o)=>MO.duo(who(a),who(b),n,o),fight:brawl,mood:(w,m)=>MO.mood(who(w),m),over:(w,m)=>MO.over(who(w),m),home:w=>{const c=who(w);if(c)MO.home(c)},later:(d,f)=>MO.later(d,f),slowmo:(k,d)=>MO.slowmo(k,d),canvas:cv,warm,yaw(d){yawOff+=d},render(){draw()},get scene(){return SC},
   get quality(){return Q},get qualityName(){return QN[Q]},setQuality,cycleQuality(){const n=QS[(QS.indexOf(Q)+1)%QS.length];setQuality(n);return n}};
 })();

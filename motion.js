@@ -651,5 +651,7 @@ function reset(){TL=[];DU=[];SPK=null;QUIET=false;TS=1;tsT=0;NOW=0}
 function frame(dt,x){CT=x;clock(dt);if(tsT>0){tsT-=dt;if(tsT<=0)TS=1}else if(TS<1)TS=1;NOW+=Math.min(dt,.1)*TS;if(SPK&&NOW>spkT)SPK=null;for(let i=0;i<TL.length;i++)if(TL[i].t<=NOW){const e=TL.splice(i--,1)[0];try{e.f()}catch(er){}}
   x.all=x.player?[x.player].concat(x.npcs):x.npcs.slice();for(const c of x.all)if(c.userData.rig)update(c,dt,c===x.player?x.mode:c.userData.mode||'idle',x)}
 const wv={x:0,z:0};function walkIn(c){const s=st8(c);if(!(s.in>0))return null;wv.x=-S(s.ir||0)*s.in;wv.z=-Cs(s.ir||0)*s.in;return wv}
-return {ok:true,walkIn,who,init(x){X=x},rig,frame,say,act:(c,n,o)=>act(c,n,o),duo,fight,reset,later,face,home:homeRoot,mood(c,m){if(c)st8(c).mood=MOOD[m]?m:'neutral'},over(c,m){if(c)st8(c).ovr=m||null},ACT,MODES,FID,st8,nz,hsh,CK,dn,hit,get slow(){return TS},slowmo(k,d){TS=k;tsT=d},ez,ss,kf,rr}
+// a reused character starts over: new mood, new clock, empty hands (the props themselves are kept)
+function fresh(c){const u=c.userData,o=u.mo;if(!o)return;if(o.pn&&o.pr&&o.pr[o.pn])o.pr[o.pn].forEach(q=>q.visible=false);delete u.mo;st8(c).pr=o.pr||{}}
+return {ok:true,walkIn,who,fresh,init(x){X=x},rig,frame,say,act:(c,n,o)=>act(c,n,o),duo,fight,reset,later,face,home:homeRoot,mood(c,m){if(c)st8(c).mood=MOOD[m]?m:'neutral'},over(c,m){if(c)st8(c).ovr=m||null},ACT,MODES,FID,st8,nz,hsh,CK,dn,hit,get slow(){return TS},slowmo(k,d){TS=k;tsT=d},ez,ss,kf,rr}
 })();

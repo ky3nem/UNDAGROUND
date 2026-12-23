@@ -247,3 +247,11 @@ needs it served over `https://` (or `http://localhost`):
 - **World:** crowds dance, cheer and film on the beat, traffic and pedestrians pass by, models walk the runway and turn, and club lights and studio meters follow the music.
 - **Camera:** handheld movement, smooth cuts, tracking, impact shake and slow motion on knockouts, all framed for phone screens.
 - **Speed:** it draws 3 to 9 times fewer pieces per frame than before, so it should run cooler on phones.
+
+**v9.9:** street image, and a much smoother game.
+- **Street image:** a new section in the Life tab. Act tough with prop money, a rented chain, extras in your video, war stories you weren't there for and more. Or stand on it for real: boxing gym, one-on-one fades, walking the block alone, giving back quietly.
+- **Getting exposed:** the bigger the gap between how you act and who you are, the more people look into it. Everything you fake leaves a loose end that can come back on you, each with its own cinematic. Own it, double down, fight about it or wait it out.
+- **It reaches everything:** what you rap about, your set, court, interviews, shows and rivals all react. You can pull receipts on rivals too, if you're sure about them.
+- **New events, achievements and a new way for a run to end.**
+- **Smoother:** changing scenes no longer freezes for a moment (the heavy part now happens while the start screen is up), the game now aims for 60 frames a second and adjusts sharpness by itself to hold it, and it does much less work while a menu is open.
+- **Fixed:** a few events could stall after their cinematic because the game tried to draw a song cover for them.
