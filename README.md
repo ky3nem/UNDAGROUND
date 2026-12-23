@@ -263,3 +263,12 @@ needs it served over `https://` (or `http://localhost`):
 - **Camera and photos:** pose, zoom, change the background and filter, take the picture. Post it, send it or make it your wallpaper.
 - **More apps:** a map of places to pull up to, your bank, a notes app where finishing a bar makes your next song better, dating, food delivery, a search engine with opinions about you, a calendar, and a game with a goose in it. Your socials, song stats and home music open on the phone too.
 - **New events, achievements and one very wrong number.**
+
+**v11.0:**
+- **Boss battles are live music battles now.** No more two minigames and a menu. You rap over the boss's own song on a note highway that's locked to the beat, live on stage, and the crowd decides who's winning.
+- **Every boss bends the music a different way.** Songs that slow down and snap back, notes that cross lanes halfway, drops that turn out to be fake, running out of breath, two bars of total silence, a stage with the lights off, and more. Each one has three rounds with new rules, a puzzle that only they use, and a new cinematic before the last round.
+- **Trade bars:** they rap a phrase, you throw it back from memory.
+- **Decisions that matter:** read what the room is asking for, choose how you play the next round, pick your closer, and decide when to spend your hype on the crowd singing for you or the DJ running it back.
+- **Harder as you climb:** later bosses give you less warning, tighter timing and busier bars. Losing teaches you something, so rematches ease up slightly.
+- **Ranks and encores:** every win gets a rank from C to S, and a better rank pays more. You can run it back with any boss you've beaten, one level harder.
+- **Fair by design:** there's always a way through, every new trick is explained the first time you meet it, you can pause, and the timing adjusts itself to your headphones.

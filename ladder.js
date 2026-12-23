@@ -244,62 +244,37 @@ IDS.forEach(id=>{const C=BOSS[id],Z=SZ[C.size],E=C.eye,lk=()=>LOOK(id);
     c.l0||C.face[0],`${C.n}: "${c.l1||pk(C.face[1])}"`,c.l2!=null?c.l2:C.face[2]]});
 });
 
-// ---------- the fight: three rounds, two health bars ----------
+// ---------- the battle itself is live music (battle.js + battlesets.js); this is the walk-in and what you win or lose ----------
 let fighting=false;
 async function fightL(id){
   if(fighting||!S||S.dead)return;const C=BOSS[id],b=st(id),r=riv(id);if(!b||!r)return;fighting=true;
-  const bars=(me,him)=>`<div class="bossHP"><div class="bhRow"><span>${esc(S.stage)}</span><i><u style="width:${clamp(me,0,100)}%"></u></i><b>${Math.max(0,Math.round(me))}</b></div><div class="bhRow boss"><span>${C.n}</span><i><u style="width:${clamp(him,0,100)}%"></u></i><b>${Math.max(0,Math.round(him))}</b></div></div>`;
   const tag=`✶ ${C.tier}${C.lvl!=null?' · Level '+C.lvl:''} ✶`;
   try{
-  b.fights++;let me=100,him=b.aura;
-  await popup({boss:1,tag,title:C.fight,text:`<p>${C.pitch}</p><p>${b.aura<100?`You've worn ${C.o} down. ${cap(C.p)} aura starts at <b>${Math.round(b.aura)}</b>.`:`You haven't landed a clash on ${C.o} yet. ${cap(C.s)} walks in at full strength.`}</p>${bars(me,him)}`,choices:['Walk out'],sfx:'impact'});
-  await runCine(id+'_fight',{});AU.music(C.theme);
-  await popup({boss:1,tag:'Round 1 of 3',title:'Trade verses',text:`<p>${C.r1}</p>${bars(me,him)}`,choices:['Grab the mic'],sfx:'crowd'});
-  const a1=await rhythmGame(`Round 1 · vs ${C.n}`,{bars:8,bpm:C.bpm});
-  const d1=Math.round((16+a1*36)*power()*C.dm),t1=Math.round((12+(1-a1)*24+him*.06)*C.hm);him-=d1;me-=t1;
-  await popup({boss:1,tag:'Round 1',title:a1>.75?'Bar for bar':a1>.5?'Close round':`${cap(C.s)} took that round`,text:`<p>${C.r1r[a1>.75?0:a1>.5?1:2]}</p><p>You hit ${C.o} for <b>${d1}</b>. ${cap(C.s)} hit you for <b>${t1}</b>.</p>${bars(me,him)}`,choices:['Next round'],sfx:a1>.5?'good':'bad'});
-  if(him>0&&me>0){
-    // round 2 is the boss's own signature round (bossfx.js): their special move, then their minigame
-    const SG=window.BOSSSIG&&BOSSSIG[id];
-    await popup({boss:1,tag:'Round 2 of 3',title:SG?SG.round:'Crowd control',text:`<p>${SG?SG.pre:C.r2}</p>${bars(me,him)}`,choices:[SG?SG.go:'Go a cappella'],sfx:'crowd'});
-    if(SG){await runCine(id+'_sig',{});window.BFX&&BFX.stop();AU.music(C.theme)}
-    const a2=SG&&window.bossGame?await bossGame(id,C.spd):await timingGame('Round 2 · Crowd control','Land your punchlines inside the zone.',3,C.spd);
-    const d2=Math.round((14+a2*34)*power()*C.dm),t2=Math.round((10+(1-a2)*24+him*.05)*C.hm);him-=d2;me-=t2;
-    await popup({boss:1,tag:'Round 2',title:a2>.6?'The crowd flipped':`The crowd stayed with ${C.o}`,text:`<p>${C.r2r[a2>.6?0:1]}</p><p>You hit ${C.o} for <b>${d2}</b>. ${cap(C.s)} hit you for <b>${t2}</b>.</p>${bars(me,him)}`,choices:['Final round'],sfx:a2>.6?'good':'bad'})}
-  if(him>0&&me>0){
-    const best=released().slice().sort((x,y)=>y.q-x.q)[0],vb=vault().slice().sort((x,y)=>y.q-x.q)[0];
-    const sb=S.bosses.sunny,fg=window.friendGuest?friendGuest():null,guest=fg?fg.n:id==='jolly'&&sb&&sb.beat&&rel('sunny')>=20?'Sunny':S.rel.cherry&&S.rel.cherry.r>=40?'Cherry Vendetta':S.rel.tre&&S.rel.tre.r>=50?'Tre':null;
-    const ch=[['Run your biggest song',best?`"${best.t}" · grade ${grade(best.q)}`:'You haven\'t released anything'],['Debut a song from the vault',vb?`"${vb.t}" · grade ${grade(vb.q)} · risky`:'Your vault is empty'],guest?[`Bring out ${guest}`,'A surprise guest. Big swing.']:['Freestyle the closer','No beat. Just your skill.']];
-    const i=await popup({boss:1,tag:'Round 3 of 3',title:'The closer',text:`<p>${C.r3}</p>${bars(me,him)}`,choices:ch,sfx:'crowd'});
-    let d3,t3,line;
-    if(i===0){const reach=clamp(.6+S.fans/Math.max(1,r.fans),.6,1.3);d3=best?Math.round(best.q*.45*reach*Math.sqrt(C.dm)):6;t3=best?Math.round(Math.max(4,30-best.q*.24)*C.hm):Math.round(30*C.hm);line=best?`Everybody knew "${best.t}". Even ${C.p} fans.`:'You had nothing to run. Silence.'}
-    else if(i===1){const q=vb?vb.q:15,hit=chance(clamp(q/100,.15,.95));d3=hit?Math.round(q*.62):Math.round(q*.15);t3=Math.round((hit?6:28)*C.hm);if(vb){releaseSong(vb,true);vb.boost+=2}line=hit?`Nobody had heard "${vb.t}" before tonight. It's all anyone will talk about tomorrow.`:`New songs are a gamble. The crowd didn't know the words, and ${C.p} fans did.`}
-    else if(guest){d3=fg?fg.d:30;t3=Math.round(8*C.hm);relAdd(fg?fg.id:guest==='Tre'?'tre':guest==='Sunny'?'sunny':'cherry',8);line=fg?fg.line:`${guest} ran out from backstage. The roof nearly came off.`;if(fg&&fg.on)fg.on()}
-    else{d3=Math.round((S.skill*.36+rnd(-6,10))*Math.sqrt(C.dm));t3=Math.round(Math.max(4,26-S.skill*.16)*C.hm);line=S.skill>65?`Off the dome, about ${C.o}, ${C.p} crew and ${C.p} whole look. Surgical.`:`You ran out of words halfway. ${cap(C.s)} finished your rhyme for you.`}
-    him-=d3;me-=t3;
-    await popup({boss:1,tag:'Round 3',title:'The closer',text:`<p>${line}</p><p>You hit ${C.o} for <b>${d3}</b>. ${cap(C.s)} hit you for <b>${t3}</b>.</p>${bars(me,him)}`,choices:['The judges decide'],sfx:d3>t3?'good':'bad'})}
-  const win=him<=0&&me>0?true:me<=0&&him>0?false:me>=him;
+  b.fights++;
+  await popup({boss:1,tag,title:C.fight,text:`<p>${C.pitch}</p><p>${b.aura<100?`You've worn ${C.o} down. ${cap(C.p)} aura is at <b>${Math.round(b.aura)}</b>, so the room starts closer to you.`:`You haven't landed a clash on ${C.o} yet. The room starts out ${C.p}.`}${b.losses>1?' You\'ve heard this set before. You know what\'s coming now.':''}</p>`,choices:['Walk out'],sfx:'impact'});
+  await runCine(id+'_fight',{});
+  const R=await BATTLE.run(id,{C,aura:b.aura,losses:Math.max(0,b.fights-1)}),win=R.win;
   b.last=S.months;
   if(win){
     b.beat=1;b.aura=50;S.owned[C.trophy]=1;
     // payouts scale with the boss's level, and every boss hands over something of theirs (bossloot.js)
     const RW=window.BOSSLOOT?BOSSLOOT.reward(id,r.fans):{fans:Math.round(r.fans*.2+S.fans*.08),rep:12,clout:14,hype:12,skill:0,mult:1};
     add('fans',RW.fans);r.fans=Math.round(r.fans*.75);add('rep',RW.rep);add('clout',RW.clout);add('hype',RW.hype);add('mood',15);if(RW.skill)add('skill',RW.skill);
-    const purse=Math.round(C.purse(S)*RW.mult);S.money+=purse;relAdd(id,15);ach(C.ach.beat);
+    const purse=Math.round(C.purse(S)*RW.mult*BATTLE.RANK[R.rank].m);BATTLE.rankAch(R);S.money+=purse;relAdd(id,15);ach(C.ach.beat);
     const loot=window.BOSSLOOT?BOSSLOOT.grant(id):'';
     let benTxt='';if(S.boss&&!S.boss.crowned){S.boss.aura=Math.max(55,S.boss.aura-8);benTxt=` Word travels. Somewhere in the dark, Ben Boatson just lost a little aura (<b>${Math.round(S.boss.aura)}</b>).`}
     log(`You beat ${C.n} at ${C.fight}.`,'big');
-    if(window.bossKO)await bossKO(id,true);
+    if(window.bossKO)await bossKO(id,true);BATTLE.close();
     await runCine(id+'_win',{});
-    const w=await popup({boss:1,tag:'✶ Boss defeated ✶',title:`${C.N} DOWN`,text:`<p>${C.win}</p>${loot}<p>${usd(purse)} purse · +${fmt(RW.fans)} fans · +${RW.rep} rep · +${RW.clout} clout${RW.skill?` · +${RW.skill} skill`:''}.${benTxt}</p><p>Bonus: ${C.p} <b>${C.trophyName}</b> is in your wardrobe.</p>`,choices:[`Wear the ${C.trophyName}`,'Keep it in the closet'],sfx:'level'});
+    const w=await popup({boss:1,tag:'✶ Boss defeated ✶',title:`${C.N} DOWN`,text:`<p>${C.win}</p>${BATTLE.line(R)}${loot}<p>${usd(purse)} purse · +${fmt(RW.fans)} fans · +${RW.rep} rep · +${RW.clout} clout${RW.skill?` · +${RW.skill} skill`:''}.${benTxt}</p><p>Bonus: ${C.p} <b>${C.trophyName}</b> is in your wardrobe.</p>`,choices:[`Wear the ${C.trophyName}`,'Keep it in the closet'],sfx:'level'});
     if(w===0){S.look[C.slot]=C.val;refreshHome()}
     rush()}
   else{
     b.losses++;b.aura=Math.min(100,b.aura+6);add('rep',-5);add('mood',-10);add('hype',-6);add('fans',Math.round(S.fans*.015));r.fans=Math.round(r.fans*1.04);relAdd(id,-4);
     log(`${C.n} beat you at ${C.fight}.`,'bad');
-    if(window.bossKO)await bossKO(id,false);
+    if(window.bossKO)await bossKO(id,false);BATTLE.close();
     await runCine(id+'_lose',{});
-    await popup({boss:1,tag:C.tier,title:`${C.n} wins this one`,text:`<p>${C.lose}</p><p>Wear ${C.o} down in clashes (diss tracks, call-outs, face-offs) and come back stronger. Rematch in 3 months.</p>`,choices:['Run it back later'],sfx:'bad'})}
+    await popup({boss:1,tag:C.tier,title:`${C.n} wins this one`,text:`<p>${C.lose}</p>${BATTLE.line(R)}<p>Wear ${C.o} down in clashes (diss tracks, call-outs, face-offs) and come back stronger. Rematch in 3 months.</p>`,choices:['Run it back later'],sfx:'bad'})}
   }finally{fighting=false;render();save()}
 }
 window.fightBoss=fightL;
@@ -477,7 +452,7 @@ window.personExtra=(id,p,rows)=>{oldPE&&oldPE(id,p,rows);const C=BOSS[id];if(!C)
     else if(t==='Diss track')rows[i].fn=()=>result('Diss track',diss(id),'Beef','impact');
     else if(t==='Collab'&&!b.beat)rows[i].lock=`${cap(C.s)} doesn't feature people ${C.s} hasn't lost to`}
   rows.unshift({sec:C.tier},
-    {t:b.beat?`You beat ${C.o} at ${C.fight}`:`Challenge: ${C.fight}`,d:b.beat?`You got ${window.BOSSLOOT?BOSSLOOT.name(id):`${C.p} ${C.trophyName}`}.`:`Level ${C.lvl!=null?C.lvl:1} boss fight. Three rounds at ${C.venue}.${window.BOSSLOOT?` Win ${BOSSLOOT.name(id)}.`:''}`,lock:b.beat?'Done':why(id)||0,fn:()=>enqueue(()=>fightL(id))},
+    {t:b.beat?`You beat ${C.o} at ${C.fight}`:`Challenge: ${C.fight}`,d:b.beat?`You got ${window.BOSSLOOT?BOSSLOOT.name(id):`${C.p} ${C.trophyName}`}.`:`Level ${C.lvl!=null?C.lvl:1} boss battle. Three rounds of music at ${C.venue}.${window.BOSSLOOT?` Win ${BOSSLOOT.name(id)}.`:''}`,lock:b.beat?'Done':why(id)||0,fn:()=>enqueue(()=>fightL(id))},...(b.beat?[{t:'Run it back',d:`Encore battle, one level harder. Best rank: ${S.bt&&S.bt.best[id]||'none yet'}.`,e:1,lock:S.jail>0?'Locked up':0,fn:()=>enqueue(()=>BATTLE.again(id,C))}]:[]),
     {t:`Size ${C.o} up`,d:`Check ${C.p} aura and your record.`,e:0,fn:()=>{cine(id+'_face',{});result(C.n,`<p>${fmt((riv(id)||{}).fans||0)} fans · aura <b>${Math.round(b.aura)}</b> · your record vs ${C.o}: ${b.wins}–${b.losses}</p><p>${b.beat?`${cap(C.s)} respects you now. Mostly.`:why(id)||'Ready. Go get it.'}</p>`,C.tier,'tab')}},{sec:'Rivalry'})};
 
 // ---------- Me tab: the whole ladder ----------

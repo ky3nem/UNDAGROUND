@@ -200,6 +200,7 @@ async function runCine(name,c){
   if(c&&c.p&&c.p.t&&!c.p.cover)c.p.cover=makeCover(shotImg,c.p.t);
   card('');typeLine('');el.className='cine';
   G3.camReset();
+  if(window.BT_ON)return;// in the middle of a boss battle: battle.js puts its own stage back up
   if($('#game').classList.contains('on')){G3.mount($('#gHost'));const [sc,o]=homeScene();G3.setScene(sc,Object.assign({carCol:carCol()},o),S.look);AU.home()}
   else if(prevMusic)AU.music(prevMusic);
 }

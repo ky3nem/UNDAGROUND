@@ -167,10 +167,17 @@ function tick(){if(!mode)return;const sp=60/TR[mode].bpm/4;while(nt<C.currentTim
 const BG=k=>k==='door'?window.BGM:(window.BGMS||{})[k];
 function loadBGM(k){if(SBP[k])return SBP[k];return SBP[k]=new Promise(res=>{try{const B=BG(k);if(!B)return res(null);const bin=atob(B.src.split(',')[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   const p=C.decodeAudioData(u.buffer,b=>res(b),()=>res(null));if(p&&p.catch)p.catch(()=>res(null))}catch(e){res(null)}})}
+// boss battles (battle.js) bend the music live: tempo, a muffling filter, and a mute that keeps the clock running
+let LPF=null,DIP=null;function bus(){if(!LPF){LPF=C.createBiquadFilter();LPF.type='lowpass';LPF.frequency.value=20000;DIP=C.createGain();LPF.connect(DIP);DIP.connect(MU)}return LPF}
+function rate(r){if(!SRC||!C||!SRC.bps)return false;const t=Math.max(C.currentTime,SRC.t0);SRC.b0+=(t-SRC.t0)*SRC.r*SRC.bps;SRC.t0=t;SRC.r=r;SRC.playbackRate.setValueAtTime(r,t);return true}
+function muffle(hz){if(C)bus().frequency.setTargetAtTime(hz||20000,C.currentTime,.08)}
+function dip(v){if(C){bus();DIP.gain.setTargetAtTime(v==null?1:v,C.currentTime,.03)}}
+function tone(m,dl,dur,v,type){if(C&&on.sfx)o(type||'triangle',mtof(m),C.currentTime+Math.max(0,dl||0),dur||.22,v||.22,FX)}
+function hold(p){if(C)try{p?C.suspend():C.resume()}catch(e){}}
 function stopSample(){if(!SRC)return;const s=SRC,g=SG;SRC=SG=null;try{g.gain.cancelScheduledValues(C.currentTime);g.gain.setTargetAtTime(0,C.currentTime,.06);s.stop(C.currentTime+.35)}catch(e){}}
 function startSample(m){const k=TR[m].src||m;loadBGM(k).then(b=>{if(mode!==m||SRC)return;if(!b){mode=null;music(m==='door'?'vamp':'dark');return}
   const B=BG(k),s=C.createBufferSource(),g=C.createGain(),L=Math.min(B.loop,b.duration/2),a=Math.min(B.at||L/2,b.duration-L);s.buffer=b;s.loop=true;s.loopStart=a;s.loopEnd=a+L;
-  g.gain.setValueAtTime(0,C.currentTime);g.gain.linearRampToValueAtTime(TR[m].gain||1,C.currentTime+.05);s.connect(g);g.connect(MU);s.start(C.currentTime+.02);s.t0=C.currentTime+.02;SRC=s;SG=g})}
+  g.gain.setValueAtTime(0,C.currentTime);g.gain.linearRampToValueAtTime(TR[m].gain||1,C.currentTime+.05);s.connect(g);g.connect(bus());s.start(C.currentTime+.02);s.t0=C.currentTime+.02;s.b0=0;s.r=1;s.bps=TR[m].bpm/60;SRC=s;SG=g})}
 function music(m){if(!C)return;if(m&&!TR[m])m='dark';if(m===mode)return;mode=m||null;if(timer){clearInterval(timer);timer=null}stopSample();if(!mode)return;
   if(TR[mode].sample){startSample(mode);return}nt=C.currentTime+.06;step=0;bar=0;timer=setInterval(tick,25)}
 let homeK=null;function setHome(k){homeK=k&&TR[k]?k:null}
@@ -196,6 +203,6 @@ function drumAt(k,dl,nn){if(!C||!on.sfx)return;const t=C.currentTime+Math.max(0,
   else if(k==='p'){const g=C.createGain();g.gain.value=1;g.connect(FX);saw((nn||[54,57,61]).map(x=>x),t,1.55,.09,{dest:g,cut:1800,rv:.3})}}
 function hit(lane){if(!C||!on.sfx)return;const t=C.currentTime;if(lane===0)adlib(t,pick2(['yeah','what','huh','ayy']),FX);else if(lane===1){n(t,.16,.32,'bandpass',1500,FX,1.2);n(t+.014,.12,.25,'bandpass',1500,FX,1.2);n(t+.028,.14,.2,'bandpass',1400,FX,1.2)}else{e808(t,41,.45,.6)}}
 // where the music is right now, in beats, so the whole cast can move to it
-let bt0=0,bar0=0;function beat(){if(!C||!mode||C.state!=='running'||!TR[mode])return null;const b=TR[mode].bpm;if(TR[mode].sample){if(!SRC)return null;return {b:(C.currentTime-(SRC.t0||0))*b/60,bpm:b}}return {b:(bar*16+step%16)/4-(nt-C.currentTime)*b/60,bpm:b}}
-return {beat,get an(){return AN},get t(){return C?C.currentTime:0},drumAt,init,play,music,home,setHome,next,vox,clip,ad,hit,setOn,on,get mode(){return mode},get track(){return TR[homeK||RADIO[rIdx]].name},get now(){return mode&&TR[mode]?TR[mode].name:''}};
+let bt0=0,bar0=0;function beat(){if(!C||!mode||C.state!=='running'||!TR[mode])return null;const b=TR[mode].bpm;if(TR[mode].sample){if(!SRC)return null;return {b:(SRC.b0||0)+(C.currentTime-(SRC.t0||0))*(SRC.r||1)*b/60,bpm:b}}return {b:(bar*16+step%16)/4-(nt-C.currentTime)*b/60,bpm:b}}
+return {beat,rate,muffle,dip,tone,hold,get lat(){return C?(C.outputLatency||C.baseLatency||0):0},bpmOf:k=>TR[k]?TR[k].bpm:0,get an(){return AN},get t(){return C?C.currentTime:0},drumAt,init,play,music,home,setHome,next,vox,clip,ad,hit,setOn,on,get mode(){return mode},get track(){return TR[homeK||RADIO[rIdx]].name},get now(){return mode&&TR[mode]?TR[mode].name:''}};
 })();
