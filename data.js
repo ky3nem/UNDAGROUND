@@ -299,7 +299,7 @@ const PARTY_EVENTS=[
 {id:'meet',t:'You meet someone',c:s=>!s.rel.partner,pre:()=>({n:pick(PARTNERS)}),x:(s,c)=>`<b>${c.n}</b> laughs at your jokes and knows the words to your songs.`,
  ch:[['Get their number',(s,c)=>{s.rel.partner={n:c.n,role:'Partner',r:55};add('mood',10);return `You and ${c.n} are a thing now.`}],['Not looking right now',()=>'Focused.']]},
 {id:'fight',t:'Somebody wants smoke',x:()=>'A guy at the party says you stole his flow. His friends are behind him.',
- ch:[['Walk away',(s)=>{add('rep',-2);return 'Smart. Boring, but smart.'}],['Square up',(s)=>{add('heat',15);add('rep',5);add('health',-10);if(chance(.25)){add('heat',30);return 'The cops showed up. This is going to follow you.'}return 'Black eye, good story.'}]]},
+ ch:[['Walk away',(s)=>{add('rep',-2);return 'Smart. Boring, but smart.'}],['Square up',(s)=>{add('heat',15);add('rep',5);add('health',-10);const cops=chance(.25);cine('scrap',{k:cops?'brawl':'draw',n:3,l0:'Phones come out. Somebody is already live.',cops,l1:cops?'Blue lights hit the wall.':'You both decide that counts as a win.'});if(cops){add('heat',30);return 'The cops showed up. This is going to follow you.'}return 'Black eye, good story.'}]]},
 {id:'4am',t:'4 AM studio run',pre:()=>({p:pick(unlockedProducers())}),x:(s,c)=>`You end up in a studio at 4 AM with <b>${c.p.n}</b>.`,
  ch:[['Make something',(s,c)=>{const g=makeSong({p:c.p.id,q:clamp(S.skill*.5+c.p.q*.5+rnd(0,15),5,99)});relAdd(c.p.id,8);return `"${g.t}" is in the vault. It might be the best thing you've made.`}],['Go home and sleep',(s)=>{add('health',4);return 'Responsible.'}]]}
 ];

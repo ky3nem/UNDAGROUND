@@ -141,7 +141,7 @@ const NEW_EVENTS=[
   ['Beg for another chance',s=>{if(chance(.35)){s.rel.partner.r=40;return 'Couples therapy. It might work.'}const loss=Math.round(s.money*(s.married.prenup?.1:.5));s.money-=loss;s.married=null;delete s.rel.partner;add('mood',-20);return `They still left. It cost you ${usd(loss)}.`}]]},
 {id:'snatch',w:3,cine:'robbery',c:s=>MAT()&&s.fans>8000&&!s.staff.security&&(s.jewels.length||s.look.neck!=='none'),t:'Gas station, 3 AM',x:()=>'Two guys in ski masks step out of a car with no plates. They want your chain.',get ch(){return [
   ['Hand it over',s=>{if(s.jewels.length)s.jewels.pop();else s.look.neck='none';add('rep',-3);refreshHome();return 'They took it and left. You\'re alive. Hire security.'}],
-  ['Fight back',s=>{add('rep',6);if(chance(.45)){hospital('You got hurt badly in the robbery.');return 'They didn\'t get the chain. You\'re in the hospital.'}add('health',-12);return 'They ran. Black eye, chain still on.'}],
+  ['Fight back',s=>{add('rep',6);const hurt=chance(.45);cine('scrap',{k:hurt?'lose':'win',cold:!hurt,looks:[NPC.robber],n:2,fx:'red',music:'dark',lb:'Gas station, 3 AM',opts:{sign:'GAS 24H'}});if(hurt){hospital('You got hurt badly in the robbery.');return 'They didn\'t get the chain. You\'re in the hospital.'}add('health',-12);return 'They ran. Black eye, chain still on.'}],
   ...(S&&S.gun?[['Reach for your strap',s=>{add('heat',35);add('rep',8);if(chance(.3)){s.caseQ={c:'weapons charge',sev:2,m:s.months+2};return 'They ran, but the cameras caught everything. You\'ve been charged.'}return 'They ran. Nobody was hurt. Your hands won\'t stop shaking.'}]]:[])]}},
 {id:'set',w:2,once:1,c:s=>MAT()&&s.fans>5000&&!s.gang,t:'The set wants you',x:s=>`A respected local set from ${s.city} wants you to rep them. Real protection, real cred, real problems.`,ch:[
   ['Rep them',s=>{s.gang=true;add('rep',12);add('heat',15);add('clout',5);return 'You\'re throwing up their sign in videos now. Police noticed too.'}],
@@ -192,7 +192,7 @@ SHOW_EVENTS.push(
    ['Leave together',s=>{s.hookups++;add('mood',8);if(s.rel.partner)s.cheat=true;return s.rel.partner?'You told yourself it didn\'t count.':'You didn\'t make it to the afterparty.'}],
    ['Go back to the hotel alone',s=>{add('health',2);return 'Room service and sleep.'}]]},
  {id:'fight',t:'Brawl in the crowd',c:()=>MAT(),x:()=>'Two groups are fighting in front of the stage. Someone in your crew is in the middle of it.',ch:[
-   ['Stop the show and calm it down',s=>{add('rep',4);return 'Everyone respected that.'}],['Jump in for your guy',s=>{add('heat',18);add('rep',6);add('health',-8);return 'You won the fight. The venue pressed charges.'}]]}
+   ['Stop the show and calm it down',s=>{add('rep',4);return 'Everyone respected that.'}],['Jump in for your guy',s=>{cine('scrap',{k:'win',n:4,lb:'In front of the stage',sc:'club'});add('heat',18);add('rep',6);add('health',-8);return 'You won the fight. The venue pressed charges.'}]]}
 );
 PARTY_EVENTS.push(
  {id:'hook',t:'Last call',c:()=>MAT(),x:()=>'Someone has been staring at you all night. Now they\'re walking over.',ch:[['Go home with them',s=>{s.hookups++;add('mood',8);if(s.rel.partner)s.cheat=true;return 'A blur of a night.'}],['Call it a night',()=>'You went home alone.']]},

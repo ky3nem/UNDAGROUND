@@ -67,11 +67,11 @@ CINE.ben_crown=(s,c)=>({scene:'stage',opts:{size:'big',screen:'THE CROWN',label:
   Object.assign(faceCam(bp,P,1.7,.35,.55,.9),{d:3.1,line:`Ben Boatson: "${c.defend?'You borrowed my crown. I came to collect.':pk(['I been king down here since you were posting covers.','Winner runs the underground. Loser goes back to the daylight.','You want the crown? Come take it. In the dark.'])}"`,sfx:'bass',on:()=>G3.setMode(0,'talk')}),
   {a:[P[0]-.35,P[1]+1.72,P[2]+1.45],b:[P[0]-.15,P[1]+1.7,P[2]+1.05],la:[P[0],P[1]+1.62,P[2]],d:2.4,line:'Your turn.',on:()=>G3.setMode(0,'hype')},
   {a:[0,H+1.1,6.5],b:[0,H+1.4,4.6],la:[0,H+1.4,0],d:3.2,line:'',card:vsCard('✶ Final boss ✶',`${esc(s.stage)}<em>vs</em>BEN BOATSON`,'the crown'),sfx:'impact',flash:1}]}});
-CINE.ben_win=(s,c)=>({scene:'stage',opts:{size:'big',screen:esc(s.stage),label:'THE CROWN',pm:'hype',npcs:[{look:BEN(),mode:'idle',p:[2.6,1.6,.2],s:1.04}]},music:'rage',shots:m=>{const H=m.H||1.6,P=m.P;return [
+CINE.ben_win=(s,c)=>({scene:'stage',opts:{size:'big',screen:esc(s.stage),label:'THE CROWN',pm:'hype',npcs:[{look:BEN(),mode:'defeat',p:[2.6,1.6,.2],s:1.04}]},music:'rage',shots:m=>{const H=m.H||1.6,P=m.P;return [
   {a:[0,H+2.4,-2],b:[.8,H+2.9,-1.2],la:[0,1,12],d:2.8,line:'The arena chants your name. Ben\'s side of the stage goes quiet.',sfx:'crowd',flash:1},
   {a:[P[0]+.5,P[1]+1.6,P[2]+1.4],b:[P[0]+.2,P[1]+1.68,P[2]+1],la:[P[0],P[1]+1.62,P[2]],d:2.6,line:'Ben takes off the anchor chain, the thing that kept him down here, and drops it in your hand.',sfx:'cash'},
   {a:[0,H+1.2,6.4],b:[0,H+1.5,4.4],la:[0,H+1.5,0],d:3.4,card:vsCard('✶ Final boss defeated ✶',esc(s.stage),'king of the underground'),sfx:'level'}]}});
-CINE.ben_lose=(s,c)=>({scene:'stage',opts:{size:'big',screen:'BEN BOATSON',label:'THE CROWN',pm:'idle',npcs:[{look:BEN(),mode:'hype',p:[2.4,1.6,.5],s:1.04}]},music:'ben',shots:m=>{const H=m.H||1.6,bp=m.N&&m.N[0]?m.N[0].p:[2.4,H,.5];return [
+CINE.ben_lose=(s,c)=>({scene:'stage',opts:{size:'big',screen:'BEN BOATSON',label:'THE CROWN',pm:'defeat',npcs:[{look:BEN(),mode:'hype',p:[2.4,1.6,.5],s:1.04}]},music:'ben',shots:m=>{const H=m.H||1.6,bp=m.N&&m.N[0]?m.N[0].p:[2.4,H,.5];return [
   Object.assign(faceCam(bp,m.P,1.8,.4,.6,.9),{d:3,line:'Ben Boatson: "Lights out. Stay down there."',sfx:'bass'}),
   {a:[0,H+1.2,6.4],b:[0,H+1.4,4.8],la:[0,H+1.4,0],d:3,card:vsCard('✶ Game over? Not yet ✶','BEN BOATSON','keeps the crown'),sfx:'impact'}]}});
 

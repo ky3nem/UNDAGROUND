@@ -47,6 +47,9 @@ const SFX={
   boot(){const t=C.currentTime;e808(t,34,3.5,.65);o('sine',mtof(61),t+.1,3.4,.05,null,null,1.2);o('sine',mtof(68),t+.3,3.2,.04,null,null,1.2);o('sine',mtof(73),t+.5,3,.03,null,null,1.2);n(t,3,.07,'bandpass',2400,null,9,200,1.4)},
   flat(){const t=C.currentTime;o('sine',990,t,2.6,.07,null,null,.01)},
   level(){SFX.good();SFX.bass()},
+  hit(){const t=C.currentTime;e808(t,45,.22,.7);n(t,.09,.5,'lowpass',1900,null,0,200);n(t,.035,.35,'bandpass',2600,null,1)},
+  tap(){const t=C.currentTime;n(t,.06,.32,'bandpass',900,null,1,300);e808(t,50,.12,.3)},
+  slap(){const t=C.currentTime;n(t,.045,.42,'bandpass',1700,null,.9);n(t+.012,.06,.16,'bandpass',900,null,1)},
   coin(){const t=C.currentTime;o('square',988,t,.06,.05);o('square',1319,t+.06,.2,.05)},
   adlib(){adlib(C.currentTime,null,FX)}
 };
@@ -167,7 +170,7 @@ function loadBGM(k){if(SBP[k])return SBP[k];return SBP[k]=new Promise(res=>{try{
 function stopSample(){if(!SRC)return;const s=SRC,g=SG;SRC=SG=null;try{g.gain.cancelScheduledValues(C.currentTime);g.gain.setTargetAtTime(0,C.currentTime,.06);s.stop(C.currentTime+.35)}catch(e){}}
 function startSample(m){const k=TR[m].src||m;loadBGM(k).then(b=>{if(mode!==m||SRC)return;if(!b){mode=null;music(m==='door'?'vamp':'dark');return}
   const B=BG(k),s=C.createBufferSource(),g=C.createGain(),L=Math.min(B.loop,b.duration/2),a=Math.min(B.at||L/2,b.duration-L);s.buffer=b;s.loop=true;s.loopStart=a;s.loopEnd=a+L;
-  g.gain.setValueAtTime(0,C.currentTime);g.gain.linearRampToValueAtTime(TR[m].gain||1,C.currentTime+.05);s.connect(g);g.connect(MU);s.start(C.currentTime+.02);SRC=s;SG=g})}
+  g.gain.setValueAtTime(0,C.currentTime);g.gain.linearRampToValueAtTime(TR[m].gain||1,C.currentTime+.05);s.connect(g);g.connect(MU);s.start(C.currentTime+.02);s.t0=C.currentTime+.02;SRC=s;SG=g})}
 function music(m){if(!C)return;if(m&&!TR[m])m='dark';if(m===mode)return;mode=m||null;if(timer){clearInterval(timer);timer=null}stopSample();if(!mode)return;
   if(TR[mode].sample){startSample(mode);return}nt=C.currentTime+.06;step=0;bar=0;timer=setInterval(tick,25)}
 let homeK=null;function setHome(k){homeK=k&&TR[k]?k:null}
@@ -192,5 +195,7 @@ function drumAt(k,dl,nn){if(!C||!on.sfx)return;const t=C.currentTime+Math.max(0,
   else if(k==='b')e808(t,mtof(nn||30),.5,.45,FX);
   else if(k==='p'){const g=C.createGain();g.gain.value=1;g.connect(FX);saw((nn||[54,57,61]).map(x=>x),t,1.55,.09,{dest:g,cut:1800,rv:.3})}}
 function hit(lane){if(!C||!on.sfx)return;const t=C.currentTime;if(lane===0)adlib(t,pick2(['yeah','what','huh','ayy']),FX);else if(lane===1){n(t,.16,.32,'bandpass',1500,FX,1.2);n(t+.014,.12,.25,'bandpass',1500,FX,1.2);n(t+.028,.14,.2,'bandpass',1400,FX,1.2)}else{e808(t,41,.45,.6)}}
-return {get an(){return AN},get t(){return C?C.currentTime:0},drumAt,init,play,music,home,setHome,next,vox,clip,ad,hit,setOn,on,get mode(){return mode},get track(){return TR[homeK||RADIO[rIdx]].name},get now(){return mode&&TR[mode]?TR[mode].name:''}};
+// where the music is right now, in beats, so the whole cast can move to it
+let bt0=0,bar0=0;function beat(){if(!C||!mode||C.state!=='running'||!TR[mode])return null;const b=TR[mode].bpm;if(TR[mode].sample){if(!SRC)return null;return {b:(C.currentTime-(SRC.t0||0))*b/60,bpm:b}}return {b:(bar*16+step%16)/4-(nt-C.currentTime)*b/60,bpm:b}}
+return {beat,get an(){return AN},get t(){return C?C.currentTime:0},drumAt,init,play,music,home,setHome,next,vox,clip,ad,hit,setOn,on,get mode(){return mode},get track(){return TR[homeK||RADIO[rIdx]].name},get now(){return mode&&TR[mode]?TR[mode].name:''}};
 })();

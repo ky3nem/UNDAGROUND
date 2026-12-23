@@ -237,3 +237,13 @@ needs it served over `https://` (or `http://localhost`):
 **v9.7.2:** on phones where the game is installed to the home screen, the top bar (your name, age and money) now sits below the status bar and notch instead of behind them. Pop-ups, menus and notifications move down to match.
 
 **v9.7.3:** Beamdull600's "How old u is, Molly?" voice line now plays inside his cinematics, right when he says it. That includes replaying his intro from Menu → Intros, which used to be silent, and hanging out with him.
+
+**v9.8:** every animation in the game was rebuilt.
+- **Bodies:** a new skeleton with real knees, elbows, wrists, fingers, a jaw and eyes. Feet stay planted instead of sliding, and moves blend into each other instead of snapping.
+- **Performing:** lip-synced rapping, the mic goes to the mouth and comes away between bars, and hands, head and shoulders ride the beat of whatever is playing.
+- **Talking:** mouths follow the subtitles, faces and gestures follow the mood of the line, and listeners look at whoever is speaking.
+- **People:** friends dap you up, partners hug you, business people shake your hand. Artists, bosses and friends each stand, walk, gesture and dance in their own way.
+- **Fights:** squaring up, fight night, robberies and brawls now play out blow by blow with slips, blocks, stumbles and knockouts. Who wins matches what the event says.
+- **World:** crowds dance, cheer and film on the beat, traffic and pedestrians pass by, models walk the runway and turn, and club lights and studio meters follow the music.
+- **Camera:** handheld movement, smooth cuts, tracking, impact shake and slow motion on knockouts, all framed for phone screens.
+- **Speed:** it draws 3 to 9 times fewer pieces per frame than before, so it should run cooler on phones.

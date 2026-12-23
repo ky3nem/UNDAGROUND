@@ -165,10 +165,10 @@ const CINE={
   death:(s)=>({scene:'hospital',music:null,shots:m=>[
     {a:[2,2.6,2],b:[1,2.2,.8],la:[0,.8,-1.2],d:3.6,line:'',sfx:'flat'},
     {a:[0,4,1],b:[0,5,1],la:[0,.6,-1.2],d:4,card:`<div><h2>RIP ${s.stage}</h2><p>${s.year-s.age+17} – ${s.year}</p></div>`}]}),
-  beef:(s,c)=>({scene:'street',opts:{npc:Object.assign({},DEFLOOK,c.r.look),label:'Beef'},music:'dark',shots:m=>[
-    {a:[3,1.4,1.4],b:[3,1.4,-.2],la:[0,1.5,1.4],d:3,line:`${c.r.n} wanted smoke.`,sfx:'whoosh'},
-    {a:[-.5,1.7,-1],b:[-.4,1.7,-.7],la:[0,1.6,2.8],d:2.4,line:'',sfx:'bass'},
-    {a:[4,1.5,1.4],b:[3,1.5,1.4],la:[0,1.5,1.4],d:3,card:`<div><h2>${s.stage}</h2><p>vs ${c.r.n}</p></div>`,sfx:'impact'}]}),
+  beef:(s,c)=>({scene:'street',opts:{npc:Object.assign({},DEFLOOK,c.r.look),npcZ:1.35,label:'Beef'},music:'dark',shots:m=>[
+    {a:[3,1.4,1.4],b:[3,1.4,-.2],la:[0,1.5,1.4],d:3,line:`${c.r.n} wanted smoke.`,sfx:'whoosh',on:()=>G3.pair('p',0,3)},
+    {a:[-.5,1.7,-1],b:[-.4,1.7,-.7],la:[0,1.6,2.8],d:2.4,line:'',sfx:'bass',on:()=>{G3.setMode(0,'argue')}},
+    {a:[4,1.5,1.4],b:[3,1.5,1.4],la:[0,1.5,1.4],d:3,card:`<div><h2>${s.stage}</h2><p>vs ${c.r.n}</p></div>`,sfx:'impact',on:()=>{G3.over('p','guard');G3.over(0,'guard');G3.pair('p',0,3)}}]}),
   viral:(s,c)=>({scene:'dress',music:'rage',fx:'red',shots:m=>[
     {a:[0,1.5,4],b:[0,1.6,2.3],la:[0,1.3,0],d:2.6,line:`"${c.t}" is everywhere.`,sfx:'riser'},
     {a:[1.5,1,2],b:[-1.5,1,2],la:[0,1.4,0],d:2.6,card:`<div><h2>${fmt(ri(1,9)*1e6)} views</h2><p>and counting</p></div>`,sfx:'impact',flash:1}]}),
@@ -190,10 +190,10 @@ async function runCine(name,c){
   let shotImg=null;
   for(const sh of def.shots(m)){
     if(skipAll)break;
-    G3.shot(sh.a,sh.b,sh.la,sh.lb,sh.d);if(sh.on)try{sh.on(m)}catch(e){}[].concat(sh.sfx||[]).forEach(k=>AU.play(k));if(sh.flash)flash();
+    G3.shot(sh.a,sh.b,sh.la,sh.lb,sh.d);if(sh.on)try{sh.on(m)}catch(e){}[].concat(sh.sfx||[]).forEach(k=>{AU.play(k);G3.cue(k)});if(sh.flash){flash();G3.cue('flash')}
     if(sh.cover&&c.p){c.p.cover=makeCover(shotImg,c.p.t);card(`<div><img src="${c.p.cover}" alt="Cover of ${c.p.t}"><h2 style="font-size:clamp(36px,6vw,70px)">${c.p.t}</h2><p>out now${c.p.chart?' · #'+c.p.chart:''}</p></div>`)}
     else card(sh.card||'');
-    typeLine(sh.line||'');
+    typeLine(sh.line||'');G3.say(sh.line||'',sh.d);
     await wait(sh.d*1000);
     if(sh.snap){G3.render();shotImg=document.createElement('canvas');shotImg.width=G3.canvas.width;shotImg.height=G3.canvas.height;shotImg.getContext('2d').drawImage(G3.canvas,0,0)}
   }

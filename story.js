@@ -38,12 +38,24 @@ function closeN(m,i){const hn=headN(m,i),ry=m.N[i].o.rotation.y;return {a:front(
 const talkOf=md=>md==='sit'?'sittalk':md==='dance'||md==='walk'||md==='perform'||md==='hype'?md:'talk';
 
 // one generic three-beat scene: establishing wide, a character speaks, close-up on you
+const FRIENDLY=['tre','dez','vanta','infant','beam','webb','smudgo','solo','rbmax','scare'],NOSHAKE=['judge','cop','robber','therapist','shortfuze','fuze'];
+const same=(a,b)=>a&&b&&['skin','hair','hairCol','top','bottom'].every(k=>a[k]===b[k]);
+function greet(m,o){if(o.greet===false||!window.G3||!G3.ok||o.fx||o.music===null||/^(court|jail|hospital|therapy|stage|jet|dinner|yacht)$/.test(m.name||'')||!m.N||!m.N.length||/sit|walk|dance|lie|perform|hype/.test(m.mode||''))return;
+  const i=o.speaker||0,n=m.N[i],u=n&&n.o.userData;if(!u||!/^(idle|talk)?$/.test(u.mode||'')||Math.abs(n.p[1]-m.P[1])>.3||Math.hypot(n.p[0]-m.P[0],n.p[2]-m.P[2])>3)return;
+  const L=u.look||{},id=MO.who(L),pt=S.rel&&S.rel.partner,r=id&&S.rel&&S.rel[id]?S.rel[id].r:null;let k=null;
+  if(pt&&same(L,pt.look))k='hug';else if(id&&NOSHAKE.includes(id))return;else if(o.music==='dark')return;
+  else if(id&&(FRIENDLY.includes(id)||r!=null)){if(r!=null&&r<10)return;k=r>=75&&Math.random()<.35?'hug':id==='cherry'?(r>=40?'hug':'bump'):Math.random()<.22?'bump':'dap'}
+  else if(/suit|blazer/.test(L.top||''))k='shake';
+  if(k)G3.later(.2,()=>G3.duo('p',i,k))}
+// a scuffle as one shot: the camera cuts between angles and the shot lasts exactly as long as the fight does
+function fightShot(m,i,k,x){const sh=Object.assign({a:m.cam.p,b:m.cam.p,la:m.cam.t,d:6,line:''},x||{}),on=sh.on;sh.on=()=>{const t=G3.fight('p',i||0,k,x&&x.o);if(t)sh.d=t;if(on)on()};return sh}
+window.fightShot=fightShot;
 function scene(o){return (s,c)=>{
   const opts=Object.assign({},typeof o.opts==='function'?o.opts(s,c):(o.opts||{}));
   const L=o.lines(s,c);
   return {scene:typeof o.scene==='function'?o.scene(s,c):o.scene,opts,music:o.music===undefined?'calm':o.music,fx:o.fx,shots:m=>{
     const sh=[],w=wide(m);
-    sh.push(Object.assign(w,{d:o.d0||2.6,line:L[0]||'',sfx:o.sfx||'whoosh',card:o.card?o.card(s,c):''}));
+    sh.push(Object.assign(w,{d:o.d0||2.6,line:L[0]||'',on:()=>greet(m,o),sfx:o.sfx||'whoosh',card:o.card?o.card(s,c):''}));
     if(m.N&&m.N.length&&L[1]){const i=o.speaker||0,md=m.N[i].o.userData.mode||'idle';
       sh.push(Object.assign(ots(m,i),{d:2.9,line:L[1],sfx:o.sfx1,on:()=>G3.setMode(i,talkOf(md))}));
       if(L[3])sh.push(Object.assign(closeN(m,i),{d:2.4,line:L[3]}));
@@ -229,4 +241,16 @@ window.rhythmGame=(title,opt)=>new Promise(res=>{
   AU.play('riser');requestAnimationFrame(draw);
 });
 function setPop2(tag,title,html,btns){$('#popTag').textContent=tag;$('#popTitle').textContent=title;$('#popText').innerHTML=html;$('#popCh').innerHTML=btns;$('#popCh').onclick=null;$('#pop').classList.add('on')}
+}
+
+// ---------- scuffles: k is how it goes for you (win, lose, draw, brawl, jumped) ----------
+{const LK=o=>Object.assign({},DEFLOOK,o||{}),pk=a=>a[Math.floor(Math.random()*a.length)];
+const GUYS=[{skin:'#8a5a38',hair:'twists',top:'hoodie',topCol:'#1d2a44',bottom:'cargo',botCol:'#111111',shoes:'skate'},{skin:'#c48b62',hair:'buzz',top:'longtee',topCol:'#e8e6e0',bottom:'stack',botCol:'#1b2a44',shoes:'runner'},{skin:'#45291a',hair:'dreads',top:'tee',topCol:'#0b0b0c',bottom:'sweats',botCol:'#3a3a3d',shoes:'runner'},{skin:'#6e432a',hair:'cornrows',top:'puffer',topCol:'#5d0a12',bottom:'sweats',botCol:'#0b0b0c',shoes:'runner'}];
+CINE.scrap=(s,c)=>{const L=c.looks||GUYS,n=c.n||1,at=[[.95,0,.95,-2.36],[-1.35,0,-1.3,.75],[2.45,0,-.7,-1.1],[.35,0,-1.95,.05]];
+  return {scene:c.sc||'street',opts:Object.assign({label:c.lb||'Outside · 1 AM',npcs:Array.from({length:n},(_,i)=>({look:LK(L[i%L.length]),mode:i?pk(['argue','cheer','talk']):'guard',p:at[i%4].slice(0,3),ry:at[i%4][3]}))},c.opts||{}),music:c.music===undefined?'rage':c.music,fx:c.fx,shots:m=>{const P=m.P,sh=[];
+    sh.push({a:[P[0]-1.5,P[1]+1.5,P[2]+3.3],b:[P[0]-1,P[1]+1.5,P[2]+2.7],la:[P[0]+.45,P[1]+1.25,P[2]+.4],d:c.l0?2.3:1.3,line:c.l0||'',sfx:'heart',on:()=>{G3.over('p','guard');G3.pair('p',0,c.l0?2.3:1.3)}});
+    sh.push(fightShot(m,0,c.k,{sfx:'riser',o:{cold:c.cold}}));
+    if(c.hug)sh.push({a:[P[0]+1.9,P[1]+1.5,P[2]+3.1],b:[P[0]+1.5,P[1]+1.45,P[2]+2.6],la:[P[0]+.4,P[1]+1.1,P[2]+.4],d:4.6,line:c.l1||'',on:()=>{G3.over(0,null);G3.setMode(0,'talk');G3.act('p','getup');G3.later(2.2,()=>G3.duo('p',0,'hug',{stay:1}))}});
+    else if(c.l1)sh.push({a:[P[0]+.6,P[1]+(/lose|jumped/.test(c.k)?2.3:1.75),P[2]+1.7],b:[P[0]+.35,P[1]+(/lose|jumped/.test(c.k)?2.1:1.7),P[2]+1.35],la:[P[0],P[1]+(/lose|jumped/.test(c.k)?.4:1.6),P[2]],d:2.4,line:c.l1,sfx:c.cops?'siren':undefined,on:/lose|jumped/.test(c.k)?undefined:()=>{G3.over('p',null);G3.over(0,null);G3.setMode(0,'talk');G3.pair('p',0,2.4)}});
+    return sh}}};
 }

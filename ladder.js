@@ -233,11 +233,11 @@ IDS.forEach(id=>{const C=BOSS[id],Z=SZ[C.size],E=C.eye,lk=()=>LOOK(id);
     Object.assign(faceCam(bp,P,1.7,.35,.55,.9,E),{d:3.1,line:`${C.n}: "${pk(C.taunts)}"`,sfx:'bass',on:()=>G3.setMode(0,'talk')}),
     {a:[P[0]-.35,P[1]+1.72,P[2]+1.45],b:[P[0]-.15,P[1]+1.7,P[2]+1.05],la:[P[0],P[1]+1.62,P[2]],d:2.4,line:'Your turn.',on:()=>G3.setMode(0,'hype')},
     {a:[0,H+Z.ey,Z.end[0]],b:[0,H+Z.ey+.3,Z.end[1]],la:[0,H+1.4,0],d:3.2,line:'',card:vsCard(`✶ ${C.tier} ✶`,`${esc(s.stage)}<em>vs</em>${C.N}`,C.fight.toLowerCase()),sfx:'impact',flash:1}]}});
-  CINE[id+'_win']=(s,c)=>({scene:'stage',opts:{size:C.size,screen:esc(s.stage),label:C.fight,pm:'hype',npcs:[{look:lk(),mode:'idle',p:[Z.nx+.2,Z.H,.2],s:C.scale}]},music:'rage',shots:m=>{const H=m.H!=null?m.H:Z.H,P=m.P;return [
+  CINE[id+'_win']=(s,c)=>({scene:'stage',opts:{size:C.size,screen:esc(s.stage),label:C.fight,pm:'hype',npcs:[{look:lk(),mode:'defeat',p:[Z.nx+.2,Z.H,.2],s:C.scale}]},music:'rage',shots:m=>{const H=m.H!=null?m.H:Z.H,P=m.P;return [
     {a:[0,H+2,-1],b:[.6,H+2.4,-.6],la:[0,.8,8],d:2.8,line:C.winCine[0],sfx:'crowd',flash:1},
     {a:[P[0]+.5,P[1]+1.6,P[2]+1.4],b:[P[0]+.2,P[1]+1.68,P[2]+1],la:[P[0],P[1]+1.62,P[2]],d:2.6,line:C.winCine[1],sfx:'cash'},
     {a:[0,H+Z.ey+.1,Z.end[0]],b:[0,H+Z.ey+.4,Z.end[1]],la:[0,H+1.45,0],d:3.2,card:vsCard('✶ Boss defeated ✶',esc(s.stage),`${C.tier} · ${C.fight.toLowerCase()}`),sfx:'level'}]}});
-  CINE[id+'_lose']=(s,c)=>({scene:'stage',opts:{size:C.size,screen:C.N,label:C.fight,pm:'idle',npcs:[{look:lk(),mode:'hype',p:[Z.nx,Z.H,.5],s:C.scale}]},music:C.theme,shots:m=>{const H=m.H!=null?m.H:Z.H,bp=m.N&&m.N[0]?m.N[0].p:[Z.nx,H,.5];return [
+  CINE[id+'_lose']=(s,c)=>({scene:'stage',opts:{size:C.size,screen:C.N,label:C.fight,pm:'defeat',npcs:[{look:lk(),mode:'hype',p:[Z.nx,Z.H,.5],s:C.scale}]},music:C.theme,shots:m=>{const H=m.H!=null?m.H:Z.H,bp=m.N&&m.N[0]?m.N[0].p:[Z.nx,H,.5];return [
     Object.assign(faceCam(bp,m.P,1.8,.4,.6,.9,E),{d:3,line:C.loseCine,sfx:'bass'}),
     {a:[0,H+Z.ey+.1,Z.end[0]],b:[0,H+Z.ey+.3,Z.end[1]],la:[0,H+1.4,0],d:3,card:vsCard('✶ Not yet ✶',C.N,`keeps ${C.home||(C.p==='his'?'the Hollow':'the Chapel')}`),sfx:'impact'}]}});
   CINE[id+'_face']=mkScene({scene:'street',opts:{label:C.crew,npcs:[{look:lk(),mode:'talk',s:C.scale}]},music:C.music,lines:(s,c)=>[
