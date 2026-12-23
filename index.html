@@ -69,7 +69,7 @@
   </header>
   <div class="gMain">
     <div class="gLeft">
-      <div class="vp"><div class="host" id="gHost"></div><div class="vpTag" id="vpTag"></div><div class="vpTier" id="vpTier"></div></div>
+      <div class="vp"><div class="host" id="gHost"></div><div class="vpTag" id="vpTag"></div><div class="vpTier" id="vpTier"></div><button id="phBtn" class="phBtn" type="button" aria-label="Open your phone"></button></div>
       <div class="nums" id="nums"></div>
       <div class="stats" id="stats"></div>
     </div>
@@ -91,6 +91,8 @@
 <div id="sheet" class="sheet"><div class="shIn"><header><h2 class="bl" id="shTitle"></h2><button id="shClose" class="ghost">Close</button></header><div id="shBody" class="shBody"></div></div></div>
 <div id="pop" class="pop"><div class="popIn"><div class="popTag" id="popTag"></div><h3 class="bl" id="popTitle"></h3><div id="popText" class="popText"></div><div id="popCh" class="popCh"></div></div></div>
 <div id="cine" class="cine"><div class="host" id="cnHost"></div><div class="bar top"></div><div class="bar bot"></div><div class="card" id="cnCard"></div><div class="sub" id="cnSub"></div><button id="cnSkip" class="skip">Skip ▸▸</button><div class="flash" id="cnFlash"></div></div>
+<div id="phone" class="phone" aria-hidden="true"></div>
+<div id="phBan" class="phBan" role="status"></div>
 <div id="toasts"></div>
 <div class="grain"></div><div class="scan"></div>
 </div>
@@ -124,6 +126,7 @@
 <script src="grim.js"></script>
 <script src="crew.js"></script>
 <script src="thug.js"></script>
+<script src="phone.js"></script>
 <script src="intros.js"></script>
 <script src="nav.js"></script>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:'){const had=!!navigator.serviceWorker.controller;let done=false;

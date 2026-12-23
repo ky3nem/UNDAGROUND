@@ -1242,7 +1242,7 @@ street(o){
   add(s,BX(2,1.2,.05),E('#ffffff',{map:textTex(o.sign||'OPEN 24H',128,48,'#ff2a3d','#0a0003')}),-6.9,3,-5).rotation.y=Math.PI/2;
   let pr=null,pb=null;
   if(o.police){const pc=car(s,-2.8,4,'#eeeeee',-.4);const lb=new THREE.Group();lb.position.set(0,1.38,-.2);pc.add(lb);add(lb,BX(.6,.15,.3),E('#ff0020'),-.35,0,0);add(lb,BX(.6,.15,.3),E('#1030ff'),.35,0,0);pr=pl(s,0xff0020,0,16,-3.2,2,4);pb=pl(s,0x1030ff,0,16,-2.4,2,4)}
-  const rainU=rain(s,HD?1600:900,12,[-20,10],14,0x8890b0);
+  const rainU=o.dry?()=>{}:rain(s,HD?1600:900,12,[-20,10],14,0x8890b0);
   pl(s,0xff1a3a,1.6,6,-1.5,2.2,1.5);
   const gs=o.goose?goose(s):null;let g0=null;
   if(o.npc){const n=buildChar(o.npc);n.position.set(0,0,o.npcZ||2.8);n.rotation.y=Math.PI;n.userData.baseY=0;s.add(n);npcs.push(n)}
@@ -1777,6 +1777,7 @@ function loop(){
   requestAnimationFrame(loop);
   if(!SC||!cv.isConnected||document.hidden)return;
   const t=performance.now()/1000;
+  if(window.PHONE_ON&&cv.parentElement===gH){lastT=0;return}// the phone covers the room: nothing to draw
   if(!window.G3_NODYN){const cvd=covered();if(HD&&!cvd)adapt(t);lastT=t;if(force>0)force--;else if(cvd&&++skipN%4)return}
   CWU.uCT.value=t%3600;CWU.uCB.value=MO.CK.g%4096;CWU.uPop.value=popV;if(player)CWU.uLk.value.copy(player.position);
   if(SC.upd)SC.upd(t);

@@ -145,7 +145,7 @@ function phone(){const s=S.soc,tr=s.trend,nd=s.dm.length;
 const oSoc=TABS.social;
 TABS.social=function(){oSoc.apply(this,arguments);if(!S||S.jail>0)return;ens();const b=document.getElementById('shBody');if(!b||document.getElementById('shTitle').textContent!=='Social')return;
   b.insertAdjacentHTML('afterbegin',phone());const ph=b.querySelector('.phn');ph.addEventListener('click',e=>{const t=e.target.closest('[data-ph]');if(!t)return;e.stopPropagation();AU.play('click');({post:composer,feed,dm:inbox,mine})[t.dataset.ph]()})};
-window.socialPhone={composer,feed,inbox,mine};
+window.socialPhone={composer,feed,inbox,mine,post,ens};
 
 // ---------- extra rows ----------
 const oX=EXTRA.Social;EXTRA.Social=()=>{const r=oX?oX():[];if(!S||S.jail>0)return r;ens();const s=S.soc,mx=Math.max(...PK.map(k=>s.f[k]));

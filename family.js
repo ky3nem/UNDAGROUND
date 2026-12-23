@@ -63,6 +63,7 @@ function datePick(src){enqueue(async()=>{
   else{add('mood',-4);await popup({tag:'Love',title:'No spark',text:`${esc(c.n)} was nice. ${pk(['They checked their phone eleven times.','They asked if you could get them on a song.','You talked about yourself for an hour. You know you did.','They said you seem "busy". You are.'])}`,choices:['Continue'],sfx:'bad'})}
   render();save()})}
 
+window.LOVE={mkCand,TR,start(c){S.rel.partner={n:c.n,role:'Partner · '+TR[c.tr][0],r:50,look:c.look,tr:c.tr,since:S.months,st:'dating'};ach('v96_love');add('mood',10);log(`You and <b>${esc(c.n)}</b> are seeing each other.`,'good')}};
 function breakUp(msg){const p=PT();if(!p)return msg;const f=F();let extra='';
   S.flags.exN=p.n;f.exLook=p.look;f.exTr=p.tr;f.lastP=null;
   if(S.married){const loss=Math.round(Math.max(0,S.money)*(S.married.prenup?.1:.5));S.money-=loss;S.married=null;extra=` The divorce cost you ${usd(loss)}.`}

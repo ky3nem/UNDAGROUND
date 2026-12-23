@@ -255,3 +255,11 @@ needs it served over `https://` (or `http://localhost`):
 - **New events, achievements and a new way for a run to end.**
 - **Smoother:** changing scenes no longer freezes for a moment (the heavy part now happens while the start screen is up), the game now aims for 60 frames a second and adjusts sharpness by itself to hold it, and it does much less work while a menu is open.
 - **Fixed:** a few events could stall after their cinematic because the game tried to draw a song cover for them.
+
+**v10.0:**
+- **You have a phone now.** Tap it in the corner of your room (it shows a red number when somebody wants you). It has a lock screen, a home screen, wallpapers, cases and a battery that dies.
+- **Texts:** your mom, Tre, your partner, your manager, producers, rivals, your kids and your friends text you every month in their own voices, and what you say back matters. Leave people on read and they notice.
+- **Video calls:** call people and see them. They can call you too. You can answer or decline.
+- **Camera and photos:** pose, zoom, change the background and filter, take the picture. Post it, send it or make it your wallpaper.
+- **More apps:** a map of places to pull up to, your bank, a notes app where finishing a bar makes your next song better, dating, food delivery, a search engine with opinions about you, a calendar, and a game with a goose in it. Your socials, song stats and home music open on the phone too.
+- **New events, achievements and one very wrong number.**

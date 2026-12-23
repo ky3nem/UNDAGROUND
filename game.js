@@ -361,8 +361,9 @@ async function ending(title,why,kind){
 
 // ---------- sheets ----------
 let rowsCur=[];
-function openSheet(title,html,bind){$('#shTitle').textContent=title;$('#shBody').innerHTML=html;$('#sheet').classList.add('on');$('#shBody').scrollTop=0;AU.play('open');if(bind)bind($('#shBody'))}
-function closeSheet(){$('#sheet').classList.remove('on')}
+// menus opened from an app on the phone show up on the phone's screen (phone.js)
+function openSheet(title,html,bind){if(window.PHONE&&PHONE.host(title,html,bind))return;$('#shTitle').textContent=title;$('#shBody').innerHTML=html;$('#sheet').classList.add('on');$('#shBody').scrollTop=0;AU.play('open');if(bind)bind($('#shBody'))}
+function closeSheet(){if(window.PHONE)PHONE.unhost();$('#sheet').classList.remove('on')}
 $('#shClose').onclick=()=>{AU.play('close');closeSheet()};
 $('#sheet').onclick=e=>{if(e.target.id==='sheet'){AU.play('close');closeSheet()}};
 function list(title,rows,intro){
