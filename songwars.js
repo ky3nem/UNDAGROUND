@@ -35,7 +35,7 @@ window.songWars=(first)=>{if(!S)return;S.cd=S.cd||{};S.cd.songwars=S.months+2;co
     await runCine('songwars',{opp:opps[0]});
     for(let r=0;r<opps.length;r++){const opp=opps[r],beat=pk(GENRES)[0];
       await popup({tag:'Song Wars',title:`${RN[r]} · vs ${opp.n}`,text:card(r,opp,beat)+`<p class="desc">${esc(opp.n)}: "${esc(opp.line)}"</p><p class="desc">Recordboymax: "${pk(['Beat is randomized. No excuses.','One hour. Chat is the judge. Let\'s go.','Y\'all ready? Clock starts now.'])}"</p>`,choices:['Lock in'],sfx:'riser'});
-      const sc=window.studioSession?await studioSession(`Song Wars · ${RN[r]} vs ${opp.n}`,{bars:3,mode:'song'}):.5;worst=Math.min(worst,sc);
+      const sc=window.studioSession?await studioSession(`Song Wars · ${RN[r]} vs ${opp.n}`,{bars:3,mode:'song',g:beat,by:'Recordboymax'}):.5;worst=Math.min(worst,sc);
       const me=sc*64+S.skill*.24+S.prod*.08+(beat===S.genre?5:0)+(first&&r===0?6:0)+rnd(-4,4),them=opp.sk*.8+rnd(-8,9)+(beat===opp.g?5:0)+r*2,
         pc=Math.round(clamp(50+(me-them)*2.2,6,94)),won=pc>50;
       if(sc<.3||pc<22)emb=true;
@@ -43,10 +43,10 @@ window.songWars=(first)=>{if(!S)return;S.cd=S.cd||{};S.cd.songwars=S.months+2;co
       await popup({tag:'Song Wars · chat votes',title:won?`${S.stage} takes it`:`${opp.n} takes it`,text:voteBar(S.stage,opp,pc)+chat(won)+`<p class="desc">Recordboymax: "${verdict}"</p>`,choices:['Continue'],sfx:won?'good':'bad'});
       lastQ=clamp(sc*60+S.skill*.3+S.prod*.1+rnd(-3,5),5,99);if(!won){last=opp;break}wins++;if(window.friendTier&&S.rel[opp.id]&&opp.sp)relAdd(opp.id,2)}
     const mult=tb===2?2:1,champ=wins===opps.length;let t='',head='',fx='good';
-    if(champ){const g=makeSong({q:lastQ,g:pk(['jerk','rage','pluggnb','plugg'])}),fg=Math.round((2000+S.fans*.08)*mult);
+    if(champ){const tk=window.TAKES&&TAKES.last,g=makeSong({q:lastQ,g:tk?tk.g:pk(['jerk','rage','pluggnb','plugg'])}),fg=Math.round((2000+S.fans*.08)*mult);
       add('fans',fg);add('prod',6);add('skill',6);add('clout',6);add('hype',10);add('rep',3);S.money+=Math.round(1500*mult);ach('sw_champ');if(S.rel.rbmax)relAdd('rbmax',10);
       if(S.soc){S.soc.f.glow+=Math.round(fg*.6);S.soc.f.loopz+=Math.round(fg*.5);S.soc.posts.unshift({pl:'loopz',t:'Song Wars champion',m:S.months,l:Math.round(fg*3),c:Math.round(fg*.2),v:1,r:0})}
-      S.flags.swWin=S.months;head='Song Wars champion';fx='impact';
+      if(window.TAKES)TAKES.keep(g);S.flags.swWin=S.months;head='Song Wars champion';fx='impact';
       t=`<p>Three rounds, three wins. Recordboymax stood up out of his chair. Chat crashed twice.</p><p><b>+${fmt(fg)} fans</b>, beats <b>+6</b>, flow <b>+6</b>, ${usd(Math.round(1500*mult))} prize. "${esc(g.t)}", your final-round song, is in your vault (grade ${grade(g.q)}).</p>`}
     else if(emb){const fl=Math.min(S.fans,Math.round(150+S.fans*.05));add('fans',-fl);add('clout',-5);add('rep',-3);add('mood',-10);ach('sw_clip');S.flags.swEmb=S.months;if(S.rel.rbmax)relAdd('rbmax',-2);
       if(S.soc){S.soc.f.loopz=Math.max(50,S.soc.f.loopz-Math.round(fl*.4))}

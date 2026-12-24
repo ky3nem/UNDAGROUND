@@ -272,3 +272,13 @@ needs it served over `https://` (or `http://localhost`):
 - **Harder as you climb:** later bosses give you less warning, tighter timing and busier bars. Losing teaches you something, so rematches ease up slightly.
 - **Ranks and encores:** every win gets a rank from C to S, and a better rank pays more. You can run it back with any boss you've beaten, one level harder.
 - **Fair by design:** there's always a way through, every new trick is explained the first time you meet it, you can pause, and the timing adjusts itself to your headphones.
+
+**v11.1:**
+- **New recording session.** The old three quizzes are gone. Now you make the actual song, on one live loop.
+- **Cook:** stack a melody, an 808 and drums by ear. One 808 is out of key and one drum loop is falling down the stairs, and if you keep them, they stay in the song.
+- **Take:** sing it with your finger. Slide to find the note, hold to sing, let go to breathe, tap the ad-libs, and wiggle the gold notes for vibrato. The words are your lyrics, and the hook uses your song title.
+- **Punch in:** redo your weakest lines. The better take is kept.
+- **Playback:** hear the song you just made, then choose how the vocal sits: clean, tuned, drowned or blown out.
+- **Your take is saved with the song.** Play it back any time from Vault & discography.
+- **Every sound records differently:** its own tempo, instruments, drums and melodies.
+- **Beat lab is finger drumming now:** play each part in on four pads, it loops, stack the next one, then go off.

@@ -82,14 +82,14 @@ function ceremony(noms,perf){
 
 // ---------- studio, career & social music activities ----------
 const MSG=t=>result(t[0],t[1],t[2]||'Music',t[3]||'bass');
-function beatLab(){enqueue(async()=>{const acc=await (window.studioSession||rhythmGame)('Beat lab · chop the sample',{bars:5,bpm:144,mode:'beat'});add('prod',Math.round(1+acc*4));const m=Math.round(S.prod*acc*rnd(10,40));
+function beatLab(){enqueue(async()=>{const acc=await (window.studioSession||rhythmGame)('Beat lab',{bars:5,mode:'beat'});add('prod',Math.round(1+acc*4));const m=Math.round(S.prod*acc*rnd(10,40));
   if(acc>.6){S.inv.pack=(S.inv.pack||0)+1;S.money+=m}log(`Cooked a beat (${Math.round(acc*100)}%).`);
   await popup({tag:'Beat lab',title:acc>.8?'That\'s a hit beat':acc>.55?'Solid beat':'Scrap it',text:acc>.6?`Saved to your beat folder. Your next song gets a bump, and you sold a lease for ${usd(m)}.`:'Sounds like a ringtone. Beats skill still went up.',choices:['Continue'],sfx:acc>.6?'good':'bad'});render();save()})}
 const ERAS=[['vamp','Vamp era','All black, blood red, no interviews.'],['angel','Angel era','White fits, choir samples, halos.'],['cyber','Cyber era','Chrome, glitch, futuristic.'],['grunge','Grunge era','Thrifted flannel, guitars, bad sleep.']];
 window.EXTRA=window.EXTRA||{};
 const wrap=(k,fn)=>{const old=EXTRA[k];EXTRA[k]=()=>(old?old():[]).concat(fn())};
 wrap('Studio',()=>[{sec:'Music'},
-  {t:'Beat lab',d:'Studio-session minigame: chop a sample, then mix it. Beats skill, a song boost and lease money.',e:1,fn:beatLab},
+  {t:'Beat lab',d:'Finger-drum a beat on four pads, part by part, then go off. Beats skill, a song boost and lease money.',e:1,fn:beatLab},
   {t:'Write in your notes app',d:'Flow up. Sometimes you catch a hook that lifts your next song.',e:1,fn:()=>{add('skill',2);add('mood',2);if(chance(.4)){S.inv.hook=1;MSG(['Caught a hook','You wrote a hook at 4 AM that you can\'t stop humming. Your next song gets +6.'])}else log('Wrote 40 bars. Kept 4.')}},
   {t:'Remix one of your songs',d:'New version, a new producer, a second life.',e:2,lock:released().length?0:'Release a song first',defer:1,fn:()=>pickSong('Remix which song?',released(),g=>{const r=makeSong({t:g.t+' (REMIX)',g:pk(GENRES)[0],q:clamp(g.q+rnd(-6,10),5,99)});releaseSong(r);r.boost+=.8;MSG(['Remix out',`"${r.t}" is live. Grade ${grade(r.q)}. ${GN(r.g)} flip.`,'Music','good'])},2)},
   {t:'Record a producer tag',d:'Your own "you\'re cooking" ad-lib. Beats sell better.',e:1,lock:S.flags.tag?'You have one':S.prod<20?'Beats 20+ needed':0,fn:()=>{S.flags.tag=1;add('prod',3);add('clout',2);AU.ad('yeah');MSG(['Producer tag','Now every beat starts with your voice. Very official.'])}},
