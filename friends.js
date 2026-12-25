@@ -89,7 +89,7 @@ let smT=0;
 const smIntro=()=>{if(performance.now()-smT<4500)return;smT=performance.now();if(S&&S.opts&&S.opts.cine===false){AU.vox&&AU.vox('smudgovox');return}cine('smudgo_intro',{})};
 const vox=id=>{if(id==='beam'&&typeof AU!=='undefined'&&AU.vox)AU.vox('beamvox');if(id==='smudgo')smIntro()};
 window.smudgoIntro=smIntro;
-function meet(id,r0){ensureF();const C=FR[id];f(id).met=1;S.rel[id]={n:C.n,role:C.role,r:r0};ach('f_'+id);log(`You met <b>${C.n}</b>. Special friend unlocked: get close for perks.`,'big')}
+function meet(id,r0){ensureF();const C=FR[id];f(id).met=1;S.rel[id]={n:C.n,role:C.role,r:r0};ach('f_'+id);log(`You met <b>${C.n}</b>. Special friend unlocked: get close for perks.`,'big');if(window.PHONE&&PHONE.meetPic)PHONE.meetPic(id)}
 window.friendTier=tier;
 
 // ---------- cinematics: meeting them, hanging out ----------
@@ -184,6 +184,7 @@ window.personExtra=(id,p,rows)=>{oldPE&&oldPE(id,p,rows);const C=FR[id];if(!C||!
     ...(id==='scare'?[{t:'His rise',d:`${fmt(F.fans||9000)} fans and climbing (+${F.up||10}% last month). Every blog has him on a "next up" list.`,right:'<span class="grade">↑</span>',keep:1,fn:()=>{}}]:[]),
     ...(id==='solo'&&S.rel.mom?[{t:'Grab your mama',d:F.mamaDone?'She asks about him every week now.':`He has asked ${F.mama||1} time${(F.mama||1)>1?'s':''}. Just do it.`,e:1,fn:grabMama}]:[]),
     {t:'Hang out',d:'Time together. Bond up, mood up.',e:1,fn:()=>hang(id)},
+    ...(window.PHONE&&PHONE.cam?[{t:'Take a picture together',d:PHONE.shots(id)?`${PHONE.shots(id)} so far. They're in your phone.`:'No pictures together yet. Fix that.',defer:1,fn:()=>PHONE.cam(id)}]:[]),
     {t:'Make a song together',d:`${C.n} on the song.`,e:2,lock:r<30?'Get closer first (30+)':0,fn:()=>collab(id)},
     {t:C.special[0],d:C.special[1],e:1,lock:r<50?'Get closer first (50+)':wait>0?`Again in ${wait} month${wait>1?'s':''}`:0,fn:()=>special(id)})};
 function grabMama(){const F=f('solo');relAdd('solo',F.mamaDone?4:14);relAdd('mom',F.mamaDone?3:8);add('mood',6);cine('solo_mama',{});

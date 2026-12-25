@@ -483,7 +483,13 @@ function down(p,s,k){// knees go, back hits the floor, small bounce, lies there 
   for(let i=0;i<2;i++){arm(p,i,lp(.34,.5-.08*i,b),lp(1.3,1.24-.2*i,b),lp(.2,-.07,b),1.2,.4+.9*b,.1,0,1);fing(p,i,.25,.35,.4,.1)}
   p.lid+=.9*a;p.jaw+=.35*a+br*4;p.fur+=.4*(1-b)}
 // ---------- modes: what the rest of the game asks for ----------
+// ---------- poses for pictures with friends (phone.js): i is the arm doing the work, 0 toward the left of the picture, 1 toward the right, 2 both ----------
+let LENS=0;
+function around(p,s,i){HOLD.loose(p,s);p.plant=1;p.bz=.08;for(let k=0;k<2;k++)if(i===2||i===k){arm(p,k,.6,1.46,-.07,.95,.2,.3,0,1);fing(p,k,.5,.55,.6,.2);p[ARM[k].c]+=.16}if(i<2){p.cz+=(i?-1:1)*.05;p.nz+=(i?-1:1)*.09}p.smi+=.85;p.brL+=.35;p.brR+=.35;p.lup+=.1;s.camLook=1}
+function peace(p,s,k){HOLD.pocket(p,s);p.plant=1;const b=S(s.t*1.6)*.006;arm(p,k,.17,1.5+b,.22,.75,.15,-.1,0,1);fing(p,k,-.06,-.06,1.4,1);p.nz+=(k?-1:1)*.1;p.cz+=(k?-1:1)*.03;p.smi+=.7;p.lup+=.12;s.camLook=1}
+function bunny(p,s,k){HOLD.pocket(p,s);p.plant=1;arm(p,k,.39,1.86+S(s.t*9)*.008,-.12,1,.2,-.1,0,1);fing(p,k,-.05,-.05,1.4,1);p[ARM[k].c]+=.2;p.cz+=(k?-1:1)*.07;p.smi+=.8;p.jaw+=.12;p.lup+=.2;p.brL+=.3;p.brR+=.3;s.camLook=1}
 const MODES={idle,talk,listen,perform,booth,hype,dance,pose,lift,
+  around0:(p,s)=>around(p,s,0),around1:(p,s)=>around(p,s,1),around2:(p,s)=>around(p,s,2),peace0:(p,s)=>peace(p,s,0),peace1:(p,s)=>peace(p,s,1),bunny0:(p,s)=>bunny(p,s,0),bunny1:(p,s)=>bunny(p,s,1),
   sit:(p,s)=>sit(p,s,0),sittalk:(p,s)=>sit(p,s,1),walk:(p,s)=>s.spd>.22||s.in>.05||s.scene==='dress'?gait(p,s,Math.max(.5,s.spd)):idle(p,s),run:(p,s)=>gait(p,s,s.spd>.3?s.spd:3,1),
   lie(p,s){p.free=1;p.gz=.15;const b=S(s.t*1.5);p.py=0;p.cx=.03+.02*b;p.nx+=.16;p.ny+=.22*nz(s.t*.22,s.sd);p.ap=p.bp=.55;p.aw=p.bw=.3;p.ax=p.bx=.03;arm(p,0,.26,.86,.05,.6,.3,.1,0,1);arm(p,1,.02,1.1,.17+.012*b,.8,.8,.2,0,1);fing(p,0,.2,.3,.35,.1);fing(p,1,.15,.2,.25,.1);p.lid+=.42+.4*ss(.1,.5,nz(s.t*.3,s.sd+4));p.smi-=.15},
   apose(p,s){p.free=1;p.gz=0;const b=S(s.t*1.6)*.006;p.ax=p.bx=.018;p.aw=p.bw=.06;for(let i=0;i<2;i++){arm(p,i,.52,.93+b,.03,.55,.15,0,0,1);fing(p,i,0,.04,.08,0)}p.cx+=b},
@@ -573,7 +579,7 @@ function update(c,rdt,mode,x){if(mode==='perform'&&x.scene==='studio')mode='boot
   if(mine){if(m==='idle'||m==='listen')m='talk';else if(m==='sit')m='sittalk'}else if(m==='talk'&&(SPK||QUIET))m='listen';else if(m==='sittalk'&&(SPK||QUIET))m='sit';else if(m==='idle'&&SPK)m='listen';
   if(m!==s.m){if(s.m&&s.out)s.blend(m==='down'?.05:.5);s.m=m;s.mt=s.t;s.ges=null;s.mvK=null;s.pzN=null}
   for(const k of KEYS)p[k]=0;p.gz=1;p.plant=0;p.free=0;s.prop=null;s.mic=0;s.voc=0;s.springF=4.4;s.fast=0;s.camLook=0;s.ex=.3;s.mum=Math.max(0,(s.mum||0)-dt*2.5);
-  MODES[m](p,s);
+  MODES[m](p,s);if(LENS){s.camLook=s.camLook||1;p.gz=Math.max(p.gz,.85)}
   if(s.act){const a=s.act,D=ACT[a.n],t=s.t-a.t0;let k=t/a.d;if(k>=1){if(D.hold){s.ovr='down';s.act=null;down(p,s,1)}else{s.act=null;s.blend(D.hit||a.n.startsWith('hit')?.22:.38)}}else D.f(p,s,k,ez(k/.16)*ez((1-k)/.22),t,a)}
   const stand=m==='idle'||m==='talk'||m==='listen'||(m==='walk'&&s.spd<.2);
   if(stand){const q=s.st.sl;p.sx+=q*.55;p.cx+=q*.6;p.nx-=q*.55;p.nz+=s.st.hd;p.nx-=s.st.chin}
@@ -653,5 +659,5 @@ function frame(dt,x){CT=x;clock(dt);if(tsT>0){tsT-=dt;if(tsT<=0)TS=1}else if(TS<
 const wv={x:0,z:0};function walkIn(c){const s=st8(c);if(!(s.in>0))return null;wv.x=-S(s.ir||0)*s.in;wv.z=-Cs(s.ir||0)*s.in;return wv}
 // a reused character starts over: new mood, new clock, empty hands (the props themselves are kept)
 function fresh(c){const u=c.userData,o=u.mo;if(!o)return;if(o.pn&&o.pr&&o.pr[o.pn])o.pr[o.pn].forEach(q=>q.visible=false);delete u.mo;st8(c).pr=o.pr||{}}
-return {ok:true,walkIn,who,fresh,init(x){X=x},rig,frame,say,act:(c,n,o)=>act(c,n,o),duo,fight,reset,later,face,home:homeRoot,mood(c,m){if(c)st8(c).mood=MOOD[m]?m:'neutral'},over(c,m){if(c)st8(c).ovr=m||null},ACT,MODES,FID,st8,nz,hsh,CK,dn,hit,get slow(){return TS},slowmo(k,d){TS=k;tsT=d},ez,ss,kf,rr}
+return {ok:true,lens(v){LENS=v?1:0},walkIn,who,fresh,init(x){X=x},rig,frame,say,act:(c,n,o)=>act(c,n,o),duo,fight,reset,later,face,home:homeRoot,mood(c,m){if(c)st8(c).mood=MOOD[m]?m:'neutral'},over(c,m){if(c)st8(c).ovr=m||null},ACT,MODES,FID,st8,nz,hsh,CK,dn,hit,get slow(){return TS},slowmo(k,d){TS=k;tsT=d},ez,ss,kf,rr}
 })();

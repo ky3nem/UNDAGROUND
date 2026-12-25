@@ -282,3 +282,10 @@ needs it served over `https://` (or `http://localhost`):
 - **Your take is saved with the song.** Play it back any time from Vault & discography.
 - **Every sound records differently:** its own tempo, instruments, drums and melodies.
 - **Beat lab is finger drumming now:** play each part in on four pads, it loops, stack the next one, then go off.
+
+**v11.2:**
+- The phone has a clear ✕ in the top corner of every screen, so you can always put it away in one tap.
+- Take pictures with special friends you've met. Open the camera, pick who's in it (up to three at once), and choose a pose, including peace signs, arms around each other and bunny ears.
+- You can take one right after you meet somebody, or any time from their profile.
+- Pictures bring you closer once a month per friend, and posting one gets it shared by them too.
+- The photo album holds 24 pictures now and saves room by dropping solo shots before pictures with friends.

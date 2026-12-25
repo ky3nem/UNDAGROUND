@@ -1608,7 +1608,7 @@ function setScene(name,o,look){
   if(o.pm)SC.mode=o.pm;
   placePlayer(look);
   if(o.label)SC.label=o.label;
-  SC.N=[];(o.npcs||[]).forEach((n,i)=>{const P=SC.P,sp=n.p||(SC.spots&&SC.spots[i])||[P[0]+(i%2?-1.1:1.1)*(1+(i>>1)*.6),P[1],P[2]+.8+(i>>1)*.4];const c=getChar(n.look);c.position.set(sp[0],sp[1],sp[2]);c.rotation.y=n.ry!=null?n.ry:sp[3]!=null?sp[3]:Math.atan2(P[0]-sp[0],P[2]-sp[2]);if(n.s)c.scale.setScalar(n.s);c.userData.baseY=sp[1];c.userData.mode=n.mode||'idle';if(n.mode==='lie'){c.rotation.x=-Math.PI/2;if(c.userData.blob)c.userData.blob.visible=false}SC.s.add(c);npcs.push(c);SC.N.push({p:[sp[0],sp[1],sp[2]],h:1.55*(n.s||1),o:c})});
+  SC.N=[];(o.npcs||[]).forEach((n,i)=>{const P=SC.P,q=n.rel,rr=SC.ry||0,sp=q?[P[0]+Math.cos(rr)*q[0]+Math.sin(rr)*q[1],P[1],P[2]-Math.sin(rr)*q[0]+Math.cos(rr)*q[1],rr+(q[2]||0)]:n.p||(SC.spots&&SC.spots[i])||[P[0]+(i%2?-1.1:1.1)*(1+(i>>1)*.6),P[1],P[2]+.8+(i>>1)*.4];const c=getChar(n.look);c.position.set(sp[0],sp[1],sp[2]);c.rotation.y=n.ry!=null?n.ry:sp[3]!=null?sp[3]:Math.atan2(P[0]-sp[0],P[2]-sp[2]);if(n.s)c.scale.setScalar(n.s);c.userData.baseY=sp[1];c.userData.mode=n.mode||'idle';if(n.mode==='lie'){c.rotation.x=-Math.PI/2;if(c.userData.blob)c.userData.blob.visible=false}SC.s.add(c);npcs.push(c);SC.N.push({p:[sp[0],sp[1],sp[2]],h:1.55*(n.s||1),o:c})});
   if(o.rain$)moneyRain(SC.s,o.rain$);
   if(HD)hdScene(name,o);
   bakeCrowd(name);SC._rim=HDU.uRim.value.clone();

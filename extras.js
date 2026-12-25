@@ -24,7 +24,7 @@ let held=null,hT=null,idle=0;
 const minigameOn=()=>!!(document.getElementById('rgC')||document.getElementById('ssC'));
 function check(){if(!held){clearInterval(hT);hT=null;return}
   if(isOn('cine')){idle=0;return}// a cinematic owns the music while it runs
-  if(isOn('sheet')||isOn('pop')){idle=0;if(!minigameOn()&&AU.on.music&&AU.mode!==held)AU.music(held);return}
+  if(isOn('sheet')||isOn('pop')||window.PHONE_CAMF){idle=0;if(!minigameOn()&&AU.on.music&&AU.mode!==held)AU.music(held);return}
   if(++idle>=3){held=null;clearInterval(hT);hT=null;if(isOn('game'))AU.home()}}
 function holdTheme(id){const k=THEME_OF[id];if(!k||typeof AU==="undefined")return;held=k;idle=0;if(AU.on.music&&AU.mode!==k&&!isOn('cine'))AU.music(k);if(!hT)hT=setInterval(check,350)}
 window.holdTheme=holdTheme;
