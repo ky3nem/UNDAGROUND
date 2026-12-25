@@ -130,8 +130,8 @@ if(!HOMES.find(h=>h[0]==='condo'))HOMES.splice(2,0,['condo','Midtown condo',2600
 [[4,'Analog console room',180000,19],[5,'Private studio compound',900000,24]].forEach(s=>{if(!STUDIO.find(x=>x[0]===s[0]))STUDIO.push(s)});
 // streetwear in the boutique (two of them are serious money)
 const WEAR=[['top:camohoodie','Red camo jaw hoodie','All-over red camo, a shark jaw with teeth on the hood when you wear it up. Drip +14.'],['top:workjacket','Hooded canvas work jacket','Washed black duck canvas, flannel-lined hood, arched SINNERS letters. Drip +12.'],['top:skytee','Rhinestone skyline tee','Studded collar, airbrushed city at night, green rhinestone letters. Drip +10.'],['top:desiretee','Halftone face tee','Black tee, grainy halftone portrait, typewriter "Desire". Drip +8.']];
-wrapX('Archive boutique',()=>[{sec:'Streetwear drop'}].concat(WEAR.map(([k,n,d])=>{const own=S.owned[k];return {t:n,d,cost:own?0:LOCKED[k],lock:own?'Owned':0,
-  fn:()=>{S.owned[k]=1;const [sl,v]=k.split(':');S.look[sl]=v;AU.play('cash');log(`Bought: ${n}.`,'good');refreshHome();toast(n+' is in your wardrobe','Boutique')}}})));
+wrapX('Archive boutique',()=>[{sec:'The HOLLOWELL drop'}].concat(DROP.SHELF.concat([['','','']],WEAR).map(([k,n,d])=>{if(!k)return {sec:'Streetwear drop'};const own=S.owned[k];return {t:n,d,cost:own?0:LOCKED[k],lock:own?'Owned':0,
+  fn:()=>{S.owned[k]=1;const [sl,v]=k.split(':');S.look[sl]=v;DROP.dress(S.look,sl,v);AU.play('cash');log(`Bought: ${n}.`,'good');refreshHome();toast(n+' is in your wardrobe','Boutique')}}})));
 // the luxury store: things that keep paying you back in mood, health, clout or energy
 const LUX=[
   ['gaming','Gaming setup',3500,'+2 mood a month.',{mood:2}],

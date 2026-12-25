@@ -289,3 +289,5 @@ needs it served over `https://` (or `http://localhost`):
 - You can take one right after you meet somebody, or any time from their profile.
 - Pictures bring you closer once a month per friend, and posting one gets it shared by them too.
 - The photo album holds 24 pictures now and saves room by dropping solo shots before pictures with friends.
+
+**v11.3:** The HOLLOWELL drop: 9 new tops, 7 new pairs of pants, 3 new pairs of shoes and 2 new hats, with a made-up brand painted for this game. Patch-covered leather bomber, checker and arched-letter zips, striped rugby, color-block puffer, racer jacket, track jacket, ice jersey, shredded denim, panel track pants, script sweats, paint-splatter cargos, half-plaid denim and more. Some are free in the wardrobe, the rest are in the Archive boutique. New Pine court highs sneaker with no branding. Clothes also fit better: smoother shoulders and hips, looser hems, folds at the elbows and ankles, and pants that sit over the shoe.

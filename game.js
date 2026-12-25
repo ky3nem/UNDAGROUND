@@ -657,9 +657,9 @@ function drawCreator(){
       ${cyc('Your sound','genre',GENRES.map(g=>[g[0],g[1]]),CR.genre)}<p class="desc">${GENRES.find(g=>g[0]===CR.genre)[2]}</p>
       ${cyc('Origin','origin',ORIGINS.map(o=>[o[0],o[1]]),CR.origin)}<p class="desc">${ORIGINS.find(o=>o[0]===CR.origin)[2]}</p>`;
   }else if(crTab==='head'){
-    h=sw('Skin tone','skin',SKINS,L.skin)+cyc('Hair','hair',OPT.hair,L.hair)+sw('Hair colour','hairCol',HAIRC,L.hairCol)+cyc('Tips','hairTip',OPT.hairTip,L.hairTip)+cyc('Headwear','hat',OPT.hat,L.hat)+sw('Headwear colour','hatCol',SWATCH,L.hatCol)+cyc('Eyewear','eyes',OPT.eyes,L.eyes)+cyc('Facial hair','beard',OPT.beard,L.beard||'none')+cyc('Brows','brows',OPT.brows,L.brows||'natural')+cyc('Lashes','lash',OPT.lash,L.lash||'none');
+    h=sw('Skin tone','skin',SKINS,L.skin)+cyc('Hair','hair',OPT.hair,L.hair)+sw('Hair colour','hairCol',HAIRC,L.hairCol)+cyc('Tips','hairTip',OPT.hairTip,L.hairTip)+cyc('Headwear','hat',OPT.hat,L.hat,lockedFor)+sw('Headwear colour','hatCol',DROP.sw('hat',L.hat),L.hatCol)+cyc('Eyewear','eyes',OPT.eyes,L.eyes)+cyc('Facial hair','beard',OPT.beard,L.beard||'none')+cyc('Brows','brows',OPT.brows,L.brows||'natural')+cyc('Lashes','lash',OPT.lash,L.lash||'none');
   }else if(crTab==='body'){
-    h=cyc('Top','top',OPT.top,L.top,lockedFor)+sw('Top colour','topCol',SWATCH,L.topCol)+cyc('Bottoms','bottom',OPT.bottom,L.bottom)+sw('Bottoms colour','botCol',SWATCH,L.botCol)+cyc('Shoes','shoes',OPT.shoes,L.shoes)+sw('Shoe colour','shoeCol',SWATCH,L.shoeCol);
+    h=cyc('Top','top',OPT.top,L.top,lockedFor)+sw('Top colour','topCol',DROP.sw('top',L.top),L.topCol)+cyc('Bottoms','bottom',OPT.bottom,L.bottom,lockedFor)+sw('Bottoms colour','botCol',DROP.sw('bottom',L.bottom),L.botCol)+cyc('Shoes','shoes',OPT.shoes,L.shoes,lockedFor)+sw('Shoe colour','shoeCol',DROP.sw('shoes',L.shoes),L.shoeCol);
   }else if(crTab==='extras'){
     h=cyc('Neck','neck',OPT.neck,L.neck,lockedFor)+cyc('Face tattoos','face',OPT.face,L.face)+cyc('Piercings','pierce',OPT.pierce,L.pierce)+cyc('Grill','grill',OPT.grill,L.grill,lockedFor)+cyc('Gloves','gloves',OPT.gloves,L.gloves)+cyc('Earrings','ears',OPT.ears,L.ears||'none')+cyc('Wrist','wrist',OPT.wrist,L.wrist||'none')+cyc('Arm tattoos','tats',OPT.tats,L.tats||'none')+cyc('Neck tattoo','ntat',OPT.ntat,L.ntat||'none')+cyc('Bag','bag',OPT.bag,L.bag||'none',lockedFor)+cyc('In hand','hold',OPT.hold,L.hold||'none');
   }else{
@@ -680,7 +680,7 @@ $('#cBody').onclick=e=>{
   if(c){const k=c.dataset.cy,d=+c.dataset.d;
     const src={city:CITIES.map(x=>[x]),genre:GENRES,origin:ORIGINS}[k]||OPT[k];const tgt=['city','genre','origin'].includes(k)?CR:CR.look;
     let i=src.findIndex(o=>o[0]===tgt[k]);for(let n=0;n<src.length;n++){i=(i+d+src.length)%src.length;if(!(tgt===CR.look&&isLocked(k,src[i][0])))break}
-    tgt[k]=src[i][0];AU.play('click');drawCreator();if(tgt===CR.look)updLook()}
+    tgt[k]=src[i][0];if(tgt===CR.look)DROP.dress(tgt,k,tgt[k]);AU.play('click');drawCreator();if(tgt===CR.look)updLook()}
   else if(s){CR.look[s.dataset.sw]=s.dataset.v;AU.play('click');drawCreator();updLook()}
   else if(p){Object.assign(CR.look,PRESETS[+p.dataset.pr][1]);AU.play('tab');drawCreator();updLook()}
   else if(e.target.id==='crRnd'){CR.stage=stageName();AU.play('click');drawCreator()}

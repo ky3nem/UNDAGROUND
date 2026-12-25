@@ -24,7 +24,7 @@ let _i=[0,0,0,0],_w=[0,0,0,0],_n=0;const put=(b,w)=>{if(w>.004&&_n<4){_i[_n]=BI[
 function wTor(x,y,z,D){const a=ss(.97,1.1,y),b=ss(1.1,1.27,y),h=y<.955?ss(.955,.85,y)*(.36+.52*ss(-.05,.08,z)):0,c=ss(.085,.16,abs(x))*ss(1.27,1.4,y)*.7;
   if(h>0){const r=ss(-.07,.07,x);put('hips',1-h);put('lgL',h*(1-r));put('lgR',h*r);return}
   put('hips',1-a);put('spine',a*(1-b));const ch=a*b;put('chest',ch*(1-c));put(x<0?'clL':'clR',ch*c)}
-function wArm(s,x,y,D){const ya=y-D.sh,e=ss(-.235,-.365,ya),h=ss(-.545,-.605,ya)*.6,c=ss(-.02,.06,ya)*.55;put('cl'+s,c);put('ar'+s,(1-e)*(1-c));put('el'+s,e*(1-h));put('ha'+s,e*h)}
+function wArm(s,x,y,D){const ya=y-D.sh,e=ss(-.235,-.365,ya),h=ss(-.545,-.605,ya)*.6,c=ss(-.09,.03,ya)*.72;put('cl'+s,c);put('ar'+s,(1-e)*(1-c));put('el'+s,e*(1-h));put('ha'+s,e*h)}
 function wLeg(s,y,D){const yl=y-.92,k=ss(-.365,-.515,yl),f=ss(-.81,-.885,yl)*.55;const hp=ss(.02,.09,yl)*.45;put('hips',hp);put('lg'+s,(1-k)*(1-hp));put('kn'+s,k*(1-f));put('ft'+s,k*f)}
 function wFoot(s,x,y,z,D){const t=ss(.075,.125,z)*ss(.14,.06,y),b=ss(.12,.22,y);put('to'+s,t);put('kn'+s,b);put('ft'+s,(1-t)*(1-b))}
 function wNeck(y){const a=ss(1.395,1.455,y),b=ss(1.47,1.56,y);put('chest',1-a);put('neck',a*(1-b));put('head',a*b)}
