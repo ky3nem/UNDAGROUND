@@ -809,3 +809,5 @@ body:has(.phone.on) #toasts{top:calc(58px + env(safe-area-inset-top));width:min(
 .phGal button{position:relative}.phGal em{position:absolute;left:5px;bottom:5px;max-width:calc(100% - 10px);padding:3px 7px;border-radius:9px;background:#fff;color:#000;font:800 11px var(--disp);font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .phFlash em{max-width:84%;font:800 17px/1.25 var(--disp);font-style:normal;text-align:center;text-wrap:balance;text-shadow:0 1px 10px #000}.phFlash.w.go{animation-duration:2.9s}.phFlash.w{padding-bottom:70px}
 body:has(.phone.on) .gcChip{display:none}
+
+#popText p.dkS,.dkS{margin-top:14px;display:block;font-size:13px;line-height:1.45;opacity:.78}

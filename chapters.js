@@ -176,6 +176,7 @@ const END={
  home:{t:'Back on the block',c:'end_home',why:s=>`${s.stage} walked away from all of it at ${s.age} and went home with Tre. Same stoop, same corner. Day ones.`}
 };
 const ORDER=['death','cancelled','felloff','legend','walk','lifer','home','actor'];
+window.ENDS={END,ORDER};
 const KEY='undaground.endings';
 const seen=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}};
 window.endingsSeen=kind=>{let l=seen();if(kind&&END[kind]&&!l.includes(kind)){l.push(kind);try{localStorage.setItem(KEY,JSON.stringify(l))}catch(e){}}

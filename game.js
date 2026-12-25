@@ -341,6 +341,7 @@ function arrest(){
 function jailMonth(){
   S.jail--;add('hype',6);add('mood',-4);add('skill',1);S.fans=Math.round(S.fans*1.01);
   log(`Another month inside. "Free ${S.stage}" is trending.`);
+  if(S.jail>0&&window.HOOK_jail)HOOK_jail();
   if(S.jail<=0){S.jail=0;add('hype',30);log(`${S.stage} is home.`,'big');cine('release')}
 }
 function die(why){
@@ -486,6 +487,7 @@ me(){
    <button class="rw" data-a="wire"><span><b>Mesh lines</b><small>Show the model's quad wireframe over everything, like a model sheet</small></span><span class="cost">${G3.wire?'on':'off'}</span></button>
    ${G3.quality==='retro'?`<button class="rw" data-a="edges"><span><b>Model edge lines</b><small>Low-poly wireframe outlines on characters</small></span><span class="cost">${G3.edges?'on':'off'}</span></button>`:''}
    <button class="rw" data-a="mature"><span><b>Mature content</b><small>Drugs, sex, violence, crime storylines (18+ in game)</small></span><span class="cost">${S.opts.mature!==false?'on':'off'}</span></button>
+   ${window.DARK?DARK.row():''}
    <button class="rw" data-a="cat"><span><b>Vault & discography</b></span></button>
    <button class="rw" data-a="retire"><span><b>Retire</b><small>End this life and see your legacy</small></span></button>
    <button class="rw" data-a="title"><span><b>Save and quit to title</b></span></button>`,b=>{b.onclick=e=>{const el=e.target.closest('[data-a]');if(!el)return;AU.play('click');const a=el.dataset.a;
@@ -501,6 +503,7 @@ me(){
      else if(a==='actcine'){S.opts.actCine=S.opts.actCine===false;save();TABS.me()}
      else if(a==='sfx'){AU.setOn('sfx',!AU.on.sfx);TABS.me()}
      else if(a==='cine'){S.opts.cine=S.opts.cine===false;save();TABS.me()}
+     else if(a==='uncut'){window.DARK&&DARK.flip();save();TABS.me()}
      else if(a==='mature'){S.opts.mature=S.opts.mature===false;save();TABS.me()}
      else if(a==='cat')openCatalog();
      else if(a==='retire'){closeSheet();enqueue(async()=>{const i=await popup({tag:'Retire',title:'Hang it up?',text:'This ends your life story for good.',choices:['Retire','Keep going']});if(i===0){if(window.endRun)endRun('retire');else{S.dead=true;await ending('Retired',`${S.stage} walked away at ${S.age}.`)}}})}
