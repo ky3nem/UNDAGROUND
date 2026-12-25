@@ -562,7 +562,7 @@ const PROP={
   glass(){const g=new T.Group(),m=X.M('#dfe8ee',{transparent:true,opacity:.35,shininess:150,specular:0xffffff}),w=X.M('#6a0a18',{shininess:120});X.add(g,X.CY(.036,.018,.07,9),m,0,.075,0);X.add(g,X.CY(.03,.016,.038,9),w,0,.062,0);X.add(g,X.CY(.004,.004,.08,5),m,0,0,0);X.add(g,X.CY(.03,.03,.004,9),m,0,-.04,0);g.position.set(-.034,-.085,.03);g.rotation.x=PI/2;return ['haR',g]},
   db(){const mk=()=>{const g=new T.Group(),k=X.M('#141416',{shininess:60,specular:0x444444});X.add(g,X.CY(.013,.013,.2,6),X.M('#9a9ea6',{shininess:120,specular:0xffffff}));for(const q of[-1,1]){X.add(g,X.CY(.062,.062,.045,8),k,0,q*.1,0);X.add(g,X.CY(.05,.05,.03,8),k,0,q*.135,0)}g.rotation.x=PI/2;return g},a=mk(),b=mk();a.position.set(.024,-.082,.005);b.position.set(-.024,-.082,.005);return ['haL',a,'haR',b]}
 };
-function props(s){const u=s.c.userData,R=u.rig,n=s.prop||null,P=s.pr||(s.pr={});if(n!==s.pn){if(s.pn&&P[s.pn])P[s.pn].forEach(o=>o.visible=false);s.pn=n;if(n){if(!P[n]){const l=PROP[n]();P[n]=[];for(let i=0;i<l.length;i+=2){l[i+1].traverse(o=>{if(o.isMesh)o.castShadow=R.HD});R.b[l[i]].add(l[i+1]);P[n].push(l[i+1])}}P[n].forEach(o=>o.visible=true)}}
+function props(s){const u=s.c.userData,R=u.rig,n=s.prop||null,P=s.pr||(s.pr={});if(n!==s.pn){if(s.pn&&P[s.pn])P[s.pn].forEach(o=>o.visible=false);s.pn=n;if(n){if(!P[n]){const l=PROP[n]();P[n]=[];for(let i=0;i<l.length;i+=2){l[i+1].traverse(o=>{if(o.isMesh)o.castShadow=R.HD});R.b[l[i]].add(l[i+1]);P[n].push(l[i+1])}}P[n].forEach(o=>o.visible=true)}}if(n)for(const o of P[n])if(o.userData.tick)o.userData.tick(o,R,s);
   const mv=!!s.mic&&!n;if(u.mic&&u.mic.visible!==mv)u.mic.visible=mv}
 
 // ---------- the frame ----------
@@ -578,12 +578,12 @@ function update(c,rdt,mode,x){if(mode==='perform'&&x.scene==='studio')mode='boot
   let m=s.ovr||mode;if(!MODES[m])m='idle';const mine=SPK===c;
   if(mine){if(m==='idle'||m==='listen')m='talk';else if(m==='sit')m='sittalk'}else if(m==='talk'&&(SPK||QUIET))m='listen';else if(m==='sittalk'&&(SPK||QUIET))m='sit';else if(m==='idle'&&SPK)m='listen';
   if(m!==s.m){if(s.m&&s.out)s.blend(m==='down'?.05:.5);s.m=m;s.mt=s.t;s.ges=null;s.mvK=null;s.pzN=null}
-  for(const k of KEYS)p[k]=0;p.gz=1;p.plant=0;p.free=0;s.prop=null;s.mic=0;s.voc=0;s.springF=4.4;s.fast=0;s.camLook=0;s.ex=.3;s.mum=Math.max(0,(s.mum||0)-dt*2.5);
-  MODES[m](p,s);if(LENS){s.camLook=s.camLook||1;p.gz=Math.max(p.gz,.85)}
+  for(const k of KEYS)p[k]=0;p.gz=1;p.plant=0;p.free=0;s.prop=null;s.mic=0;s.voc=0;s.springF=4.4;s.fast=0;s.camLook=0;s.nol=0;s.ex=.3;s.mum=Math.max(0,(s.mum||0)-dt*2.5);
+  MODES[m](p,s);if(LENS&&!s.nol){s.camLook=s.camLook||1;p.gz=Math.max(p.gz,.85)}
   if(s.act){const a=s.act,D=ACT[a.n],t=s.t-a.t0;let k=t/a.d;if(k>=1){if(D.hold){s.ovr='down';s.act=null;down(p,s,1)}else{s.act=null;s.blend(D.hit||a.n.startsWith('hit')?.22:.38)}}else D.f(p,s,k,ez(k/.16)*ez((1-k)/.22),t,a)}
   const stand=m==='idle'||m==='talk'||m==='listen'||(m==='walk'&&s.spd<.2);
   if(stand){const q=s.st.sl;p.sx+=q*.55;p.cx+=q*.6;p.nx-=q*.55;p.nz+=s.st.hd;p.nx-=s.st.chin}
-  if(u.tote&&!s.act){armTo(p,0,m==='down'?0:.88,.25,.835,.02,.4,.35,.05,0,1);fingTo(p,0,1,1,1.05,1.1,.6)}
+  if(u.tote&&!s.act&&!s.nol){armTo(p,0,m==='down'?0:.88,.25,.835,.02,.4,.35,.05,0,1);fingTo(p,0,1,1,1.05,1.1,.6)}
   if(u.cash!=null&&(stand||m==='pose'||m==='hype')&&!s.act){const i=u.cash;armTo(p,i,.9,.17,1.12+.02*S(s.t*2.2),.31,.5,-.25,.15,0,1);fingTo(p,i,1,.62,.66,.7,.3)}
   // breath
   s.brE=lp(s.brE||.3,s.ex,1-Math.exp(-dt*.5));s.brP+=dt*(1.35+s.brE*3.4);const br=S(s.brP),ba=.5+s.brE*1.1;p.cx-=.014*ba*br;p.sx+=.005*ba*br;p.nx+=.008*ba*br;p.lc+=.014*ba*br;p.rc+=.014*ba*br;
@@ -659,5 +659,5 @@ function frame(dt,x){CT=x;clock(dt);if(tsT>0){tsT-=dt;if(tsT<=0)TS=1}else if(TS<
 const wv={x:0,z:0};function walkIn(c){const s=st8(c);if(!(s.in>0))return null;wv.x=-S(s.ir||0)*s.in;wv.z=-Cs(s.ir||0)*s.in;return wv}
 // a reused character starts over: new mood, new clock, empty hands (the props themselves are kept)
 function fresh(c){const u=c.userData,o=u.mo;if(!o)return;if(o.pn&&o.pr&&o.pr[o.pn])o.pr[o.pn].forEach(q=>q.visible=false);delete u.mo;st8(c).pr=o.pr||{}}
-return {ok:true,lens(v){LENS=v?1:0},walkIn,who,fresh,init(x){X=x},rig,frame,say,act:(c,n,o)=>act(c,n,o),duo,fight,reset,later,face,home:homeRoot,mood(c,m){if(c)st8(c).mood=MOOD[m]?m:'neutral'},over(c,m){if(c)st8(c).ovr=m||null},ACT,MODES,FID,st8,nz,hsh,CK,dn,hit,get slow(){return TS},slowmo(k,d){TS=k;tsT=d},ez,ss,kf,rr}
+return {ok:true,kit:{arm,armTo,fing,HOLD,PROP,ARM,LEG,nz},lens(v){LENS=v?1:0},walkIn,who,fresh,init(x){X=x},rig,frame,say,act:(c,n,o)=>act(c,n,o),duo,fight,reset,later,face,home:homeRoot,mood(c,m){if(c)st8(c).mood=MOOD[m]?m:'neutral'},over(c,m){if(c)st8(c).ovr=m||null},ACT,MODES,FID,st8,nz,hsh,CK,dn,hit,get slow(){return TS},slowmo(k,d){TS=k;tsT=d},ez,ss,kf,rr}
 })();
