@@ -383,6 +383,7 @@ function headPaint(L){const fem=L.body==='f',sk=L.skin,W=HD?256:128,Hh=HD?128:64
   let g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'rgba(0,0,0,.2)');g.addColorStop(.3,'rgba(0,0,0,0)');g.addColorStop(.7,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.2)');x.fillStyle=g;x.fillRect(0,0,W,Hh);
   g=x.createLinearGradient(0,0,0,Hh);g.addColorStop(0,'rgba(0,0,0,.08)');g.addColorStop(.45,'rgba(0,0,0,0)');g.addColorStop(.9,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.32)');x.fillStyle=g;x.fillRect(0,0,W,Hh);
   if(HD)for(let i=0;i<W*Hh/8;i++){x.fillStyle=Math.random()<.5?'rgba(255,230,220,.035)':'rgba(60,20,10,.04)';x.fillRect(Math.random()*W,Math.random()*Hh,.5,.5)}
+  HAIR.scalp(x,W,Hh,L);
   x.save();faceSpace(x,W,Hh);
   const R=(cx,cy,r,c)=>rad(x,cx,cy,r,c),dk=a=>`rgba(40,12,8,${a})`,lt=a=>`rgba(255,240,228,${a})`,ink='rgba(8,3,3,.92)';
   const path=(pts,close)=>{x.beginPath();x.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++){const p=pts[i];if(p.length===4)x.quadraticCurveTo(p[0],p[1],p[2],p[3]);else x.lineTo(p[0],p[1])}if(close)x.closePath()};
@@ -529,7 +530,7 @@ function faceK(H,L,skin,u){const fem=L.body==='f',mk=L.hat==='balaclava',ns=fem?
   for(const sx of[-1,1]){const wy=.088,wz=nz(wy);add(H,SPH(.0115*ns,8,6),skin,sx*.021*ns,wy,wz-.001*pm).scale.set(1.15,.85,.62);
     if(!mk)add(H,SPH(.0052,6,4),M(shade(L.skin,-.62),{det:0}),sx*.0105*ns,.0815,wz+.009*ns).scale.set(1.4,.4,1.1)}
   // big C-shaped ears, sticking out like on the sheet
-  const hidden=mk||L.hat==='hood'||['bob','curtain','braids','dreads'].includes(L.hair);
+  const hidden=mk||L.hat==='hood'||['bob','curtain','braids','dreads','twostrand','long'].includes(L.hair);
   if(!hidden)for(const sx of[-1,1]){const p=hPt(sx*1.62,.128,-.006,fem,true),e=new THREE.Group();e.position.set(p[0],p[1],p[2]);e.rotation.y=sx*(Math.PI/2-.55);e.scale.set(sx>0?-1:1,1.3,1);H.add(e);
     const hx=add(e,new THREE.TorusGeometry(.026,.007,HD?6:4,HD?16:7,Math.PI*1.5),skin,0,0,.004);hx.rotation.z=.25*Math.PI-.3;
     add(e,SPH(.023,7,5),skin,-.002,0,-.002).scale.set(1,1,.32);add(e,SPH(.013,6,4),M(shade(L.skin,-.28),{det:0}),.002,.002,.003).scale.set(.85,1.15,.3);add(e,SPH(.0105,6,4),skin,.004,-.028,.001).scale.set(1,1,.6);
@@ -560,204 +561,8 @@ function faceK(H,L,skin,u){const fem=L.body==='f',mk=L.hat==='balaclava',ns=fem?
 }
 // ---------- hair ----------
 const HAT_EDGE={camo:[[0,.186],[1.1,.172],[1.6,.152],[2.3,.13],[3.15,.118]],durag:[[0,.222],[1.2,.19],[1.7,.15],[2.4,.1],[3.15,.08]],bandana:[[0,.198],[1.5,.178],[3.15,.155]],beanie:[[0,.199],[1.5,.164],[3.15,.134]],flowerbeanie:[[0,.199],[1.5,.164],[3.15,.134]],trucker:[[0,.218],[1.5,.19],[3.15,.18]],xxlcap:[[0,.218],[1.5,.19],[3.15,.18]],snowbeanie:[[0,.199],[1.5,.164],[3.15,.134]],fitted:[[0,.196],[1.1,.184],[1.6,.172],[3.15,.162]],backcap:[[0,.248],[.9,.232],[1.5,.205],[2.3,.188],[3.15,.182]]};
-function hairK(H,L){
-  if(L.hair==='bald')return;
-  const fem=L.body==='f',hm=M(L.hairCol,HD?{shininess:40}:null),tm=L.hairTip&&L.hairTip!=='none'?M(L.hairTip,HD?{shininess:40}:null):null;
-  if(HD){hm.userData.det=.3;hm.userData.detS=60;hm.userData.bump=.0007;hm.roughness=.55;if(tm){tm.userData.det=.55;tm.userData.detS=60}}
-  const masked=L.hat==='balaclava'||L.hat==='hood',P=(a,y,d)=>{const p=hPt(a,y,d,fem,true);return new THREE.Vector3(p[0],p[1],p[2])};
-  const cap=(tab,d,amp,o)=>SM(H,shellG(d,hlF(tab),Object.assign({fem,amp},o||{})),hm);
-  const lock=(pts,w,th,o)=>{o=o||{};const N=pts.length,geo=sweepG(pts,(t)=>[w*(1-Math.pow(t,o.tp||2.2)*(o.tk!=null?o.tk:.85))*(o.wf?o.wf(t):1),th*(1-t*t*.5)*(o.wf?o.wf(t):1)],o.n||6,{split:tm?Math.max(1,Math.floor((N-1)*(o.ts||.78))):null,cap1:1,wc:o.wc||2,up:o.up});return SM(H,geo,tm?[hm,tm]:hm)};
-  // follow the scalp down to yb, then fall straight; fz pushes forward (over the chest), bz pushes behind the shoulders
-  const hang=(a,y0,yb,yEnd,d,o)=>{o=o||{};const pts=[],st=HD?.028:.05;for(let y=y0;y>yb+.004;y-=st)pts.push(P(a,y,d));const l=P(a,yb,d);pts.push(l);const k=o.k||(HD?7:4),Ln=yb-yEnd;
-    for(let i=1;i<=k;i++){const t=i/k;let z=l.z;if(o.fz)z+=o.fz*sst(0,.5,t);if(o.bz!=null)z=lerp(z,Math.min(z,o.bz),sst(0,.35,t));pts.push(new THREE.Vector3(l.x*(1+(o.sp||.06)*t),yb-Ln*t,z))}return pts};
-  const capped=['trucker','beanie','flowerbeanie','durag','bandana','camo','fitted','backcap'].includes(L.hat),edge=HAT_EDGE[L.hat]?hlF(HAT_EDGE[L.hat]):null;
-  const side=(A,o)=>Object.assign(A<1.65?{fz:.07}:A<2.4?{bz:-.11}:{},o||{});
-  const HL={std:[[0,.222],[.6,.215],[1,.2],[1.4,.172],[1.85,.14],[2.4,.125],[3.15,.112]],low:[[0,.225],[1,.2],[1.5,.16],[2.2,.11],[3.15,.09]]};
-  switch(L.hair){
-    case'short':// close crop with broad flat fringe flaps swept to one side (sheet A)
-      if(masked)break;cap(HL.std,.01,.0015);if(L.hat==='durag')break;
-      [[.7,.0],[.3,.012],[-.12,.02]].forEach(([a0,ln],i)=>lock([P(a0,.29,.008),P(a0-.16,.262,.012),P(a0-.32,.232,.012),P(a0-.46,.206-ln,.01),P(a0-.56,.19-ln,.008)],.05-i*.004,.006,{n:5,tp:1.6,tk:.98,ts:.8}));
-      for(const sx of[-1,1])lock([P(sx*1.28,.24,.009),P(sx*1.2,.212,.011),P(sx*1.12,.19,.009),P(sx*1.06,.178,.007)],.03,.006,{n:5,tp:1.5,tk:.97});
-      break;
-    case'long':{// straight, centre part with a raised crown, heavy panels framing the face (sheet B)
-      if(masked)break;cap([[0,.236],[.6,.225],[1,.2],[1.4,.16],[1.8,.12],[3.15,.08]],.011,.0015,{dd:(a,y)=>-.009*gs(a,0,.07)*sst(.22,.27,y)+.012*gs(Math.abs(a),.42,.22)*sst(.2,.27,y)});
-      const jag=(b,k)=>a=>a==null?b:b-.05*Math.pow(Math.abs(Math.sin(a*k)),.6);
-      SM(H,ribbonG(1.72,2*Math.PI-1.72,.272,.1,jag(-.4,9),.02,.006,{fem,sp:.14,bz:a=>-.112-.012*Math.abs(Math.cos(a))}),hm);
-      for(const sx of[-1,1])SM(H,ribbonG(sx>0?1.0:-1.55,sx>0?1.55:-1.0,.24,.1,b=>b==null?-.3:-.3-.022*Math.pow(Math.abs(Math.sin(b*14)),.7),.019,.006,{fem,flat:sx>0?[.078,.15,.066,.014]:[-.15,-.078,.066,.014]}),hm);
-      break}
-    case'locsback':{// locs pulled off the face in ridged rows, bunched high at the back of the crown, lengths falling behind the neck
-      if(masked)break;cap(HL.std,.011,.001,{dd:a=>.008*Math.pow(Math.abs(Math.sin(a*10)),.6)});
-      if(!capped){const G=P(Math.PI,.29,.004),V=(x,y,z)=>new THREE.Vector3(x,y,z);SM(H,new THREE.SphereGeometry(.05,HD?14:7,HD?10:5),hm,G.x,G.y+.014,G.z+.016).scale.set(1.2,.85,1);
-        const bez=(p0,p1,p2,n)=>{const r=[];for(let k=0;k<=n;k++){const t=k/n,A=(1-t)*(1-t),Bq=2*(1-t)*t,C=t*t;r.push(V(p0.x*A+p1.x*Bq+p2.x*C,p0.y*A+p1.y*Bq+p2.y*C,p0.z*A+p1.z*Bq+p2.z*C))}return r};
-        const nf=HD?13:7;for(let i=0;i<nf;i++){const t=i/(nf-1),ph=Math.PI*(.62+t*.76)+((i*7)%3-1)*.06,dx=Math.sin(ph)*.75,dz=Math.cos(ph),h=.07+((i*5)%4)*.012,o=G.clone().add(V(dx*.025,.02+((i*3)%2)*.008,.016+dz*.012));
-          lock(bez(o,V(o.x+dx*.035,o.y+h*1.5,o.z+dz*.035),V(o.x+dx*.09,o.y-.025-((i*7)%3)*.012,o.z+dz*.09),HD?8:4),.021,.02,{ts:.86,wc:1,n:HD?7:5})}}
-      const nb=HD?15:8;for(let i=0;i<nb;i++){const t=i/(nb-1),a=Math.PI+(t-.5)*2.3+((i*3)%2-.5)*.06,v=((i*37)%10)/10;
-        lock(hang(a,capped?.2:.27+((i*5)%3)*.008,.15,-(.11+v*.13),.018+((i*7)%3)*.002,{bz:-.115-.012*v,sp:.03+v*.05}),.018+((i*11)%3)*.002,.017,{ts:.58,wc:1})}
-      for(const sx of[-1,1])for(let j=0;j<(HD?3:2);j++){const a=sx*(1.8+j*.17);lock(hang(a,.19,.135,-(.02+j*.05),.016,{bz:-.1,sp:.04}),.016,.016,{ts:.55,wc:1})}
-      break}
-    case'dreads':
-      if(L.hat==='balaclava'){for(let i=0;i<9;i++){const a=i/9*Math.PI*2;lock([P(a,.285,-.004),P(a,.3,.05),P(a*1.04,.31,.12)],.016,.016,{wc:1})}break}
-      if(masked)break;cap(HL.low,.01,.002);
-      for(let i=0;i<22;i++){const a=-Math.PI+(i+.5)/22*Math.PI*2,A=Math.abs(a);
-        if(A<.75)lock([P(a,.298,.008),P(a*1.1,.27,.024),P(a*1.2,.235,.03),P(a*1.25,.19,.028)],.016,.016,{ts:.7,wc:1});
-        else lock(hang(a,.29,.15,-(.24+((i*37)%10)/45),.016,side(A,{sp:.1})),.016,.016,{ts:.82,wc:1})}
-      break;
-    case'locsshort':{// short locs: a few fall over the forehead, the rest hang to the jaw / nape; under a wrap they spill from its edge
-      if(masked)break;cap(HL.low,.01,.002,{dd:a=>.004*Math.pow(Math.abs(Math.sin(a*11)),.6)});
-      const n=HD?24:13;for(let i=0;i<n;i++){const a=-Math.PI+(i+.5)/n*Math.PI*2,A=Math.abs(a),v=((i*37)%10)/10;
-        if(A<(capped?1.05:.8)){if(capped)continue;lock([P(a,.298,.008),P(a*1.08,.276,.02),P(a*1.14,.25,.026),P(a*1.18,.222-v*.02,.026)],.016,.016,{ts:.7,wc:1});continue}
-        const yE=A<1.5?.07-v*.03:A<2.3?.02-v*.04:-.01-v*.05,o=A<1.5?{fz:.012,sp:.05}:A<2.3?{bz:-.1,sp:.06}:{bz:-.118,sp:.04};
-        if(edge){const y0=edge(a)-.004;if(y0<yE+.03)continue;lock(hang(a,y0,y0-.012,yE,.014,o),.0155,.0155,{ts:.6,wc:1})}
-        else lock(hang(a,.29,Math.max(.12,yE+.06),yE,.016,o),.016,.016,{ts:.7,wc:1})}
-      break}
-    case'freeform':cap(HL.std,.012,.004);if(capped)break;for(let i=0;i<14;i++){const a=-Math.PI+(i+.5)/14*Math.PI*2,y=.235+((i*5)%3)*.02,p=P(a,y,.006),o=P(a,y,.1);o.y+=.07+((i*3)%4)*.015;lock([p,P(a,y+.02,.045),o],.027,.024,{ts:.7,wc:1})}break;
-    case'spikes':cap(HL.std,.01,.003);if(capped)break;for(let i=0;i<12;i++){const a=-Math.PI+(i+.5)/12*Math.PI*2,y=.27+((i*3)%3)*.012,p=P(a,y,.004),o=P(a,y,.13);o.y+=.08;lock([p,P(a,y+.01,.05),o],.034,.03,{n:5,tp:1,tk:.96,ts:.6,wc:1})}break;
-    case'curtain':// long side-swept emo fringe over one eye
-      cap(HL.low,.011,.002);if(masked)break;
-      for(let i=0;i<6;i++){const a0=.78-i*.12,ln=.075+i*.012;lock([P(a0,.302,.008),P(a0-.18,.285,.02),P(a0-.38,.255,.026),P(a0-.55,.21,.027),P(a0-.62,.255-ln-.03,.022)],.035,.01,{ts:.75})}
-      for(const sx of[-1,1])[1.1,1.35,1.6,1.9].forEach(a=>lock(hang(sx*a,.27,.17,.05,.014,{sp:.02}),.031,.011));
-      [2.2,2.5,2.8,3.1].forEach(a=>[-1,1].forEach(sx=>lock(hang(sx*a,.29,.15,.03,.014,{sp:.02}),.033,.011)));break;
-    case'twists':cap(HL.std,.011,.003);if(masked||capped)break;for(let i=0;i<18;i++){const a=-Math.PI+(i+.5)/18*Math.PI*2,y=.25+((i*7)%4)*.014,o=P(a,y+.02,.075);o.y+=.035;lock([P(a,y,.004),P(a,y+.012,.04),o],.019,.019,{n:5,ts:.65,wc:1})}break;
-    case'mohawk':if(masked)break;if(capped){cap(HL.std,.006,0);break}SM(H,shellG(.003,hlF(HL.std),{fem}),M(shade(L.hairCol,.08),{det:.3}));
-      for(let i=0;i<9;i++){const t=i/8,front=t<.4,a=front?0:Math.PI,y=front?lerp(.258,.306,t/.4):lerp(.306,.12,(t-.4)/.6),o=P(a,y,.13+.025*(i%2));lock([P(a,y,.004),P(a,y,.06),o],.042,.011,{n:5,tp:1,tk:.95,ts:.6,up:new THREE.Vector3(1,0,0)})}break;
-    case'mullet':cap(HL.std,.011,.003);if(masked)break;
-      for(let i=0;i<6;i++){const a0=-.5+i*.2;lock([P(a0,.3,.008),P(a0+.05,.27,.016),P(a0+.08,.235,.016),P(a0+.1,.212,.012)],.03,.009)}
-      [2.0,2.3,2.6,2.9,3.14].forEach((a,i)=>[-1,1].forEach(sx=>lock(hang(sx*a,.25,.1,-.05-(i%2)*.03,.013,{bz:-.1,sp:.04}),.034,.011,{ts:.7})));break;
-    case'bob':if(masked)break;cap([[0,.236],[1,.21],[1.5,.17],[3.15,.1]],.011,.002);
-      for(let i=0;i<9;i++){const a=-.72+i*.18;lock([P(a,.303,.006),P(a,.285,.022),P(a*1.02,.24,.026),P(a*1.04,.178,.024)],.034,.009,{tk:.3,tp:4,ts:.7})}
-      for(const sx of[-1,1])[1.0,1.2,1.4,1.6,1.8,2.05,2.3,2.55,2.8,3.08].forEach(a=>lock(hang(sx*a,.29,.16,.035,.015,{sp:.06}),.038,.012,{tk:.25,tp:4,ts:.7}));break;
-    case'curlylocs':{// curly dreads: chunky coiled locs, a few over the brow, the rest springing down to the shoulders
-      if(masked)break;cap(HL.low,.011,.003,{dd:a=>.005*Math.pow(Math.abs(Math.sin(a*13)),.6)});
-      const n=HD?34:15;for(let i=0;i<n;i++){const a=-Math.PI+(i+.5)/n*Math.PI*2,A=Math.abs(a),v=((i*37)%10)/10;
-        if(capped&&A<1.05)continue;let pts;
-        if(A<.72){const sg=a<0?-1:1,aa=sg*Math.max(.18,A);pts=[P(aa,.3,.008),P(aa*1.25+sg*.12,.29,.026),P(aa*1.45+sg*.3,.27,.036),P(aa*1.6+sg*.45,.24-v*.02,.04),P(aa*1.7+sg*.55,.2-v*.04,.038),P(aa*1.75+sg*.6,.16-v*.05,.034)]}
-        else pts=hang(a,.292,.17,A<1.6?-.01-v*.06:A<2.4?-.05-v*.07:-.07-v*.06,.018,side(A,{sp:.1,k:HD?16:6}));
-        const ph=i*1.7,amp=HD?.012:.009,ca=Math.cos(a),sa=Math.sin(a);
-        pts=pts.map((q,j)=>{if(j<2)return q;const t=j/(pts.length-1),k=amp*(.35+t),w=Math.sin(ph+j*2.1)*k,c=Math.cos(ph+j*2.1)*k*.6;return new THREE.Vector3(q.x+w*ca+c*sa,q.y+Math.sin(ph+j*1.3)*k*.25,q.z-w*sa+c*ca)});
-        lock(pts,.02,.02,{ts:.75,wc:1,tk:.3,wf:t=>1+.2*Math.abs(Math.sin(t*26+i))})}
-      break}
-    case'blondtwists':{// chunky rope twists, parted down the middle, framing the face and hanging to the jaw
-      if(masked)break;cap(HL.low,.01,.003,{dd:a=>.004*Math.pow(Math.abs(Math.sin(a*12)),.6)});
-      const n=HD?40:16;for(let i=0;i<n;i++){const a=-Math.PI+(i+.5)/n*Math.PI*2,A=Math.abs(a),v=((i*37)%10)/10;
-        if(capped&&A<1.05)continue;let pts;
-        if(A<.62){const sg=a<0?-1:1,aa=sg*Math.max(.2,A);pts=[P(aa,.3,.008),P(aa*1.2+sg*.12,.285,.026),P(aa*1.3+sg*.3,.24,.036),P(aa*1.35+sg*.42,.19-v*.02,.04),P(aa*1.38+sg*.48,.14-v*.03,.04)]}
-        else pts=hang(a,.292,.17,A<1.6?.08-v*.04:A<2.4?.05-v*.05:.03-v*.05,.016,side(A,{sp:.03,k:HD?14:6}));
-        const ph=i*1.9,amp=HD?.003:.002,ca=Math.cos(a),sa=Math.sin(a);
-        pts=pts.map((q,j)=>{if(j<2)return q;const k=amp*(1+j*.2),w=Math.sin(ph+j*1.7)*k;return new THREE.Vector3(q.x+w*ca,q.y,q.z-w*sa)});
-        lock(pts,.017,.016,{ts:.85,wc:1,tk:.3,wf:t=>1+.2*Math.abs(Math.sin(t*38+i*1.3))})}
-      break}
-    case'corallocs':{// chunky rope locs with gaps between them: volume on the crown, a broken fringe that stops at the brows, sides to the chin, the back past the nape
-      if(masked)break;cap(HL.low,.014,.002,{dd:a=>.009*Math.pow(Math.abs(Math.sin(a*9)),.5)});
-      const rope=i=>t=>1+.22*Math.abs(Math.sin(t*30+i*1.7));
-      const fr=[-.78,-.55,-.3,-.1,.16,.4,.62,.82];if(!capped)fr.forEach((a,i)=>{const v=((i*37)%10)/10,sg=a<.03?-1:1;
-        lock([P(a*.35,.338,.012),P(a*.6,.338,.05),P(a*.85+sg*.06,.3,.058),P(a*1+sg*.12,.262+v*.012,.05),P(a*1.05+sg*.16,.226+v*.02,.042)],.02,.018,{ts:.3,wc:1,wf:rope(i)})});
-      // the crown sits high: a ring of locs that rise off the scalp before they fall
-      if(!capped&&HD)for(let i=0;i<12;i++){const a=-Math.PI+(i+.5)/12*Math.PI*2,A=Math.abs(a);if(A<1)continue;lock([P(a*.5,.335,.01),P(a*.75,.33,.05),P(a,.29,.058),P(a,.24,.05)],.02,.018,{ts:.3,wc:1,wf:rope(i+20)})}
-      const n=HD?26:14;for(let i=0;i<n;i++){const a=-Math.PI+(i+.5)/n*Math.PI*2,A=Math.abs(a),v=((i*37)%10)/10;if(A<.92)continue;
-        const yE=A<1.55?.0-v*.045:A<2.3?-.04-v*.05:-.08-v*.06,o=A<1.55?{fz:.016,sp:.12}:A<2.3?{bz:-.1,sp:.12}:{bz:-.12,sp:.08};
-        if(edge){const y0=edge(a)-.004;if(y0<yE+.03)continue;lock(hang(a,y0,y0-.012,yE,.018,o),.02,.018,{ts:.25,wc:1,wf:rope(i)})}
-        else lock(hang(a,.305,Math.max(.13,yE+.08),yE,.022,o),.021,.019,{ts:.28,wc:1,wf:rope(i)})}
-      break}
-    case'locpuffs':{// thin locs tied into two high bunches on the crown: they shoot up, fan out and droop at the tips like a fountain; loose locs fall by the ears
-      if(masked)break;cap(HL.std,.01,.001,{dd:a=>.005*Math.pow(Math.abs(Math.sin(a*13)),.6)});if(capped)break;
-      const V=(x,y,z)=>new THREE.Vector3(x,y,z),bez=(p0,p1,p2,p3,k)=>{const r=[];for(let j=0;j<=k;j++){const t=j/k,u=1-t,A=u*u*u,Bq=3*u*u*t,C=3*u*t*t,D=t*t*t;r.push(V(p0.x*A+p1.x*Bq+p2.x*C+p3.x*D,p0.y*A+p1.y*Bq+p2.y*C+p3.y*D,p0.z*A+p1.z*Bq+p2.z*C+p3.z*D))}return r};
-      const tie=M('#141214',{shininess:30});
-      for(const sx of[-1,1]){const G=P(sx*1.22,.29,.0),C=V(G.x*1.12,G.y+.012,G.z+.004);
-        SM(H,new THREE.SphereGeometry(.022,HD?10:6,HD?8:4),hm,C.x,C.y,C.z).scale.set(1.1,.8,1.1);add(H,CY(.017,.019,.012,HD?10:6),tie,C.x,C.y+.012,C.z);
-        // locs from the hairline sweep up into the tie
-        const nr=HD?9:4;for(let i=0;i<nr;i++){const a=sx*(.15+i/(nr-1)*1.25),b=P(a,lerp(.27,.21,i/(nr-1)),.004);lock([b,V(lerp(b.x,C.x,.5),lerp(b.y,C.y,.5)+.012,lerp(b.z,C.z,.5)+.006),C],.0085,.0085,{ts:.95,wc:1,n:4})}
-        const nf=HD?50:14;for(let i=0;i<nf;i++){const ph=(i/nf)*Math.PI*2+.21*((i*7)%3),j=((i*7)%9)/9,k=((i*5)%7)/7;
-          let hx=Math.cos(ph)*.5+sx*.85,hz=Math.sin(ph)*.75-.05;const hl=Math.hypot(hx,hz)||1;hx/=hl;hz/=hl;
-          const out=Math.max(0,hx*sx),inward=Math.max(0,-hx*sx),vert=i%3===0?1:0,len=(.08+j*.1)*(.55+.65*out)*(vert?.7:1),up=.055+k*.05-inward*.015+vert*.05,dr=(.04+j*.11)*(.35+out)*(vert?.35:1),o=V(C.x+Math.cos(ph)*.012,C.y+.014,C.z+Math.sin(ph)*.012);
-          lock(bez(o,V(o.x+hx*len*.15,o.y+up,o.z+hz*len*.15),V(o.x+hx*len*.62,o.y+up*1.1,o.z+hz*len*.62),V(o.x+hx*len,o.y+up*.4-dr,o.z+hz*len),HD?8:4),.0118,.0092,{ts:.8,wc:1,n:HD?5:4,wf:t=>1+.2*Math.abs(Math.sin(t*30+i))})}}
-      // a bushy ridge of short locs on the crown between the two ties
-      for(let i=0;i<(HD?16:5);i++){const t=i/((HD?16:5)-1)-.5,a=t*1.5,b=P(a,.318-Math.abs(t)*.02,.002),k=((i*7)%5)/5,lean=((i*3)%3-1)*.012;
-        lock(bez(b,V(b.x+lean,b.y+.04+k*.02,b.z-.005),V(b.x+lean*2+t*.03,b.y+.065+k*.02,b.z-.03),V(b.x+lean*3+t*.05,b.y+.045,b.z-.06-k*.02),HD?6:3),.011,.009,{ts:.8,wc:1,n:HD?5:4})}
-      // loose locs: by each temple to the ear and jaw, a few short ones at the nape
-      for(const sx of[-1,1])for(let j=0;j<(HD?4:2);j++){const a=sx*(1.25+j*.2);lock(hang(a,.255,.17,(sx>0?.03:.085)-j*.03,.012,{sp:.05}),.0105,.009,{ts:.7,wc:1})}
-      for(let j=0;j<(HD?6:3);j++){const a=Math.PI+(j/(HD?5:2)-.5)*1.1;lock(hang(a,.2,.14,.06,.012,{bz:-.1,sp:.03}),.0105,.009,{ts:.7,wc:1})}
-      break}
-    case'cornrows':{// straight-back cornrows with zigzag parts, ending in plaits that hang to the shoulders
-      if(masked)break;cap(HL.std,.003,0,{dd:a=>-.0015*Math.abs(Math.sin(a*14))});
-      const nr=HD?9:5,yf=[.236,.256,.274,.289,.3,.306],yb=[.302,.29,.27,.245,.215,.185,.158,.136];
-      const aAt=(x0,y,back)=>{const r=hRow(y)[0]||1e-3,a=Math.asin(Math.max(-.96,Math.min(.96,x0/r)));return back?(a>=0?Math.PI-a:-Math.PI-a):a};
-      const zz=(y,i)=>(Math.abs(((y*90+i*.5)%2)-1)-.5)*.007;// zigzag wobble along each row
-      for(let i=0;i<nr;i++){const t=nr>1?i/(nr-1)*2-1:0,x0=t*.09;
-        const row=yf.map(y=>P(aAt(x0+zz(y,i),y,0),y,.005)).concat(yb.map(y=>P(aAt(x0+zz(y,i),y,1),y,.005)));
-        lock(row,HD?.0115:.015,.0085,{n:5,tk:.1,tp:5,ts:.98,wc:1,wf:u=>1+.2*Math.abs(Math.sin(u*80))});
-        const e=row[row.length-1],v=((i*37)%10)/10,yE=-.1-v*.07,sd=Math.abs(t)>.5,pl=[e];const k=HD?11:5;
-        for(let j=1;j<=k;j++){const u=j/k;pl.push(new THREE.Vector3(e.x*(1+u*(sd?.5:.18)),e.y-(e.y-yE)*u,e.z+(sd?.035:-.015)*Math.sin(u*Math.PI*.5)))}
-        lock(pl,HD?.0088:.012,HD?.0088:.012,{n:5,tk:.45,ts:.9,wc:1,wf:u=>1+.32*Math.abs(Math.sin(u*52))})}
-      break}
-    case'braids':if(masked)break;cap(HL.low,.008,0,{dd:(a)=>.003*Math.abs(Math.sin(a*9))});
-      for(let i=0;i<18;i++){const a=-Math.PI+(i+.5)/18*Math.PI*2,A=Math.abs(a);if(A<.9)continue;lock(hang(a,.28,.15,-(.32+((i*13)%7)/40),.012,side(A,{sp:.06,k:HD?16:5})),.012,.012,{tk:.3,wf:t=>1+.28*Math.abs(Math.sin(t*44)),ts:.85,wc:1})}break;
-    case'pigtails':if(masked)break;cap([[0,.236],[1,.21],[1.5,.175],[3.15,.1]],.011,.002,{dd:(a,y)=>-.007*gs(a,0,.07)*sst(.25,.285,y)});
-      for(const sx of[-1,1]){const c=P(sx*1.25,.29,.07),geo=surfG(HD?18:8,HD?12:6,(u,v,q)=>{const th=u*Math.PI*2,ph=v*Math.PI,r=.085*(1+.07*Math.sin(th*5+ph*7)*Math.sin(ph*4));q[2]=c.z+Math.sin(ph)*Math.cos(th)*r;q[1]=c.y-Math.cos(ph)*r*1.08;q[0]=c.x+Math.sin(ph)*Math.sin(th)*r},{wr:2,wc:2});SM(H,geo,tm||hm);add(H,CY(.03,.03,.022,8),M('#111'),sx*.09,.268,.02).rotation.z=sx*1.1}
-      for(let i=0;i<5;i++){const a=-.4+i*.2;lock([P(a,.3,.008),P(a,.27,.018),P(a,.232,.018),P(a,.205,.014)],.03,.009)}break;
-    case'wigcap':{// black nylon wig cap pulled tight over the hairline; a few natural curls escape behind the ears and at the nape
-      if(masked)break;const cm=M(CLAY?'#5c5c60':'#1a181a',HD?{shininess:28,specular:0x1c1c1c}:{shininess:30});cm.userData.det=.04;
-      SM(H,shellG(.008,hlF([[0,.228],[.9,.218],[1.35,.19],[1.8,.152],[2.4,.12],[3.15,.1]]),{fem,dd:(a,y)=>.0014*Math.abs(Math.sin(a*17+y*55))*sst(.24,.3,y)}),cm);
-      if(capped)break;
-      const puff=(a,y,r)=>{const c=P(a,y,.002),m=HD?5:2;for(let k=0;k<m;k++){const q=c.clone().add(new THREE.Vector3(Math.sin(k*2.4)*r*.55,Math.cos(k*1.7)*r*.45,Math.cos(k*2.4)*r*.4));SM(H,SPH(r*(k?.62:.85),HD?6:4,HD?5:3),hm,q.x,q.y,q.z).scale.set(1,.9,.85)}};
-      [[1.72,.158,.016],[1.9,.142,.02],[2.1,.13,.019],[2.3,.122,.015],[-1.85,.15,.013],[-2.1,.132,.015],[2.75,.104,.013],[-2.7,.106,.012],[3.05,.098,.012]].forEach(([a,y,r])=>puff(a,y,r));break}
-    case'sponge':{// a messy mop of short sponge twists: dense and round on top, springing every direction, tapered short on the sides, a few tipping over the forehead
-      cap([[0,.226],[.8,.214],[1.3,.188],[1.75,.15],[2.4,.128],[3.15,.116]],.01,.002,{dd:a=>.004*Math.pow(Math.abs(Math.sin(a*13)),.6)});
-      if(masked||capped)break;const n=HD?130:34,up=new THREE.Vector3(0,1,0),C0=new THREE.Vector3(0,.2,-.01);
-      for(let i=0;i<n;i++){const t=(i+.5)/n,a=((i*2.39996)%(Math.PI*2))-Math.PI,A=Math.abs(a),y=lerp(.322,.195,Math.pow(t,.8));
-        if(A<.95&&y<.236)continue;if(A>1.2&&A<2.3&&y<.19)continue;
-        const b=P(a,y,.001),side=sst(.28,.2,y),j=((i*37)%10)/10-.5,jz=((i*53)%10)/10-.5;
-        // radial from a point inside the head gives a round mop; the sides stay short
-        const dir=b.clone().sub(C0).normalize().add(up.clone().multiplyScalar(.25-.2*side)).add(new THREE.Vector3(j*.5,jz*.3,jz*.4));
-        if(A<.8&&y>.26)dir.add(new THREE.Vector3(0,-.2,.35));dir.normalize();
-        const L=(.06+.025*Math.abs(Math.sin(i*1.7)))*(1-.6*side),bend=new THREE.Vector3(jz*.016,-.008,j*.016);
-        const m=b.clone().add(dir.clone().multiplyScalar(L*.5)),tp=b.clone().add(dir.clone().multiplyScalar(L)).add(bend);
-        lock([b,m,tp],.0105,.0105,{n:HD?6:4,tk:.25,tp:3,ts:.75,wc:1,wf:t=>1+.25*Math.abs(Math.sin(t*28+i))})}
-      break}
-    case'shag':{// split-dye shag: platinum on top, black underneath; messy curtain bangs framing the face, choppy layers to the collarbone
-      cap(HL.std,.013,.003,{dd:(a,y)=>.005*Math.pow(Math.abs(Math.sin(a*9+y*20)),.5)});if(masked)break;
-      const vv=i=>((i*37)%10)/10;
-      if(!capped){const nu=HD?22:10;for(let i=0;i<nu;i++){const sx=i%2?1:-1,t=Math.floor(i/2)/(nu/2-1),a=sx*lerp(1.5,3.12,t),v=vv(i);// under layer: black, longest, flat sheets
-          lock(hang(a,.22,.12,-(.045+v*.05),.012,{bz:-.1-.012*v,sp:.12+.05*v}),.052,.008,{ts:.05,tk:.55,tp:1.4,n:4})}
-        const nt=HD?20:10;for(let i=0;i<nt;i++){const sx=i%2?1:-1,t=Math.floor(i/2)/(nt/2-1),a=sx*lerp(1.2,3.08,t),v=vv(i+3);// top layer: platinum, shorter, ends dipped dark, flicking out
-          lock(hang(a,.305,.17,(.035-v*.05),.02,Object.assign(Math.abs(a)<1.75?{fz:.025}:{bz:-.09},{sp:.17+.06*v})),.05,.009,{ts:.72,tk:.6,tp:1.4,n:4})}}
-      for(const sx of[-1,1])for(let i=0;i<3;i++){// curtain bangs from a centre part, swept past the eyes to the cheekbones
-        const k=i/2,ln=.015*i;lock([P(sx*(.05+k*.1),.307,.009),P(sx*(.2+k*.12),.286,.022),P(sx*(.44+k*.1),.236,.03),P(sx*(.68+k*.1),.175-ln,.034),P(sx*(.78+k*.09),.115-ln,.032),P(sx*(.84+k*.08),.07-ln,.028)],.04,.009,{ts:.7,tk:.75,tp:1.6,n:4})}
-      break}
-    case'starburst':{// wet-look black spikes exploding out in every direction from a centre-parted, slicked cap
-      const gm=M(L.hairCol,HD?{shininess:120,specular:0x9a9a9a}:{shininess:90,specular:0x666666});if(HD){gm.userData.det=0}
-      if(masked)break;SM(H,shellG(.011,hlF(HL.std),{fem,amp:.001,dd:(a,y)=>-.005*gs(a,0,.06)*sst(.23,.29,y)}),gm);if(capped)break;
-      const C0=new THREE.Vector3(0,.17,-.02),N=HD?96:26,spk=(pts,w,th)=>SM(H,sweepG(pts,t=>[w*(1-Math.pow(t,1.15)*.97),th*(1-t*.8)],HD?6:4,{cap1:1,wc:1}),gm);
-      for(let i=0;i<N;i++){const v=(i+.5)/N,a=((i*2.39996)%(Math.PI*2))-Math.PI,A=Math.abs(a),y=.318-v*(A>1.6?.19:.15);
-        if(A<1.0&&y<.262)continue;if(A<1.6&&y<.2)continue;
-        const b=P(a,y,.004),d=b.clone().sub(C0).normalize(),h1=Math.sin(i*12.9898)*43758.5453,r=h1-Math.floor(h1);
-        if(A<1.25){d.z*=.3;d.y+=.35}d.y+=.12;d.x+=Math.sin(i*7.3)*.14;d.z+=Math.cos(i*5.1)*.1;d.normalize();
-        const len=(.14+.13*r)*(A>1.4&&A<2.5?1.15:1),pts=[],dr=(.03+.05*((i*7)%5)/4)*(1-Math.max(0,d.y)*.8);
-        for(let k=0;k<=5;k++){const t=k/5;pts.push(b.clone().addScaledVector(d,len*t).add(new THREE.Vector3(0,-dr*t*t*(len/.2),0)))}
-        spk(pts,(HD?.017:.028)*(.8+.4*r),HD?.009:.013)}
-      break}
-    case'curlcrop':{// short dark curls: a bumpy close crop with a soft curly line at the forehead and over the ears
-      if(masked)break;const HC=[[0,.226],[.7,.214],[1.3,.18],[1.75,.15],[2.4,.13],[3.15,.118]],hc=hlF(HC);
-      const flat=capped&&L.hat!=='backcap';SM(H,shellG(flat?.008:.012,hc,{fem,amp:.001,dd:flat?null:(a,y)=>.006*Math.pow(Math.abs(Math.sin(a*19+y*47)*Math.sin(a*11-y*83)),.6)}),hm);
-      const cm=M(shade(L.hairCol,.12),HD?{shininess:30}:null),N=HD?260:26,jr=i=>{const h=Math.sin(i*91.7)*43758.5;return h-Math.floor(h)};
-      const he=edge&&L.hat!=='backcap'?edge:null;for(let i=0;i<N;i++){const a=-1.95+jr(i+1)*3.9,y=hc(a)-.002+jr(i+7)*.016;if(he&&y>he(a)-.012)continue;const p=P(a,y,.008+jr(i+3)*.005),r=HD?.0038+jr(i+11)*.0028:.013;SM(H,SPH(r,HD?5:4,HD?4:3),i%4?hm:cm,p.x,p.y,p.z)}
-      if(!capped)for(let i=0;i<(HD?60:20);i++){const a=-Math.PI+((i*2.39996)%(Math.PI*2)),y=.24+((i*13)%7)*.012;if(Math.abs(a)<.5&&y<.25)continue;const p=P(a,y,.013);SM(H,SPH(HD?.013:.018,HD?7:4,HD?5:3),i%4?hm:cm,p.x,p.y,p.z)}
-      break}
-    case'curlmop':{// big loose curly mop: a thick bumpy cap, piles of curls on top and sides, ringlets falling over the forehead and frizz sticking out
-      if(masked)break;const HC=[[0,.2],[.7,.19],[1.25,.16],[1.6,.115],[2.2,.1],[3.15,.09]],hc=hlF(HC),he=edge&&L.hat!=='backcap'?edge:null,flat=capped&&L.hat!=='backcap';
-      SM(H,shellG(flat?.01:.03,hc,{fem,amp:.004,dd:flat?null:(a,y)=>.01*Math.pow(Math.abs(Math.sin(a*13+y*37)*Math.sin(a*7-y*61)),.5)}),hm);
-      const cm=M(shade(L.hairCol,.07),HD?{shininess:30}:null),jr=i=>{const h=Math.sin(i*91.7)*43758.5;return h-Math.floor(h)},C=new THREE.Vector3(0,.15,-.012);
-      const N=HD?420:34;for(let i=0;i<N;i++){const a=-Math.PI+jr(i+1)*Math.PI*2,lo=hc(a)+.004,y=lo+jr(i+5)*(.305-lo);if(he&&y>he(a)-.014)continue;const b=P(a,y,0),dir=b.clone().sub(C).normalize();
-        const r=HD?.015+jr(i+9)*.011:.038+jr(i+9)*.012,o=(HD?.03:.03)+jr(i+3)*.028;b.addScaledVector(dir,o*(Math.abs(wrapA(a))<.9&&y<.25?.55:1));SM(H,SPH(r,HD?6:4,HD?5:3),i%3?hm:cm,b.x,b.y,b.z)}
-      if(!flat){const K=HD?16:6;for(let i=0;i<K;i++){const a=-.85+1.7*(i+.5)/K+(jr(i+21)-.5)*.08,y0=hc(a)+.012,b=P(a,y0,.034),pts=[],len=.032+jr(i+31)*.026,tw=jr(i+41)*6;
-          for(let k=0;k<=8;k++){const t=k/8;pts.push(new THREE.Vector3(b.x+Math.cos(t*9+tw)*.008,b.y-len*t,b.z+.006+Math.sin(t*9+tw)*.008+.012*t))}
-          if(HD)lock(pts,.011,.011,{n:5,tk:.25});else SM(H,SPH(.02,4,3),hm,pts[8].x,pts[8].y+.01,pts[8].z)}
-        const F=HD?18:6;for(let i=0;i<F;i++){const a=-Math.PI+jr(i+51)*Math.PI*2,y=.2+jr(i+61)*.1;if(Math.abs(wrapA(a))<.6&&y<.24)continue;const b=P(a,y,.05),dir=b.clone().sub(C).normalize(),pts=[];
-          const len=.03+jr(i+71)*.03,tw=jr(i+81)*6;for(let k=0;k<=6;k++){const t=k/6;pts.push(b.clone().addScaledVector(dir,len*t).add(new THREE.Vector3(Math.cos(t*8+tw)*.007,Math.sin(t*8+tw)*.007-.012*t*t,0)))}
-          if(HD)lock(pts,.006,.006,{n:4,tk:.4});else SM(H,SPH(.016,4,3),cm,pts[6].x,pts[6].y,pts[6].z)}}
-      break}
-    case'buzz':if(!masked)SM(H,shellG(.0045,hlF(HL.std),{fem,amp:.001}),hm);break;
-  }
-}
+const HAIR=HAIRKIT({HD:()=>HD,Q:()=>Q,CLAY:()=>CLAY,M,HDU,hPt,hRow,lin,lerp,sst,gs,shade,keepTex,SM,add,CY,shellG,ribbonG,hlF,EDGE:HAT_EDGE});
+const hairK=HAIR.build;
 // ---------- headwear ----------
 function hatK(H,L){const fem=L.body==='f',c=L.hatCol||'#0b0b0c',m=M(c),k=v=>()=>v;
   switch(L.hat){
@@ -1932,6 +1737,6 @@ R.shadowMap.enabled=SHADOWS;
 requestAnimationFrame(loop);
 function dressPost(){return SHEET||CLAYV?{thr:.985,bloom:.28,exp:.9,sat:.92,vig:.35,lo:'#1c1c22',hi:'#f4efe8',tone:.85}:{thr:.94,bloom:.5,exp:.98,sat:1,lo:'#121216',hi:'#f6f0e6'}}
 function rebuild(){if(SC&&lastLook){if(SC.name==='dress'&&SC.post)SC.post=Object.assign({},POST0,dressPost());placePlayer(lastLook)}}
-return {ok:true,kit:{SCENES,mk,amb,pl,dl,add,BX,CY,CN,SPH,M,E,tex,softTex,shiny,rr,pk,get HD(){return HD}},get wire(){return WIRE},setWire(v){WIRE=!!v;try{localStorage.setItem('undaground.wire',v?'1':'0')}catch(e){}rebuild()},get clay(){return CLAYV},setClay(v){CLAYV=!!v;rebuild()},get sheet(){return SHEET},setSheet(v){SHEET=!!v;rebuild()},view(a){VIEWA=a;yawOff=0},setEdges(v){EDGES=!!v;try{localStorage.setItem('undaground.edges',v?'1':'0')}catch(e){}},get edges(){return EDGES&&!HD},fov(v){cam.fov=cam.userData.fov=v||50;cam.updateProjectionMatrix()},mount,setScene,setMode,swap,shot,camReset,shake,punch,crowdPop,npc:who,say:sayLine,cue,pair:(a,b,d)=>pair(who(a),who(b),d,'two'),act:(w,n,o)=>MO.act(who(w),n,o),duo:(a,b,n,o)=>MO.duo(who(a),who(b),n,o),fight:brawl,mood:(w,m)=>MO.mood(who(w),m),over:(w,m)=>MO.over(who(w),m),home:w=>{const c=who(w);if(c)MO.home(c)},later:(d,f)=>MO.later(d,f),slowmo:(k,d)=>MO.slowmo(k,d),canvas:cv,warm,yaw(d){yawOff+=d},render(){draw()},get scene(){return SC},
+return {ok:true,get hair(){return HAIR.last},kit:{SCENES,mk,amb,pl,dl,add,BX,CY,CN,SPH,M,E,tex,softTex,shiny,rr,pk,get HD(){return HD}},get wire(){return WIRE},setWire(v){WIRE=!!v;try{localStorage.setItem('undaground.wire',v?'1':'0')}catch(e){}rebuild()},get clay(){return CLAYV},setClay(v){CLAYV=!!v;rebuild()},get sheet(){return SHEET},setSheet(v){SHEET=!!v;rebuild()},view(a){VIEWA=a;yawOff=0},setEdges(v){EDGES=!!v;try{localStorage.setItem('undaground.edges',v?'1':'0')}catch(e){}},get edges(){return EDGES&&!HD},fov(v){cam.fov=cam.userData.fov=v||50;cam.updateProjectionMatrix()},mount,setScene,setMode,swap,shot,camReset,shake,punch,crowdPop,npc:who,say:sayLine,cue,pair:(a,b,d)=>pair(who(a),who(b),d,'two'),act:(w,n,o)=>MO.act(who(w),n,o),duo:(a,b,n,o)=>MO.duo(who(a),who(b),n,o),fight:brawl,mood:(w,m)=>MO.mood(who(w),m),over:(w,m)=>MO.over(who(w),m),home:w=>{const c=who(w);if(c)MO.home(c)},later:(d,f)=>MO.later(d,f),slowmo:(k,d)=>MO.slowmo(k,d),canvas:cv,warm,yaw(d){yawOff+=d},render(){draw()},get scene(){return SC},
   get quality(){return Q},get qualityName(){return QN[Q]},setQuality,cycleQuality(){const n=QS[(QS.indexOf(Q)+1)%QS.length];setQuality(n);return n}};
 })();

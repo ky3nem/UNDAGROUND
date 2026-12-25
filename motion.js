@@ -42,7 +42,7 @@ function wHair(x,y,z){const w=.94*ss(.15,-.12,y),r=ss(-.06,.06,x);put('hrL',w*(1
 const LMAT=new Map();
 function lineMat(m){let r=LMAT.get(m.uuid);if(!r){r=m.clone();r.skinning=true;X.patchL(r);r.userData=Object.assign({},m.userData,{keep:1});LMAT.set(m.uuid,r)}return r}
 const SIGK=['type','roughness','metalness','envMapIntensity','emissiveIntensity','shininess','flatShading','transparent','opacity','alphaTest','side','depthWrite'];
-function sig(m,nc){if(m.map)return 'T'+m.uuid+(nc?'n':'');const u=m.userData;let k='C';for(const q of SIGK)k+='|'+(typeof m[q]==='number'?Math.round(m[q]*50)/50:m[q]);return k+'|'+(m.emissive?m.emissive.getHex():'')+(m.specular?'s'+m.specular.getHex():'')+'|'+[u.det,u.detS,u.bump,u.rim].join()+(nc?'n':'')}
+function sig(m,nc){if(m.userData.hair)return 'H'+m.uuid+(nc?'n':'');if(m.map)return 'T'+m.uuid+(nc?'n':'');const u=m.userData;let k='C';for(const q of SIGK)k+='|'+(typeof m[q]==='number'?Math.round(m[q]*50)/50:m[q]);return k+'|'+(m.emissive?m.emissive.getHex():'')+(m.specular?'s'+m.specular.getHex():'')+'|'+[u.det,u.detS,u.bump,u.rim].join()+(nc?'n':'')}
 function skinLines(geo,mat){const l=new T.LineSegments(geo,mat);l.isSkinnedMesh=true;l.bindMode='attached';l.bindMatrix=new M4();l.bindMatrixInverse=new M4();
   l.updateMatrixWorld=function(f){T.LineSegments.prototype.updateMatrixWorld.call(this,f);this.bindMatrixInverse.copy(this.matrixWorld).invert()};l.raycast=()=>{};return l}
 function rig(g,d){
@@ -70,15 +70,15 @@ function rig(g,d){
   const W=(c,x,y,z,o)=>{_n=0;const k=c[0];if(k==='tor')wTor(x,y,z,D);else if(k==='arm')wArm(c[1],x,y,D);else if(k==='leg')wLeg(c[1],y,D);else if(k==='foot')wFoot(c[1],x,y,z,D);else if(k==='rig')put(c[1],1);else if(k==='neck')wNeck(y);else if(k==='chain')wChain(x,y,z,D);
     else{const hx=x*HU,hy=(y-B.hy)*HU,hz=(z-.006)*HU;if(k==='hair')wHair(hx,hy,hz);else if(k==='mask'){const j=jawW(hx,hy<ML?Math.min(hy,.05):hy,hz);put('jaw',j);put('head',1-j)}else if(k==='hood'){const q=ss(.05,-.04,hy)*.6;put('neck',q);put('head',1-q)}else wFace(hx,hy,hz,o)}
     let s=0;for(let i=0;i<_n;i++)s+=_w[i];for(let i=0;i<4;i++){if(i<_n)_w[i]/=s||1;else{_w[i]=0;_i[i]=0}}};
-  const bk=(key,mat,line,map)=>G[key]||(G[key]={mat,line,map,P:[],N:[],U:[],C:[],I:[],SI:[],SW:[],n:0});
+  const bk=(key,mat,line,map)=>G[key]||(G[key]={mat,line,map,hr:!line&&!!mat.userData.hair,P:[],N:[],U:[],C:[],I:[],SI:[],SW:[],n:0});
   const list=[];(function walk(o){if(o===d.mic)return;if(o.isMesh||o.isLineSegments)list.push(o);o.children.slice().forEach(walk)})(g);
-  for(const o of list){const geo=o.geometry,pa=geo.attributes.position,na=geo.attributes.normal,uv=geo.attributes.uv,mw=o.matrixWorld,flip=mw.determinant()<0,c=cOf(o),line=!o.isMesh;nm.getNormalMatrix(mw);
+  for(const o of list){const geo=o.geometry,pa=geo.attributes.position,na=geo.attributes.normal,uv=geo.attributes.uv,vc=geo.attributes.color,mw=o.matrixWorld,flip=mw.determinant()<0,c=cOf(o),line=!o.isMesh;nm.getNormalMatrix(mw);
     let whole=false,wo=geo.userData.wo||null;
     if(c[0]==='hp'&&!line){geo.computeBoundingSphere();ce.copy(geo.boundingSphere.center).applyMatrix4(mw);whole=true}
     const mats=[].concat(o.material),grp=mats.length>1&&geo.groups.length?geo.groups:[{start:0,count:Infinity,materialIndex:0}],idx=geo.index?geo.index.array:null,tot=idx?idx.length:pa.count;
     for(const gr of grp){const m=mats[gr.materialIndex]||mats[0],nc=!!o.userData.noCast,key=line?'L'+m.uuid:sig(m,nc),q=bk(key,m,line,!!m.map);q.nc=nc;
       const mp=new Int32Array(pa.count).fill(-1),end=Math.min(tot,gr.start+gr.count);
-      const vt=k=>{if(mp[k]>=0)return mp[k];v.fromBufferAttribute(pa,k).applyMatrix4(mw);q.P.push(v.x,v.y,v.z);if(!line){n.fromBufferAttribute(na,k).applyMatrix3(nm).normalize();q.N.push(n.x,n.y,n.z);if(q.map)q.U.push(uv?uv.getX(k):0,uv?uv.getY(k):0);else q.C.push(m.color.r,m.color.g,m.color.b)}
+      const vt=k=>{if(mp[k]>=0)return mp[k];v.fromBufferAttribute(pa,k).applyMatrix4(mw);q.P.push(v.x,v.y,v.z);if(!line){n.fromBufferAttribute(na,k).applyMatrix3(nm).normalize();q.N.push(n.x,n.y,n.z);if(q.map||q.hr)q.U.push(uv?uv.getX(k):0,uv?uv.getY(k):0);if(!q.map||q.hr){if(vc)q.C.push(vc.getX(k),vc.getY(k),vc.getZ(k));else q.C.push(m.color.r,m.color.g,m.color.b)}}
         if(whole)W(c,ce.x,ce.y,ce.z);else W(c,v.x,v.y,v.z,wo?wo[k]:null);q.SI.push(_i[0],_i[1],_i[2],_i[3]);q.SW.push(_w[0],_w[1],_w[2],_w[3]);return mp[k]=q.n++};
       if(line)for(let k=gr.start;k<end;k++)q.I.push(vt(idx?idx[k]:k));
       else for(let k=gr.start;k+2<end+0;k+=3){const a=vt(idx?idx[k]:k),b1=vt(idx?idx[k+1]:k+1),c1=vt(idx?idx[k+2]:k+2);if(flip)q.I.push(a,c1,b1);else q.I.push(a,b1,c1)}}}
@@ -86,10 +86,10 @@ function rig(g,d){
   const used=new Set(),old=new Set();list.forEach(o=>{o.geometry.dispose();[].concat(o.material).forEach(m=>old.add(m))});
   g.children.slice().forEach(o=>g.remove(o));g.add(b.hips);g.updateMatrixWorld(true);
   const sk=new T.Skeleton(BN.map(k=>b[k]),BN.map(k=>{const p=A[k],m=new M4();if(RQ[k])m.makeRotationFromQuaternion(RQ[k]);m.setPosition(p.x,p.y,p.z);return m.invert()}));
-  Object.keys(G).forEach(k=>{const q=G[k];if(!q.I.length)return;const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(q.P,3));if(!q.line)ge.setAttribute('normal',new T.Float32BufferAttribute(q.N,3));if(q.map)ge.setAttribute('uv',new T.Float32BufferAttribute(q.U,2));else if(!q.line)ge.setAttribute('color',new T.Float32BufferAttribute(q.C,3));
+  Object.keys(G).forEach(k=>{const q=G[k];if(!q.I.length)return;const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(q.P,3));if(!q.line)ge.setAttribute('normal',new T.Float32BufferAttribute(q.N,3));if(q.map||q.hr)ge.setAttribute('uv',new T.Float32BufferAttribute(q.U,2));if((!q.map||q.hr)&&!q.line)ge.setAttribute('color',new T.Float32BufferAttribute(q.C,3));
     ge.setAttribute('skinIndex',new T.Uint16BufferAttribute(q.SI,4));ge.setAttribute('skinWeight',new T.Float32BufferAttribute(q.SW,4));ge.setIndex(q.I);let mt=q.mat,o;
     if(q.line){o=skinLines(ge,lineMat(mt));o.skeleton=sk;o.renderOrder=0}
-    else{if(mt.userData.keep||!mt.map){const c=mt.clone();c.userData=Object.assign({},mt.userData);delete c.userData.keep;if(!mt.map){c.color.setRGB(1,1,1);c.vertexColors=true}mt=X.patchM(c)}mt.skinning=true;o=new T.SkinnedMesh(ge,mt);o.bind(sk,new M4());if(HD){o.castShadow=!q.nc;o.receiveShadow=true}}
+    else{if(!q.hr&&(mt.userData.keep||!mt.map)){const c=mt.clone();c.userData=Object.assign({},mt.userData);delete c.userData.keep;if(!mt.map){c.color.setRGB(1,1,1);c.vertexColors=true}mt=X.patchM(c)}mt.skinning=true;o=new T.SkinnedMesh(ge,mt);o.bind(sk,new M4());if(HD){o.castShadow=!q.nc;o.receiveShadow=true}}
     used.add(mt);o.frustumCulled=false;o.userData.skin=1;g.add(o)});
   old.forEach(m=>{if(!used.has(m)&&!m.userData.keep&&!m.map)m.dispose()});
   // rest of the rig: root-space matrices per bone for the solver
