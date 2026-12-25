@@ -933,7 +933,60 @@ function courtK(G,L){const s0=.036,lt=new THREE.Color(L.shoeCol).getHSL({}).l>.5
   const tg=new THREE.Group();tg.position.set(0,top(.0)+.004,.002);tg.rotation.x=-.62;G.add(tg);add(tg,BX(.058,.075,.012),sail,0,.024,0);add(tg,BX(.034,.02,.004),grn,0,.045,.007);add(tg,BX(.022,.003,.002),wht,0,.048,.0095);add(tg,BX(.022,.003,.002),wht,0,.042,.0095);
   for(let i=0;i<6;i++){const f=.0+i*.0175,y=top(f)+.0045,k=(top(f+.01)-top(f-.01))/.02;add(G,BX(.064-.002*i,.005,.0095),wht,0,y,f).rotation.set(-Math.atan(k),i%2?.22:-.22,0)}
 }
-function shoeK(kn,L){const s=SHOEP[L.shoes]?L.shoes:'lowtop',P=SHOEP[s],c=L.shoeCol,G=new THREE.Group();G.position.set(0,-.48,.012);kn.add(G);kn.userData.shoe=G;if(L.shoes==='court'){courtK(G,L);return}
+// ---------- photo sneakers (art in kicks.js): the upper is one skin from the sole line to the topline, both halves share one painted sheet ----------
+const KOL=(()=>{const P=[],n=90,pw=(v,e)=>Math.pow(Math.max(0,v),e);for(let i=0;i<=n;i++){const q=i/n*Math.PI/2;P.push([.058*pw(Math.sin(q),.87),.09+.1125*pw(Math.cos(q),.8)])}for(let i=1;i<40;i++){const t=i/40;P.push([lerp(.058,.0515,sst(0,1,t))-.0022*Math.sin(t*Math.PI),lerp(.09,-.045,t)])}for(let i=n;i>=0;i--){const q=i/n*Math.PI/2;P.push([.0515*pw(Math.sin(q),.87),-.045-.0695*pw(Math.cos(q),.84)])}
+  const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const T=L[L.length-1],O=[];let j=1;for(let i=0;i<=256;i++){const w=i/256*T;while(j<L.length-1&&L[j]<w)j++;const t=(w-L[j-1])/((L[j]-L[j-1])||1);O.push([lerp(P[j-1][0],P[j][0],t),lerp(P[j-1][1],P[j][1],t)])}return O})();
+const kob=u=>{u=Math.max(0,Math.min(1,u))*256;const i=Math.min(255,u|0),t=u-i,a=KOL[i],b=KOL[i+1],p=KOL[Math.max(0,i-2)],q=KOL[Math.min(256,i+3)];let nx=-(q[1]-p[1]),nf=q[0]-p[0];if(u<1){nx=0;nf=1}else if(u>255){nx=0;nf=-1}const l=Math.hypot(nx,nf)||1;return [lerp(a[0],b[0],t),lerp(a[1],b[1],t),nx/l,nf/l]};
+const KGEO={};function kGeo(id){if(KGEO[id])return KGEO[id];const K=KICKS.SPEC[id],k=K.top,N=k.length,lift=f=>K.lift*Math.pow(Math.max(0,(f-.13)/.07),2);
+  const top=u=>{let i=0;while(i<N-2&&u>k[i+1][0])i++;const b=k[i],c=k[i+1],a=k[Math.max(0,i-1)],d=k[Math.min(N-1,i+2)],h=c[0]-b[0],t=Math.max(0,Math.min(1,(u-b[0])/h)),t2=t*t,t3=t2*t;return [1,2,3].map(j=>{const m0=i?(c[j]-a[j])/(c[0]-a[0])*h:0,m1=i<N-2?(d[j]-b[j])/(d[0]-b[0])*h:0;return (2*t3-3*t2+1)*b[j]+(t3-2*t2+t)*m0+(-2*t3+3*t2)*c[j]+(t3-t2)*m1})};
+  const raw=(u,v)=>{const B=kob(u),T=top(u),y0=K.s(B[1])-.005,dy=T[1]-y0,c=1-sst(.42,.66,u),k1=.5,k2=lerp(.3,.58,c),e=.0045,bx=B[0]-T[0],bf=B[1]-T[2],w=1-v,A=w*w*w,Bz=3*w*w*v,C=3*w*v*v,E=v*v*v;
+    const x1=B[0]+B[2]*e,f1=B[1]+B[3]*e,y1=y0+dy*k1,x2=T[0]+bx*k2+B[2]*.003*(1-c),f2=T[2]+bf*k2+B[3]*.003*(1-c),y2=T[1]-dy*lerp(.36,.02,c),f=A*B[1]+Bz*f1+C*f2+E*T[2];return [A*B[0]+Bz*x1+C*x2+E*T[0],A*y0+Bz*y1+C*y2+E*T[1]+lift(f),f]};
+  const at=(u,v,d)=>{const p=raw(u,v);if(!d)return p;const e=.006,a=raw(Math.max(0,u-e),v),b=raw(Math.min(1,u+e),v),c=raw(u,Math.max(0,v-e)),g=raw(u,Math.min(1,v+e)),U=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],V=[g[0]-c[0],g[1]-c[1],g[2]-c[2]];let n=[U[1]*V[2]-U[2]*V[1],U[2]*V[0]-U[0]*V[2],U[0]*V[1]-U[1]*V[0]];if(u<.004||u>.996)n[0]=0;const l=Math.hypot(n[0],n[1],n[2])||1;return [p[0]+n[0]/l*d,p[1]+n[1]/l*d,p[2]+n[2]/l*d]};
+  // find the spot on the skin that a side-view (or top-view) point belongs to
+  const GU=90,GV=30,g=[];for(let i=0;i<=GU;i++)for(let j=0;j<=GV;j++)g.push([i/GU,j/GV,raw(i/GU,j/GV)]);
+  const inv=(i0,a,i1,b)=>{let m=1e9,h=null;for(const q of g){const p=q[2],d=(p[i0]-a)**2+(p[i1]-b)**2;if(d<m){m=d;h=q}}let u=h[0],v=h[1];for(let n=0;n<4;n++){const p=raw(u,v),e=.004,pu=raw(u+e,v),pv=raw(u,v+e),A=(pu[i0]-p[i0])/e,B=(pv[i0]-p[i0])/e,C=(pu[i1]-p[i1])/e,D=(pv[i1]-p[i1])/e,dt=A*D-B*C;if(Math.abs(dt)<1e-6)break;const ra=a-p[i0],rb=b-p[i1];u=Math.max(-.02,Math.min(1.02,u+Math.max(-.05,Math.min(.05,(ra*D-rb*B)/dt))));v=Math.max(-.05,Math.min(1.05,v+Math.max(-.1,Math.min(.1,(rb*A-ra*C)/dt))))}return [u*360,(1-v)*140]};
+  const fu=f=>{let i=0;while(i<255&&KOL[i+1][1]>f)i++;const a=KOL[i],b=KOL[i+1];return Math.max(0,Math.min(1,(i+(a[1]-f)/((a[1]-b[1])||1))/256))};
+  const map={S:(f,y)=>inv(2,f,1,y),T:(f,x)=>{const q=inv(2,f,0,Math.max(0,x));return x<0?[q[0]+x*700,q[1]]:q},F:(u,v)=>[u*360,(1-v)*140],P:(f,y)=>[fu(f)*360,190-y/K.s(f)*50]};
+  const ut=f=>{let a=.3,b=.7;for(let i=0;i<22;i++){const m=(a+b)/2;top(m)[2]>f?a=m:b=m}return (a+b)/2};
+  return KGEO[id]={K,top,at,map,lift,ut}}
+function kickK(G,L){const id=L.shoes,{K,top,at,map,lift,ut}=kGeo(id),D=THREE.DoubleSide,cl=c=>CLAY?'#98989c':c,acc=L.des.shoes?'#b0001a':L.shoeCol&&L.shoeCol!=='#000000'?L.shoeCol:K.acc;G.position.z=.036;
+  const m=L._km||(L._km=CLAY?M('#98989c',{side:D}):TM(tex(440,190,x=>KICKS.sheet(x,id,acc,map),null,null),{side:D,shininess:K.shin,det:id==='micmule'?0:.7,bump:id==='micmule'?0:.0007,detS:id==='micmule'?3:60}));
+  const uvs=(geo,fn)=>{const u=geo.attributes.uv;for(let i=0;i<u.count;i++){const q=fn(u.getX(i),u.getY(i));u.setXY(i,q[0]/440,1-q[1]/190)}const p=geo.attributes.position,n=geo.attributes.normal;if(n)for(let i=0;i<p.count;i++)if(Math.abs(p.getX(i))<1e-5){const y=n.getY(i),z=n.getZ(i),l=Math.hypot(y,z)||1;n.setXYZ(i,0,y/l,z/l)}return geo};
+  const nu=HD?44:14,nv=HD?12:4,rows=[[0,-.0035],[.05,-.0004],[.3,.0004],[.7,.0004],[.93,-.0002],[1,-.0028],[1.015,-.0085]];
+  for(const s of[-1,1]){const U=u=>s>0?u:1-u;
+    SM(G,uvs(surfG(nu,nv,(u,v,o)=>{const p=at(U(u),v);o[0]=p[0]*s;o[1]=p[1];o[2]=p[2]},{open:1,wc:4,wr:3}),(u,v)=>[U(u)*360,(1-v)*140]),m);
+    // the sole wall
+    SM(G,uvs(surfG(nu,rows.length-1,(u,v,o,i)=>{const b=kob(U(u)),r=rows[i],d=K.d+r[1],y=K.s(b[1])*r[0];o[0]=(b[0]+b[2]*d)*s;o[2]=b[1]+b[3]*d;o[1]=y+lift(b[1])*(1-.0*r[0]);o[3]=Math.min(1,r[0])},{open:1,wc:4,wr:3}),(u,v)=>[U(u)*360,189.6-v*49.2]),m);
+    // raised panels lift the same art off the skin
+    if(HD)K.relief((P,d,hard)=>{const W=P.map(p=>({x:p[0],y:p[1]})),sh=hard?W:KICKS.cat(P,1,3).map(p=>({x:p[0],y:p[1]})),x0=Math.max(0,Math.min(...sh.map(p=>p.x))),x1=Math.max(...sh.map(p=>p.x)),sp=x=>{let lo=9,hi=-9;for(let i=0;i<sh.length;i++){const a=sh[i],b=sh[(i+1)%sh.length];if((a.x-x)*(b.x-x)<=0){const t=Math.abs(b.x-a.x)<1e-6?0:(x-a.x)/(b.x-a.x),y=a.y+(b.y-a.y)*t;lo=Math.min(lo,y,Math.abs(b.x-a.x)<1e-6?b.y:y);hi=Math.max(hi,y,Math.abs(b.x-a.x)<1e-6?b.y:y)}}return [Math.max(0,lo),Math.min(1,hi)]};
+      const g=uvs(surfG(hard?8:22,hard?6:6,(u,v,o)=>{const a=lerp(x0+1e-4,x1-1e-4,U(u)),q=sp(a),b=lerp(q[0],q[1],v),tt=(a-x0)/(x1-x0),e=Math.min(1,(hard?7:14)*Math.min(x0>0?tt:1,1-tt,hard?v:1,1-v)),p=at(a,b,.0004+d*e);o[0]=p[0]*s;o[1]=p[1];o[2]=p[2]},{open:1,wire:false}),(u,v)=>{const a=lerp(x0+1e-4,x1-1e-4,U(u)),q=sp(a);return [a*360,(1-lerp(q[0],q[1],v))*140]});SM(G,g,m)});
+  }
+  // underside, insole, lining wall
+  const bot=M(cl('#141416'),{side:D});SM(G,surfG(HD?28:10,2,(u,v,o)=>{const w=u*2,b=kob(w>1?2-w:w),q=w>1?-1:1;o[0]=(b[0]+b[2]*(K.d-.003))*q*v;o[1]=.0006+lift(b[1]);o[2]=lerp(.04,b[1]+b[3]*(K.d-.003),v)},{open:1,wire:false}),bot);
+  const lin0=id==='icehigh'?acc:K.lining||'#1a1a1c',lm=M(cl(lin0),{side:D}),U0=.625;
+  SM(G,surfG(HD?28:10,3,(u,v,o)=>{const w=u*2-1,q=w<0?-1:1,uu=lerp(1,U0,Math.abs(w)),T=top(uu),k=1-.1-.05*v;o[0]=T[0]*k*q;o[1]=lerp(T[1]-.001,Math.max(K.s(0)+.008,T[1]-.075),v);o[2]=lerp(-.05,T[2],k)},{open:1,wire:false}),lm);
+  add(G,CY(.036,.036,.004,14),lm,0,K.s(-.05)+.01,-.05).scale.set(1,1,1.3);
+  // padded collar
+  const cp=[],N=HD?30:14;for(let i=0;i<=N;i++){const w=i/N*2-1,T=top(lerp(1,U0,Math.abs(w)));cp.push(new THREE.Vector3(T[0]*(w<0?-1:1)*.97,T[1]-.0008,lerp(-.05,T[2],.97)))}
+  SM(G,sweepG(cp,()=>K.roll?[.0062,.0052]:[.003,.0026],HD?8:6,{up:new THREE.Vector3(0,1,0),wr:4,wc:4,cap0:1,cap1:1}),K.roll?lm:M(cl(lin0)));
+  // tongue: runs under the laces and stands up in front of the shin
+  const tg=K.tongue,pants=!['shorts','jorts','skirt'].includes(L.bottom),ty=pants?Math.min(tg.y,.182):tg.y,ue=ut(.012),tp=[],W=[];
+  for(let i=0;i<=5;i++){const T=top(lerp(ut(.079),ue,i/5));tp.push([0,T[1]+[-.0075,-.003,0,.0005,.0005,.0005][i],T[2]]);W.push(lerp(.013,tg.w*.8,i/5))}const e=tp[5];tp.push([0,lerp(e[1],ty,.5),lerp(e[2],tg.f,.55)],[0,lerp(e[1],ty,.86),lerp(e[2],tg.f,.9)],[0,ty,tg.f]);W.push(tg.w*.95,tg.w,tg.w*.8);
+  const tn=tp.length-1,tl=[0];for(let i=1;i<=tn;i++)tl.push(tl[i-1]+Math.hypot(tp[i][1]-tp[i-1][1],tp[i][2]-tp[i-1][2]));
+  const tgeo=surfG(HD?18:8,tn,(u,v,o,i)=>{const a=u*Math.PI*2,sn=Math.sin(a),cs=Math.cos(a),A=tp[Math.max(0,i-1)],B=tp[Math.min(tn,i+1)],dy=B[1]-A[1],df=B[2]-A[2],l=Math.hypot(dy,df)||1,x=W[i]*Math.sign(sn)*Math.pow(Math.abs(sn),.6),h=.0052*Math.sign(cs)*Math.pow(Math.abs(cs),.6)-.13*x*x/W[i];o[0]=x;o[1]=tp[i][1]-df/l*h;o[2]=tp[i][2]+dy/l*h;o[3]=1-(tl[tn]-tl[i])/.12},{cap1:1,wc:3,wr:2});
+  {const u=tgeo.attributes.uv,p=tgeo.attributes.position;for(let i=0;i<u.count;i++){const a=u.getX(i)*Math.PI*2,fr=Math.cos(a)>.12,v=Math.max(.02,Math.min(1,u.getY(i)));fr?u.setXY(i,(400+p.getX(i)/tg.w*39)/440,1-(3+(1-v)*114)/190):u.setXY(i,(v>.55?420:380)/440,1-172/190)}}
+  SM(G,tgeo,m);
+  // laces: flat, crossing over the tongue
+  const lm2=M(cl(K.lace.c),{shininess:6}),n=K.lace.n,f0=.083,f1=K.lace.top?.004:.006,pt=(i,s)=>{const u=ut(lerp(f0,f1,i/(n-1))),p=at(u,.93,.0035);return [p[0]*s,p[1],p[2]]},mid=(a,b,h)=>[0,(a[1]+b[1])/2+h,(a[2]+b[2])/2+h*.35];
+  const strip=(a,b,h)=>{const c=mid(a,b,h),P=[];for(let i=0;i<=8;i++){const t=i/8,x=lerp(a[0],b[0],t),k=1-Math.pow(Math.abs(t*2-1),2.4);P.push(new THREE.Vector3(x,lerp(a[1],b[1],t)+(c[1]-(a[1]+b[1])/2)*k,lerp(a[2],b[2],t)+(c[2]-(a[2]+b[2])/2)*k))}SM(G,sweepG(P,()=>[K.lace.w,K.lace.h],6,{up:new THREE.Vector3(0,.8,.6),cap0:1,cap1:1,wire:false}),lm2)};
+  strip(pt(0,-1),pt(0,1),.006);for(let i=0;i<n-1;i++){strip(pt(i,-1),pt(i+1,1),.0085);strip(pt(i,1),pt(i+1,-1),.0112)}
+  const dec=(w,h,x0,y0,x1,y1)=>{const g=new THREE.PlaneGeometry(w,h),u=g.attributes.uv;for(let i=0;i<4;i++)u.setXY(i,lerp(x0,x1,u.getX(i))/440,1-lerp(y1,y0,u.getY(i))/190);return g};
+  if(id==='micmule'){const a=pt(0,1),q=new THREE.Group();q.position.set(0,a[1]+.0125,a[2]+.0045);q.rotation.x=-1.15;G.add(q);add(q,BX(.031,.0135,.0035),M(cl('#c6cacf'),{shininess:120,specular:0xffffff}));if(!CLAY)add(q,dec(.029,.0118,360.5,121,430,154),m,0,0,.0021)}
+  if(K.lock&&!pants){const e0=tp[5],q=new THREE.Group();q.position.set(0,e0[1]+.0145,e0[2]+.0105);q.rotation.x=-.5;q.scale.setScalar(.82);G.add(q);const c=M(cl('#dfe7ec'),{shininess:140}),c2=M(cl('#8d979f'),{shininess:120});add(q,SPH(1,9,7),c).scale.set(.0215,.0135,.0075);const br=add(q,CY(.0058,.0058,.03,10),c2,0,-.0035,.004);br.rotation.z=Math.PI/2;add(q,CY(.0032,.0032,.034,8),c,0,-.0035,.0045).rotation.z=Math.PI/2}
+  if(K.tab)for(const o of[0,.004])SM(G,surfG(HD?14:6,HD?4:2,(u,v,q)=>{const w=u*2-1,b=at(1-Math.abs(w)*.17,.9,.0016),h=.026*(1-.75*w*w*w*w);q[0]=b[0]*(w<0?-1:1)*(1+.06*v);q[1]=b[1]+h*v;q[2]=b[2]-.006*v*v*(1-.4*w*w)+o},{open:1,wc:4,wr:2,wire:!o}),M(cl('#17171a'),{side:D}));
+  if(K.sock){const s0=K.s(0);SM(G,loftG([RG(s0+.008,.034,.05,.046,{z:-.046}),RG(.085,.039,.045,.046,{z:-.042}),RG(.13,.042,.043,.044,{z:-.037}),RG(.2,.045,.046,.047,{z:-.036}),RG(.206,.046,.047,.048,{z:-.036})],14,{cap0:1}),M(CLAY?'#a8a8ac':'#eceae4'))}
+}
+function shoeK(kn,L){const s=SHOEP[L.shoes]?L.shoes:'lowtop',P=SHOEP[s],c=L.shoeCol,G=new THREE.Group();G.position.set(0,-.48,.012);kn.add(G);kn.userData.shoe=G;if(L.shoes==='court'){courtK(G,L);return}if(KICKS.SPEC[L.shoes]){kickK(G,L);return}
   const s0=s==='platform'?.105:s==='boots'?.045:s==='runner'?.028:s==='hikers'?.044:.032,boot=s==='boots'||s==='platform',hk=s==='hikers',cg=s==='clogs';
   const sole=CLAY?M('#a2a2a6'):L.des.shoes?M('#b0001a'):M(boot||hk?'#0f0f10':cg?'#b48757':s==='skate'?'#e8e2d4':'#ecebe6'),upM=CLAY?M(c):hk||cg?M(c,{shininess:4}):TM(shoeTex(c,s),boot?shiny:{shininess:30}),dk=M('#141414'),lace=M(CLAY?'#7c7c80':new THREE.Color(c).getHSL({}).l>.5?'#b9b6ae':'#1a1a1a',{det:0});
   const hAt=f=>lin(P.map(p=>[p[0],p[2]]),f)+(s0-.03);
@@ -1001,9 +1054,11 @@ function buildChar(L0){
       if(b==='stack'){R2=R2.map(r=>{const q0=sst(-.1,-.38,r.y),k=(.003+.0085*q0)*Math.abs(Math.sin(r.y*36));return Object.assign({},r,{w:Math.max(r.w,.057)+k,f:Math.max(r.f,.057)+k,b:Math.max(r.b,.06)+k,s:q=>1+.045*q0*Math.sin(q*2+r.y*34+sx)})});const l=R2[0];R2.unshift(Object.assign({},l,{y:-.44}))}
       if(b==='plaid')R2=R2.map(r=>Object.assign({},r,{w:Math.max(r.w,.062),f:Math.max(r.f,.06),b:Math.max(r.b,.062)}));
       if(b==='slim')R2=R2.filter(r=>r.y>-.34);if(b==='sweats')R2=R2.map(r=>{const k=.012*gs(r.y,-.33,.05)+.006*sst(.0,-.2,r.y);return Object.assign({},r,{w:r.w+k,f:r.f+k,b:r.b+k})});
-      LF(lg,R1,botM,18);LF(kn,R2,botM,18);knee(R1[0].w,botM);
-      if(b==='slim'){const cf=cut(SH,-.39,-.335);LF(kn,inf(cf,.019),botM,18,{cap0:0});LF(kn,inf(cut(SH,-.39,-.36),.024),M(shade(bc,.12)),18);LF(kn,cut(SH,-.41,-.37),skin)}
-      if(b==='sweats')LF(kn,inf(cut(SH,-.41,-.36),.008),dkM(bc),16);
+      // over a sneaker with a real collar, the hem rests on the collar instead of running through the shoe
+      const kp=KICKS.SPEC[L.shoes],y0=b==='stack'?-.44:b==='slim'?-.39:-.41,hy=kp&&b!=='flare'?rs=>rs.map(r=>r.y>-.1?r:Object.assign({},r,{y:-.1+(r.y+.1)*(kp.hem-.38)/(y0+.1)})):rs=>rs;
+      LF(lg,R1,botM,18);LF(kn,hy(R2),botM,18);knee(R1[0].w,botM);
+      if(b==='slim'){const cf=cut(SH,-.39,-.335);LF(kn,hy(inf(cf,.019)),botM,18,{cap0:0});LF(kn,hy(inf(cut(SH,-.39,-.36),.024)),M(shade(bc,.12)),18);if(!kp)LF(kn,cut(SH,-.41,-.37),skin)}
+      if(b==='sweats')LF(kn,hy(inf(cut(SH,-.41,-.36),.008)),dkM(bc),16);
       if(b==='cargo')cargoP(lg,R1,sx,botM,clay?botM:M(shade(bc,-.1)))}
     shoeK(kn,L);
   }

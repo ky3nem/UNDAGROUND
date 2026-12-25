@@ -291,3 +291,5 @@ needs it served over `https://` (or `http://localhost`):
 - The photo album holds 24 pictures now and saves room by dropping solo shots before pictures with friends.
 
 **v11.3:** The HOLLOWELL drop: 9 new tops, 7 new pairs of pants, 3 new pairs of shoes and 2 new hats, with a made-up brand painted for this game. Patch-covered leather bomber, checker and arched-letter zips, striped rugby, color-block puffer, racer jacket, track jacket, ice jersey, shredded denim, panel track pants, script sweats, paint-splatter cargos, half-plaid denim and more. Some are free in the wardrobe, the rest are in the Archive boutique. New Pine court highs sneaker with no branding. Clothes also fit better: smoother shoulders and hips, looser hems, folds at the elbows and ankles, and pants that sit over the shoe.
+
+**v11.4:** Three new sneakers, free in the wardrobe, with a microphone for every logo: Red and cement mic highs, Ice-sole mic highs and Patent mic mules. Each one is a fully sculpted shoe with stitching, netting, laces, tongue art and a detailed sole. The wardrobe has a new Shoes button for a close-up, and slimmer pants now rest on top of these shoes' collars.

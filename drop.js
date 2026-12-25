@@ -108,7 +108,7 @@ const HATS={
   xxlcap(x,c){x.fillStyle=c;x.fillRect(0,0,96,64);fade(x,96,64,.16,14);arch(x,'HOLLOWELL ATHLETIC',48,66,46,8.2,.115,'#f0ece2',null,0);oval(x,48,38,15,7.6,'#f0ece2');word(x,'XXL',48,38.6,10.5,c);word(x,'SPORT PROGRAM',48,53,7,'#f0ece2')}
 };
 // what each piece comes in when you first put it on
-const COL={'shoes:court':'#1d5c46','shoes:hikers':'#9a7444','shoes:clogs':'#a65f28','top:patchbomber':'#e8e6e0','top:archzip':'#17694a','top:stripezip':'#7e2735','top:rugby':'#7f9c7c','top:blockpuffer':'#5a1f24','top:racer':'#0b0b0c','top:icejersey':'#5b93c9','top:trackjkt':'#1b1b20','bottom:scriptsweats':'#1d1d23','bottom:trackers':'#1d4a36','bottom:carpenter':'#3b2a28','bottom:destroyer':'#3b4a61','bottom:paintcargo':'#dedcd6','bottom:armor':'#c79a22','bottom:pinstripe':'#262a52','hat:xxlcap':'#1a7a68'};
+const COL={'shoes:court':'#1d5c46','shoes:redhigh':'#d3152c','shoes:icehigh':'#6db6ee','shoes:micmule':'#101013','shoes:hikers':'#9a7444','shoes:clogs':'#a65f28','top:patchbomber':'#e8e6e0','top:archzip':'#17694a','top:stripezip':'#7e2735','top:rugby':'#7f9c7c','top:blockpuffer':'#5a1f24','top:racer':'#0b0b0c','top:icejersey':'#5b93c9','top:trackjkt':'#1b1b20','bottom:scriptsweats':'#1d1d23','bottom:trackers':'#1d4a36','bottom:carpenter':'#3b2a28','bottom:destroyer':'#3b4a61','bottom:paintcargo':'#dedcd6','bottom:armor':'#c79a22','bottom:pinstripe':'#262a52','hat:xxlcap':'#1a7a68'};
 return {TOPS,SLV,LEG,HATS,COL,pants,seat,RED,CR,INK,NV,YL,
   dress(L,k,v){const c=COL[k+':'+v];if(!c)return;L[{shoes:'shoeCol',top:'topCol',bottom:'botCol',hat:'hatCol'}[k]]=c},
   sw(k,v){const c=COL[k+':'+v];return c&&!SWATCH.includes(c)?[c].concat(SWATCH):SWATCH},// a piece's own color stays pickable

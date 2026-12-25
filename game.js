@@ -689,14 +689,17 @@ $('#cBody').onclick=e=>{
 function randomLook(L){for(const k in OPT){const o=OPT[k].filter(x=>!isLocked(k,x[0]));L[k]=pick(o)[0]}L.skin=pick(SKINS);L.hairCol=pick(HAIRC);['topCol','botCol','shoeCol','hatCol'].forEach(k=>L[k]=pick(SWATCH));if(chance(.5))L.topCol='#0b0b0c';if(chance(.5))L.botCol='#0b0b0c';return L}
 $('#rotL').onclick=()=>{G3.yaw(-.6);AU.play('click')};$('#rotR').onclick=()=>{G3.yaw(.6);AU.play('click')};
 // model-sheet viewer: A-pose, front/side/back, turnaround, clay, mesh lines
-const CRV={sheet:false,clay:false,view:null};
-function crScene(){G3.setScene('dress',{pm:'apose'},CR.look);if(CRV.sheet)G3.setSheet(true);if(CRV.clay)G3.setClay(true);if(CRV.view!=null&&!CRV.sheet)G3.view(CRV.view);drawViewBar()}
+const CRV={sheet:false,clay:false,view:null,shoe:false};
+function crScene(){G3.setScene('dress',{pm:'apose'},CR.look);if(CRV.sheet)G3.setSheet(true);if(CRV.clay)G3.setClay(true);if(CRV.view!=null&&!CRV.sheet)G3.view(CRV.view);if(CRV.shoe&&!CRV.sheet)shoeCam(1);drawViewBar()}
+// close-up on the shoes; the arrows still turn them
+function shoeCam(on){if(on){const c=[0,.37,.82],t=[0,.05,.06];G3.view(.75);G3.shot(c,c,t,t,1)}else{G3.camReset();G3.view(CRV.view)}}
 function drawViewBar(){const vb=$('#cViewBar');if(!vb)return;const on=(c)=>c?' on':'',sh=CRV.sheet;
-  vb.innerHTML=`<div class="vb1">${[['Front',0],['Side',Math.PI/2],['Back',Math.PI]].map(([n,a])=>`<button data-vw="${a}" class="${!sh&&CRV.view===a?'on':''}" ${sh?'disabled':''}>${n}</button>`).join('')}</div>
+  vb.innerHTML=`<div class="vb1">${[['Front',0],['Side',Math.PI/2],['Back',Math.PI]].map(([n,a])=>`<button data-vw="${a}" class="${!sh&&!CRV.shoe&&CRV.view===a?'on':''}" ${sh?'disabled':''}>${n}</button>`).join('')}<button data-vw="shoe" class="${!sh&&CRV.shoe?'on':''}" ${sh?'disabled':''}>Shoes</button></div>
     <div class="vb2"><button data-vt="sheet" class="${on(sh)}" aria-pressed="${sh}">Turnaround</button><button data-vt="clay" class="${on(CRV.clay)}" aria-pressed="${CRV.clay}">Clay</button><button data-vt="wire" class="${on(G3.wire)}" aria-pressed="${G3.wire}">Mesh</button></div>`}
 $('#cViewBar').onclick=e=>{const v=e.target.closest('[data-vw]'),t=e.target.closest('[data-vt]');if(!v&&!t)return;AU.play('click');
-  if(v){const a=+v.dataset.vw;CRV.view=CRV.view===a?null:a;G3.view(CRV.view)}
-  else{const k=t.dataset.vt;if(k==='sheet'){CRV.sheet=!CRV.sheet;G3.setSheet(CRV.sheet);if(!CRV.sheet&&CRV.view!=null)G3.view(CRV.view)}else if(k==='clay'){CRV.clay=!CRV.clay;G3.setClay(CRV.clay)}else G3.setWire(!G3.wire)}
+  if(v&&v.dataset.vw==='shoe'){CRV.shoe=!CRV.shoe;shoeCam(CRV.shoe)}
+  else if(v){if(CRV.shoe){CRV.shoe=false;CRV.view=null;G3.camReset()}const a=+v.dataset.vw;CRV.view=CRV.view===a?null:a;G3.view(CRV.view)}
+  else{const k=t.dataset.vt;if(k==='sheet'){if(CRV.shoe){CRV.shoe=false;G3.camReset()}CRV.sheet=!CRV.sheet;G3.setSheet(CRV.sheet);if(!CRV.sheet&&CRV.view!=null)G3.view(CRV.view)}else if(k==='clay'){CRV.clay=!CRV.clay;G3.setClay(CRV.clay)}else G3.setWire(!G3.wire)}
   drawViewBar()};
 {let dx=null;const h=$('#cHost');h.addEventListener('pointerdown',e=>{dx=e.clientX});window.addEventListener('pointerup',()=>dx=null);h.addEventListener('pointermove',e=>{if(dx==null)return;G3.yaw((e.clientX-dx)*.012);dx=e.clientX})}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
