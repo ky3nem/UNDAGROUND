@@ -10,6 +10,7 @@ engine, fonts, music engine and icons.
 **Link:** https://ky3nem.github.io/UNDAGROUND/
 
 - **iPhone:** open the link in **Safari**, tap the Share button, then **Add to Home Screen**.
+  Do it before you start a life: the Home Screen version keeps its own save, separate from Safari.
 - **Android:** open the link in **Chrome**, tap the ⋮ menu, then **Install app**.
 
 Open it once while online so it saves itself for offline play.
@@ -49,8 +50,9 @@ needs it served over `https://` (or `http://localhost`):
 
 - Saves live on the device in the browser's storage. Deleting the app or clearing
   site data deletes your save.
-- Sound starts after your first tap (phones block audio until then). Turn off
-  silent mode on iPhone to hear music.
+- Sound starts after your first tap (phones block audio until then). On a recent
+  iPhone the game plays even in silent mode, like a music app. To play quietly, turn the
+  sound off in the game's menu.
 - Graphics quality is on the title screen (Graphics: …) and in the Me tab → Graphics.
   Phones start on Medium; try High or Ultra on a strong phone, tablet or computer.
   Retro PS2 brings back the original low-res look.
@@ -299,3 +301,5 @@ needs it served over `https://` (or `http://localhost`):
 **v11.6:** The dark side. For characters 18 and older with mature content on. When your character turns 18 (or next month in an existing life) the game asks how much you want: all of it uncut, all of it with cleaner language, or keep it light. New: dark choices leave something behind that follows you, costs you mood, wakes you up at night and makes your music better, until you face it. Withdrawal, relapse, meetings and clean time. Two long storylines about a friend and about power in the industry, with outcomes that stick. A full prison life with its own events and things to do. Loans you should not take, a break-in and what comes after it, complicated love lives, two new endings, around 45 new events with cinematics and eight new sets. Nothing explicit is shown.
 
 **v11.7:** New hair. Every hairstyle is rebuilt strand by strand: real locs, twists, braids, curls and straight hair with their own texture, roots darker than ends, flyaways and frizz, painted hairlines, fades and parts, and light that runs along the strand. Hair now rests on shoulders and collars and sits flat under hats. Three new styles in the wardrobe under Hair: two-strand locs (long and chunky from a middle part, fading to brown), loc mop (a round mop of short locs over the eyes) and lined-up curls (tall frizzy curls over a sharp square line-up).
+
+**v11.8:** Made for iPhone. The home screen is rearranged so the story has room, on small phones too, and the game now works held sideways. Every button stays clear of the notch, the status bar and the home bar, buttons and text are bigger, and typing no longer zooms the page or hides what you're writing. Sound comes back after a call or a locked screen, 3D is sharper on iPhone screens, the theme music loads in the background so the game is ready sooner, and the Home Screen version opens on its own launch screen.

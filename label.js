@@ -17,7 +17,7 @@ Object.assign(ACH,{lab_full:'Full roster',lab_tape:'Label tape',lab_star:'Star m
 const CLIPG={pluggnb:1,rage:1,jerk:1,plugg:1};
 let clipP=null;const blobs={};
 function loadClips(){if(window.GCLIPS_OK)return Promise.resolve(true);if(clipP)return clipP;
-  clipP=new Promise(res=>{const s=document.createElement('script');s.src='clips.js';s.onload=()=>res(!!window.GCLIPS_OK);s.onerror=()=>{clipP=null;res(false)};document.head.appendChild(s)});return clipP}
+  clipP=new Promise(res=>{const s=document.createElement('script');s.src='clips.js';s.onload=()=>res(!!window.GCLIPS_OK);s.onerror=()=>{clipP=null;res(false)};Promise.resolve(window.BGMWAIT).then(()=>{window.BGMS=window.BGMS||{};document.head.appendChild(s)})});return clipP}
 setTimeout(()=>{(window.requestIdleCallback||(f=>setTimeout(f,1)))(()=>loadClips())},6000);
 // v9.0: audio only. A small strip at the bottom says what's playing; it never blocks the screen.
 let clipH=null,clipEl=null;

@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
+<style>html{background:#000}</style>
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
@@ -11,6 +13,17 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="UNDAGROUND">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/launch-750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/launch-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/launch-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/launch-1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/launch-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/launch-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/launch-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/launch-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/launch-1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width:420px) and (device-height:912px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/launch-1260x2736.png">
+<link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/launch-1320x2868.png">
 <title>UNDAGROUND</title>
 <meta name="claude:search" content="UNDAGROUND is an underground rapper life simulator played month by month, in the style of BitLife-type life sims. You build a rapper in a clay-grey 3D model-sheet customizer, record songs, play shows, and ride out beefs, leaks, label offers and rare events, climbing a three-boss ladder of rivals to a three-round final showdown with the king of the underground, and earning three special friends with perks of their own. It looks like a grainy black-and-white night flash photo with white xerox splatter, wide sans type and chrome accents.">
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -98,7 +111,7 @@
 </div>
 <script src="three.min.js"></script>
 <script src="bgm.js"></script>
-<script src="themes.js"></script>
+<script>window.BGMWAIT=new Promise(r=>{window.BGMGO=r})</script>
 <script src="audio.js"></script>
 <script src="data.js"></script>
 <script src="motion.js"></script>
@@ -136,6 +149,7 @@
 <script src="dark.js"></script>
 <script src="intros.js"></script>
 <script src="nav.js"></script>
+<script src="mobile.js"></script>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:'){const had=!!navigator.serviceWorker.controller;let done=false;
 navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||done)return;done=true;const g=document.getElementById('game');
 if(g&&g.classList.contains('on')){const b=document.createElement('button');b.textContent='New version ready · tap to update';b.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translateX(-50%);z-index:99999;background:#fff;color:#000;border:0;padding:10px 16px;font:700 14px sans-serif;border-radius:4px';b.onclick=()=>location.reload();document.body.appendChild(b)}else location.reload()});

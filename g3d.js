@@ -1724,7 +1724,7 @@ function loop(){
   if(player){const w=MO.walkIn(player);SC.trav=w&&!camAnim?w:null}camera(t,dt);
   draw(t);
 }
-const PRMAX={ultra:2,high:1.5,medium:1.25},PXCAP={ultra:2560*1600,high:1920*1200,medium:1280*800};
+const IPH=/iPhone|iPad|iPod/.test(navigator.userAgent),PRMAX={ultra:2,high:IPH?1.8:1.5,medium:IPH?1.7:1.25},PXCAP={ultra:2560*1600,high:1920*1200,medium:IPH?9e5:1280*800};// iPhone screens are 3x: 1.25 looks soft there
 function resize(){const h=cv.parentElement;if(!h)return;const w=Math.max(1,h.clientWidth),hh=Math.max(1,h.clientHeight);
   cv.classList.toggle('retro',!HD);cam.aspect=w/hh;cam.updateProjectionMatrix();
   if(!HD){const s=Math.max(1,w/400);const iw=Math.max(80,Math.round(w/s)),ih=Math.max(60,Math.round(hh/s));R.setSize(iw,ih,false);snapU.value.set(iw/2,ih/2);return}

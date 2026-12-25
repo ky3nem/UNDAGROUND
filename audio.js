@@ -4,9 +4,12 @@ let AN=null,C=null,M,MU,FX,NB,CURVE,CURVE2,padF,DUCK,RV,timer=null,mode=null,ste
 const on={sfx:true,music:true};
 const mtof=n=>440*Math.pow(2,(n-69)/12);
 try{const s=JSON.parse(localStorage.getItem('undaground.audio')||'{}');if(s.sfx===false)on.sfx=false;if(s.music===false)on.music=false}catch(e){}
+// iPhone: play like a music app, so the silent switch doesn't mute the game (sound turned off in the menu still wins)
+function session(){try{if(navigator.audioSession)navigator.audioSession.type=on.sfx||on.music?'playback':'ambient'}catch(e){}}
+let held=false;function wake(){if(C&&!held&&C.state!=='running'&&C.state!=='closed')try{const p=C.resume();p&&p.catch&&p.catch(()=>{})}catch(e){}}
 function init(){
-  if(C){if(C.state==='suspended')C.resume();return}
-  try{C=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+  if(C){if(C.state!=='running'&&!held)C.resume();return}
+  session();try{C=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
   M=C.createGain();M.gain.value=.9;AN=C.createAnalyser();AN.fftSize=2048;M.connect(AN);
   const comp=C.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=5;M.connect(comp);comp.connect(C.destination);
   MU=C.createGain();MU.gain.value=on.music?.3:0;MU.connect(M);
@@ -165,7 +168,7 @@ const pick2=a=>a[(Math.random()*a.length)|0];
 function tick(){if(!mode)return;const sp=60/TR[mode].bpm/4;while(nt<C.currentTime+.12){sched(step,nt,sp);nt+=sp;step=(step+1)%64;if(step%16===0)bar++}}
 // sampled loops: each decoded once from its base64 (bgm.js / themes.js), then looped sample-accurately in the middle copy
 const BG=k=>k==='door'?window.BGM:(window.BGMS||{})[k];
-function loadBGM(k){if(SBP[k])return SBP[k];return SBP[k]=new Promise(res=>{try{const B=BG(k);if(!B)return res(null);const bin=atob(B.src.split(',')[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+function loadBGM(k){if(SBP[k])return SBP[k];return SBP[k]=new Promise(async res=>{try{if(k!=='door'&&!BG(k)&&window.BGMWAIT)await BGMWAIT;const B=BG(k);if(!B)return res(null);const bin=atob(B.src.split(',')[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   const p=C.decodeAudioData(u.buffer,b=>res(b),()=>res(null));if(p&&p.catch)p.catch(()=>res(null))}catch(e){res(null)}})}
 // boss battles (battle.js) bend the music live: tempo, a muffling filter, and a mute that keeps the clock running
 let LPF=null,DIP=null;function bus(){if(!LPF){LPF=C.createBiquadFilter();LPF.type='lowpass';LPF.frequency.value=20000;DIP=C.createGain();LPF.connect(DIP);DIP.connect(MU)}return LPF}
@@ -173,7 +176,7 @@ function rate(r){if(!SRC||!C||!SRC.bps)return false;const t=Math.max(C.currentTi
 function muffle(hz){if(C)bus().frequency.setTargetAtTime(hz||20000,C.currentTime,.08)}
 function dip(v){if(C){bus();DIP.gain.setTargetAtTime(v==null?1:v,C.currentTime,.03)}}
 function tone(m,dl,dur,v,type){if(C&&on.sfx)o(type||'triangle',mtof(m),C.currentTime+Math.max(0,dl||0),dur||.22,v||.22,FX)}
-function hold(p){if(C)try{p?C.suspend():C.resume()}catch(e){}}
+function hold(p){held=!!p;if(C)try{p?C.suspend():C.resume()}catch(e){}}
 function stopSample(){if(!SRC)return;const s=SRC,g=SG;SRC=SG=null;try{g.gain.cancelScheduledValues(C.currentTime);g.gain.setTargetAtTime(0,C.currentTime,.06);s.stop(C.currentTime+.35)}catch(e){}}
 function startSample(m){const k=TR[m].src||m;loadBGM(k).then(b=>{if(mode!==m||SRC)return;if(!b){mode=null;music(m==='door'?'vamp':'dark');return}
   const B=BG(k),s=C.createBufferSource(),g=C.createGain(),L=Math.min(B.loop,b.duration/2),a=Math.min(B.at||L/2,b.duration-L);s.buffer=b;s.loop=true;s.loopStart=a;s.loopEnd=a+L;
@@ -186,11 +189,11 @@ function home(){music(homeK||RADIO[rIdx])}
 let voxT=0;function vox(k){if(!C||!on.sfx||performance.now()-voxT<1200)return;voxT=performance.now();loadBGM(k).then(b=>{if(!b)return;const s=C.createBufferSource(),g=C.createGain(),t=C.currentTime+.02;s.buffer=b;g.gain.value=(BG(k).gain||1)*1.1;s.connect(g);g.connect(FX);s.start(t);
   if(on.music){MU.gain.cancelScheduledValues(t);MU.gain.setTargetAtTime(.1,t,.04);MU.gain.setTargetAtTime(.3,t+b.duration,.15)}})}
 // a longer clip with a stop handle (genre clips): ducks the music until it ends or is stopped
-function clip(k){if(!C||!on.sfx)return Promise.resolve(null);if(C.state==='suspended')try{C.resume()}catch(e){}return loadBGM(k).then(b=>{if(!b)return null;const s=C.createBufferSource(),g=C.createGain(),t=C.currentTime+.03;s.buffer=b;g.gain.value=BG(k).gain||1;s.connect(g);g.connect(FX);s.start(t);
+function clip(k){if(!C||!on.sfx)return Promise.resolve(null);if(C.state!=='running'&&!held)try{C.resume()}catch(e){}return loadBGM(k).then(b=>{if(!b)return null;const s=C.createBufferSource(),g=C.createGain(),t=C.currentTime+.03;s.buffer=b;g.gain.value=BG(k).gain||1;s.connect(g);g.connect(FX);s.start(t);
   if(on.music){MU.gain.cancelScheduledValues(t);MU.gain.setTargetAtTime(.03,t,.05);MU.gain.setTargetAtTime(.3,t+b.duration,.2)}
   let st=0;return {dur:b.duration,stop:()=>{if(st)return;st=1;try{g.gain.setTargetAtTime(0,C.currentTime,.04);s.stop(C.currentTime+.3)}catch(e){}if(on.music){MU.gain.cancelScheduledValues(C.currentTime);MU.gain.setTargetAtTime(.3,C.currentTime,.2)}}}})}
 function next(){rIdx=(rIdx+1)%RADIO.length;try{localStorage.setItem('undaground.radio2',rIdx)}catch(e){}home();return TR[RADIO[rIdx]].name}
-function save(){try{localStorage.setItem('undaground.audio',JSON.stringify(on))}catch(e){}}
+function save(){session();try{localStorage.setItem('undaground.audio',JSON.stringify(on))}catch(e){}}
 function setOn(k,v){on[k]=v;save();if(!C)return;if(k==='music')MU.gain.setTargetAtTime(v?.3:0,C.currentTime,.1);if(k==='sfx')FX.gain.setTargetAtTime(v?.8:0,C.currentTime,.05)}
 function play(k){if(!C||!on.sfx)return;try{SFX[k]&&SFX[k]()}catch(e){}}
 function ad(w){if(C&&on.sfx)adlib(C.currentTime,w,FX)}
@@ -209,7 +212,7 @@ const rig=(()=>{let R=null,IN=null,DRY,WET,OUT,DK,RS,tm=null;
     IN.connect(DRY);DRY.connect(OUT);IN.connect(sh);sh.connect(lp);lp.connect(WET);WET.connect(OUT);OUT.connect(M);DK=C.createGain();DK.connect(IN);
     RS=C.createGain();const cv=C.createConvolver(),cg=C.createGain();cv.buffer=RV.buffer;cg.gain.value=.55;RS.connect(cv);cv.connect(cg);cg.connect(OUT)}
   function pump(){if(!R||!C)return;const sp=15/R.bpm,lim=C.currentTime+.16;for(;;){const t=R.t0+R.i*sp;if(t>lim)break;const i=R.i++;if(t>C.currentTime-.02)try{R.fn(i,t,sp)}catch(e){console.error('rig '+e.message)}}}
-  const start=(bpm,fn)=>{stop();if(!C)return;build();if(C.state==='suspended')try{C.resume()}catch(e){}const t=C.currentTime;OUT.gain.cancelScheduledValues(t);OUT.gain.setValueAtTime(on.sfx||on.music?.85:0,t+.01);DK.gain.cancelScheduledValues(t);DK.gain.setValueAtTime(1,t);R={bpm,fn,t0:t+.14,i:0};tm=setInterval(pump,25);pump()};
+  const start=(bpm,fn)=>{stop();if(!C)return;build();if(C.state!=='running'&&!held)try{C.resume()}catch(e){}const t=C.currentTime;OUT.gain.cancelScheduledValues(t);OUT.gain.setValueAtTime(on.sfx||on.music?.85:0,t+.01);DK.gain.cancelScheduledValues(t);DK.gain.setValueAtTime(1,t);R={bpm,fn,t0:t+.14,i:0};tm=setInterval(pump,25);pump()};
   // stop: whatever is already ringing fades with the bus
   function stop(){if(tm){clearInterval(tm);tm=null}if(R&&C&&OUT){const t=C.currentTime;OUT.gain.cancelScheduledValues(t);OUT.gain.setTargetAtTime(0,t,.04)}R=null}
   const loud=v=>{if(!C||!IN)return;const t=C.currentTime;DRY.gain.setTargetAtTime(v?.2:.74,t,.03);WET.gain.setTargetAtTime(v?.42:0,t,.03)};
@@ -241,5 +244,5 @@ const rig=(()=>{let R=null,IN=null,DRY,WET,OUT,DK,RS,tm=null;
   return {start,stop,I,voice,loud,get on(){return !!R},get t(){return C?C.currentTime:0},beat(){return R&&C&&C.state==='running'?{b:(C.currentTime-R.t0)*R.bpm/60,bpm:R.bpm}:null}}})();
 // where the music is right now, in beats, so the whole cast can move to it
 let bt0=0,bar0=0;function beat(){if(rig.on)return rig.beat();if(!C||!mode||C.state!=='running'||!TR[mode])return null;const b=TR[mode].bpm;if(TR[mode].sample){if(!SRC)return null;return {b:(SRC.b0||0)+(C.currentTime-(SRC.t0||0))*(SRC.r||1)*b/60,bpm:b}}return {b:(bar*16+step%16)/4-(nt-C.currentTime)*b/60,bpm:b}}
-return {rig,beat,rate,muffle,dip,tone,hold,get lat(){return C?(C.outputLatency||C.baseLatency||0):0},bpmOf:k=>TR[k]?TR[k].bpm:0,get an(){return AN},get t(){return C?C.currentTime:0},drumAt,init,play,music,home,setHome,next,vox,clip,ad,hit,setOn,on,get mode(){return mode},get track(){return TR[homeK||RADIO[rIdx]].name},get now(){return mode&&TR[mode]?TR[mode].name:''}};
+return {rig,beat,rate,muffle,dip,tone,hold,wake,get held(){return held},get lat(){return C?(C.outputLatency||C.baseLatency||0):0},bpmOf:k=>TR[k]?TR[k].bpm:0,get an(){return AN},get t(){return C?C.currentTime:0},drumAt,init,play,music,home,setHome,next,vox,clip,ad,hit,setOn,on,get mode(){return mode},get track(){return TR[homeK||RADIO[rIdx]].name},get now(){return mode&&TR[mode]?TR[mode].name:''}};
 })();

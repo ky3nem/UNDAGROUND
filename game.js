@@ -254,7 +254,7 @@ function render(){
   $('#hAge').textContent=`Age ${S.age}`;$('#hDate').textContent=`${MON[S.month]} ${S.year}`;
   $('#hMoney').textContent=usd(S.money);
   $('#vpTier').textContent=TIERS[tierOf(S.fans)][1];
-  $('#nums').innerHTML=`<div><b>${fmt(S.fans)}</b><span>Fans</span></div><div><b>${fmt(S.listeners)}</b><span>Monthly listeners</span></div><div><b>${S.label?S.label.n:'Indie'}</b><span>${S.label?Math.round((1-S.cut)*100)+'% yours':'100% yours'}</span></div>`;
+  $('#nums').innerHTML=`<div><b>${fmt(S.fans)}</b><span>Fans</span></div><div><b>${fmt(S.listeners)}</b><span><i>Monthly </i>listeners</span></div><div><b>${S.label?S.label.n:'Indie'}</b><span>${S.label?Math.round((1-S.cut)*100)+'% yours':'100% yours'}</span></div>`;
   const rows=[['Health',S.health,'good'],['Mood',S.mood,'good'],['Flow',S.skill],['Beats',S.prod],['Rep',S.rep],['Clout',S.clout],['Hype',S.hype],['Drip',drip()],['Heat',S.heat,'heat']];
   $('#stats').innerHTML=rows.map(r=>`<div class="st ${r[2]||''}"><span>${r[0]}</span><i><b style="width:${Math.round(r[1])}%"></b></i><em>${Math.round(r[1])}</em></div>`).join('');
   $('#pips').textContent=S.jail>0?`locked up · ${S.jail}mo`:'✱'.repeat(Math.max(0,S.energy))+'·'.repeat(Math.max(0,maxEnergy()-S.energy));
