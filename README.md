@@ -314,3 +314,12 @@ needs it served over `https://` (or `http://localhost`):
 - **The map:** thirteen cities with their own buzz. Raise it with poster runs (hold to paste, stop when the light comes), cyphers (finish the bar: only one word rhymes, and the beat counts), pop-up shows, radio and tours. A city you own pays you back every month, and rivals will try to take it.
 - **Shows:** build a setlist for the shape of night each room wants, and design your stage: lights, screen, smoke, confetti, lasers, pyro and a centerpiece.
 - And a few things nobody is going to tell you about.
+
+**v12.1:** arguing on live, plus 41 new events with cutscenes.
+
+- **Argue on live:** split screen, six rounds, one chat to win. Listen to what they say, cut in when they take a breath, then pick the right kind of answer before the timer runs out: show proof, laugh it off, roast back, own it or say nothing. Some of what they say is about your real save, so it might be true. Both of you have a temper bar, and whoever fills it first loses it on camera. Things go wrong in the middle, and it ends with the last word, tapped out in order.
+- **Who you can argue with:** strangers, family, critics and your rivals, each with their own room, temper and lines. Dig for receipts first if you want a sure thing. Winning gets you fans and gifts, losing gets you a sound people dance to, and crashing out gets you banned from live for a month.
+- **Where to find it:** Social, the Post menu, or Socials on your phone. A lot of events can turn into a live argument too, and losing one can come back around.
+- **41 new events, each with its own cutscene**, and a second scene for a lot of the choices you make. Cutscenes have more angles, and people move and react while they talk.
+- **Nine new places:** a barbershop, an all-night diner, an airport gate, an elevator, a radio station, a corner store, a chapel, a classroom and a green room.
+- **One longer storyline** that starts when somebody close to you is talking. Pay attention during the cutscenes.

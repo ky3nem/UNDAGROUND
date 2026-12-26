@@ -146,7 +146,7 @@ E('cherry',{scene:'club',opts:{npcs:[{look:CHERRY(),mode:'dance'}]},music:'nite'
 E('cherryshow',{scene:'stage',opts:{size:'club',screen:'CHERRY VENDETTA',label:'Cherry Vendetta live',pm:'perform',npcs:[{look:CHERRY(),mode:'perform',p:[1.4,1,.3]}]},music:'rage',sfx:'crowd',lines:()=>[
   'Her crowd. Her stage. She hands you the mic.','Cherry Vendetta: "Y\'all know who this is. Make some noise!"','Two thousand people scream your lyrics.']});
 
-window.mkScene=scene;window.lookOf=lookOf;window.CHERRYLOOK=CHERRY;
+window.mkScene=scene;window.SHOTS={wide,ots,closeP,closeN,headP,headN,front,talkOf};window.lookOf=lookOf;window.CHERRYLOOK=CHERRY;
 // ---------- act(): play an activity scene once per month per activity ----------
 const seen={};
 window.act=(name,c)=>{if(!S||!S.opts||S.opts.actCine===false||S.opts.cine===false||!CINE[name])return;if(S.jail>0)return;

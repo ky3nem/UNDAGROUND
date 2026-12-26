@@ -66,6 +66,7 @@ const KINDS={
 
 function composer(){ens();const s=S.soc;
   const rows=[];PK.forEach(pl=>{rows.push({sec:`${PL[pl].n} · ${fmt(s.f[pl])} followers`});KINDS[pl].forEach(k=>{const lk=k.lock?k.lock():0;rows.push({t:k.t(),d:k.d(),e:1,lock:lk,fn:k.fn})})});
+  if(window.LIVE)rows.push(LIVE.row());
   if(s.deal)rows.unshift({sec:'Sponsored'},{t:`Post for ${s.deal.b}`,d:`${s.deal.left} post${s.deal.left>1?'s':''} left · ${usd(s.deal.pay)} each`,e:1,fn:sponsor});
   list('Post',rows,`<p class="desc">Each app has its own crowd. Posting every month keeps a streak going${s.streak>=3?` (<b>${s.streak} months</b>, engagement up)`:''}.</p>`)}
 function sponsor(){const s=S.soc,d=s.deal;if(!d)return;S.money+=d.pay;d.left--;add('clout',-1);ach('soc_deal');const r=post(d.pl,{t:`${d.b} ad`,q:.6,sp:1});

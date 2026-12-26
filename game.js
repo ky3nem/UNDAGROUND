@@ -432,7 +432,7 @@ social(){
   list('Social',[
     {sec:'Post'},
     {t:'Post a fit pic',d:`Your drip is ${drip()}. Higher drip, more clout.`,e:1,fn:fitPic},
-    {t:'Go live',d:'Anything can happen on a livestream.',e:1,fn:goLive},
+    {t:'Go live',d:'Anything can happen on a livestream.',e:1,lock:window.LIVE?LIVE.locked():0,fn:goLive},...(window.LIVE?[LIVE.row()]:[]),
     {t:'Post something cryptic',d:'A black square. A date. A single emoji. Hype up.',e:1,fn:()=>{add('hype',ri(6,10));add('clout',1);log('You posted something cryptic. The theories started immediately.')}},
     {t:'Announce a drop date',d:S.promise?`Promised: ${MON[(S.month+S.promise.m-S.months)%12]}`:'Huge hype. Miss the date and fans will turn.',e:1,defer:1,lock:S.promise?'You already promised a date':0,fn:announce},
     {t:'Read the comments',d:'Brave.',fn:readComments},
@@ -612,6 +612,7 @@ function goLive(){
   act('live');const r=Math.random();
   if(r<.3){add('fans',Math.round(S.fans*.02+20));add('rep',1);result('Live','Q&A with fans. Somebody asked about your shoes for 20 minutes.','Social')}
   else if(r<.5&&vault().length){const g=pick(vault());g.snip=true;add('hype',12);S.leakRisk+=.08;result('Live',`You played "${g.t}" on live. Screen recordings are everywhere.`,'Social','glitch')}
+  else if(r<.7&&window.LIVE&&!LIVE.locked()&&S.fans>=60)enqueue(async()=>{const i=await popup({tag:'Social',title:'Live',text:'<p>A hater keeps requesting to join. Chat is typing "let him in" so fast you can\'t read anything else.</p>',choices:[['Let him in','Argue it out, split screen'],['Block him','Keep it cute']],sfx:'notify'});if(i===0)LIVE.start('troll');else{add('rep',1);add('clout',1);log('Blocked a hater on live. Chat booed. You slept fine.');render()}});
   else if(r<.7){add('clout',5);add('rep',-2);add('heat',3);result('Live','A hater got into it with you. You took the bait. The clip is going around.','Social')}
   else if(r<.85){add('mood',-6);result('Live','4 viewers. One of them was your mom.','Social','bad')}
   else{const rv=pick(S.rivals);relAdd(rv.id,8);add('clout',3);result('Live',`${rv.n} popped into your comments with a fire emoji.`,'Social','good')}

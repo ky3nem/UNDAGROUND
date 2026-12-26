@@ -94,6 +94,8 @@ const GOALS={
  city:{on:'citylv',big:1,t:()=>'Take a city up a level'},
  crib:{on:'crib',c:()=>S.money>200,t:()=>'Add something to your place'},
  look:{on:'look',n:()=>3,t:()=>'Mess with 3 things around your place'},
+ argue:{on:'argue',c:()=>S.fans>=100&&window.LIVE&&!LIVE.locked(),t:()=>'Argue with somebody on live'},
+ arguew:{on:'argue',c:()=>S.onlive&&S.onlive.w>0&&!LIVE.locked(),big:1,f:d=>d&&d.win,t:()=>'Win an argument on live'},
  merch:{on:'merch',c:()=>S.fans>1200,t:()=>'Drop merch'}};
 const PAY={
  cash:()=>{const m=nice(Math.min(60000,90+S.fans*.03));return [usd(m),()=>{S.money+=m}]},
@@ -120,7 +122,7 @@ function claimEra(){const c=cu(),E=ROAD[c.era];if(!E||eraDone()<4)return;c.era++
 // =====================================================================
 // WHAT HAPPENED
 // =====================================================================
-const XPOF={song:10,drop:5,project:25,show:12,tour:10,beat:12,sell:5,dig:5,flyer:0,cypher:0,citylv:20,crib:4,diss:8,merch:5};
+const XPOF={song:10,drop:5,project:25,show:12,tour:10,beat:12,sell:5,dig:5,flyer:0,cypher:0,citylv:20,crib:4,diss:8,merch:5,argue:8};
 window.DID=(k,d)=>{const c=cu();if(!c)return;c.n[k]=(c.n[k]||0)+1;
   if(k==='show'&&d.sold){c.n.soldout=(c.n.soldout||0)+1;if(perk('encore')&&c.enc!==S.months){c.enc=S.months;S.energy++;log('Sold out. Encore. You got an energy back.','good')}}
   if(k==='cypher'&&d>=.6)c.n.cywin=(c.n.cywin||0)+1;

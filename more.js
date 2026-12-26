@@ -182,7 +182,7 @@ const NEW_EVENTS=[
   ['Do the show, FaceTime in',(s,c)=>{relAdd(c.k.id,-15);s.money+=3000;return 'They cried on FaceTime. You did too.'}]]},
 {id:'bm',w:2,c:s=>MAT()&&s.kids.length>0&&s.fans>10000,t:'Co-parent drama',x:()=>'Your kid\'s other parent went live to say you\'ve missed three months of support.',ch:[
   ['Pay up and then some ($10K)',s=>{s.money-=Math.min(s.money,10000);add('rep',3);return 'Paid and posted the receipt.'}],
-  ['Go live and argue back',s=>{add('clout',6);add('rep',-scandal(6));return 'Messy. Everyone took a side.'}]]},
+  ['Go live and argue back',s=>{add('clout',6);add('rep',-scandal(6));if(window.LIVE&&!LIVE.locked()){LIVE.start(s.flags.exN?'ex':'troll',{big:1.4});return ''}return 'Messy. Everyone took a side.'}]]},
 {id:'stds',w:1,c:s=>MAT()&&s.hookups>=3,t:'The clinic called',x:()=>'A tour hookup called. You should get tested.',ch:[
   ['Get tested ($300)',s=>{s.money-=Math.min(s.money,300);s.hookups=Math.max(0,s.hookups-2);if(chance(.25)){add('health',-6);return 'Something treatable. Antibiotics and a long think.'}return 'All clear. Wrap it up.'}],['Ignore it',s=>{add('health',-10);return 'Bad idea.'}]]}
 ];

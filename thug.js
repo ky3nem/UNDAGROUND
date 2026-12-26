@@ -41,6 +41,7 @@ function rank(){const t=ens(),r=real(),g=t.img-r;
 
 // ---------- the cast ----------
 const CAPP=LK({body:'f',skin:'#8d5a3c',hair:'bob',hairCol:'#0d0b0a',hat:'trucker',hatCol:'#1d2a44',eyes:'rimless',top:'leather',topCol:'#b89b6a',bottom:'slim',botCol:'#111',shoes:'boots',shoeCol:'#3a2a1a'});
+window.CAPLOOK=CAPP;
 const PC={
  dealer:LK({body:'f',skin:'#c48b62',hair:'bob',hairCol:'#0d0b0a',top:'suit',topCol:'#0b0b0c',bottom:'skirt',botCol:'#0b0b0c',shoes:'boots'}),
  rental:LK({skin:'#e0b28c',hair:'short',hairCol:'#5a3a20',eyes:'specs',top:'polo',topCol:'#1d4a8a',bottom:'slim',botCol:'#c9b79a',shoes:'runner',shoeCol:'#eee'}),
