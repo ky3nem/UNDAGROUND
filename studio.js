@@ -37,7 +37,7 @@ const midi=(R,l)=>{const s=kit(R).sc,a=Math.floor(l),f=l-a;return R.k+s[cl(a,0,7
 function rows(R){const K=R.d==='alt'?KIT[R.o]||KIT.rage:kit(R),d=K.dr;if(R.d==='off')return [d[0].map(x=>(x+(x%3?1:2))%16),d[1].map(x=>(x+15)%16),d[2],1];return [d[0],d[1],d[2],0]}
 const GATE=[1,1,0,1,1,0,1,0,1,1,0,1,1,0,1,1];
 // one 16th of the beat. on: which layers are in (m, b, d)
-function beatStep(R,i,t,sp,on){const I=AU.rig.I,K=kit(R),k=i%16,bi=Math.floor(i/16)%4,P=prog(R),d=P[bi],ch=[0,2,4].map(x=>R.k+sem(K.sc,d+x));
+function beatStep(R,i,t,sp,on){if(R.lab)return LAB.step(R.lab,i,t,sp,on);const I=AU.rig.I,K=kit(R),k=i%16,bi=Math.floor(i/16)%4,P=prog(R),d=P[bi],ch=[0,2,4].map(x=>R.k+sem(K.sc,d+x));
   if(on.m&&R.m){const a=ARP[R.m[1]][k],n=a==null?null:R.k+sem(K.sc,d+[0,2,4,7][a]);
     if(K.in==='saw'){if(!k)I.saw(t,ch,sp*16,.13,{gate:GATE,sp,cut:3600,hard:true});if(n!=null)I.saw(t,[n+12],sp*1.4,.055,{cut:4200,voices:[-10,10]})}
     else if(K.in==='pad'){if(!k)I.saw(t,ch.map(x=>x-12),sp*16,.085,{a:.25,cut:850,voices:[-8,8]});if(n!=null)I.sq(t,n,sp*1.8,.045)}
@@ -85,7 +85,7 @@ function writeSong(R,full,title){const K=kit(R),c=shuf(CPL).slice(0,full?2:1),A=
   c.forEach((p,i)=>{L.push(lay(p[0],end(A,A[7]),K));L.push(lay(p[1],end(A,pk([0,2,4])),K))});
   const tw=T.split(/\s+/).length<=2?`${T}, ${T}, ${pk(HOOKS)}`:`${T}, ${pk(HOOKS)}`;L.push(lay(tw,end(B,7),K,1));if(full)L.push(lay(tw,end(B,4),K,1));return L}
 // a saved take is small: notes, what was sung, and which ad-libs landed
-const pack=(R,sc)=>({g:R.g,k:R.k,bpm:R.bpm,m:R.m,b:R.b,d:R.d,o:R.o,fx:R.fx,sc:Math.round(sc*100),L:R.L.map(l=>({n:l.n.map(n=>[n.b,n.l,n.a,n.z,n.w,n.go]),c:l.c,a:l.ah}))});
+const pack=(R,sc)=>({lab:R.lab||undefined,g:R.g,k:R.k,bpm:R.bpm,m:R.m,b:R.b,d:R.d,o:R.o,fx:R.fx,sc:Math.round(sc*100),L:R.L.map(l=>({n:l.n.map(n=>[n.b,n.l,n.a,n.z,n.w,n.go]),c:l.c,a:l.ah}))});
 const unpack=T=>Object.assign({},T,{L:T.L.map(l=>wire({n:l.n.map(n=>({b:n[0],l:n[1],a:n[2],z:n[3],w:n[4],go:n[5]})),c:l.c,ah:l.a,ad:l.a}))});
 // play one 16th of a recorded line through a voice
 function singStep(R,V,L,k,t,sp,st){if(!V)return;for(let h=0;h<2;h++){const j=k*2+h,ch=L.c[j]||'-',tt=t+h*sp/2,sy=L.sy[j];if(ch==='-'){if(st.on){V.off(tt);st.on=0}}else{const m=midi(R,parseInt(ch,36)/2);if(!st.on){V.on(tt,m);st.on=1}else if(ch!==st.ch)V.to(tt,m);if(sy)V.syl(tt,sy.v,sy.c,true)}st.ch=ch}
@@ -164,9 +164,9 @@ function pic(R,kind){const K=kit(R),P=prog(R),W=160,H=40,r=(x,y,w,h,f)=>`<rect x
 
 window.studioSession=(title,opt)=>new Promise(res=>{
   opt=opt||{};if(opt.mode==='beat')return beatSession(title,opt,res);
-  const full=!(opt.bars&&opt.bars<=3),g=KIT[opt.g]?opt.g:KIT[S&&S.genre]?S.genre:'rage',K=KIT[g],sk=cl((S&&S.skill)||30,0,100),who=(opt.by||pk(['The engineer'])).toUpperCase();
-  const R={g,k:K.k+pk([-2,-1,0,1,2]),bpm:K.bpm+pk([-3,0,3]),m:[0,0],b:null,d:null,o:pk(Object.keys(KIT).filter(x=>x!==g&&KIT[x].dr[1][0]!==K.dr[1][0])),fx:'tuned',L:[]};
-  const steps=full?['COOK','TAKE','PUNCH IN','PLAYBACK']:['TAKE','PUNCH IN','PLAYBACK'],A=room(title||'Studio session',steps,'Scrap it'),{Q}=A,area=Q('#stArea'),o0=full?1:0;let beat=0,punched=0,sure=0;
+  const full=!(opt.bars&&opt.bars<=3),LB=opt.lab||null,ck=full&&!LB,g=LB?LB.p.g:KIT[opt.g]?opt.g:KIT[S&&S.genre]?S.genre:'rage',K=KIT[g],sk=cl((S&&S.skill)||30,0,100),who=(opt.by||pk(['The engineer'])).toUpperCase();
+  const R={lab:LB?LB.p:null,g,k:LB?LB.p.k:K.k+pk([-2,-1,0,1,2]),bpm:LB?LB.p.bpm:K.bpm+pk([-3,0,3]),m:[0,0],b:null,d:null,o:pk(Object.keys(KIT).filter(x=>x!==g&&KIT[x].dr[1][0]!==K.dr[1][0])),fx:'tuned',L:[]};
+  const steps=ck?['COOK','TAKE','PUNCH IN','PLAYBACK']:['TAKE','PUNCH IN','PLAYBACK'],A=room(title||'Studio session',steps,'Scrap it'),{Q}=A,area=Q('#stArea'),o0=ck?1:0;let beat=LB?LB.tot:0,punched=0,sure=0;
   const close=v=>{if(A.over)return;A.end();res(cl(v,0,1))};A.bail=()=>{TAKES.last=null;close(.4)};
   Q('#stQuit').onclick=()=>{if(!sure){sure=1;Q('#stQuit').textContent='Sure? Tap again';setTimeout(()=>{sure=0;if(!A.over)Q('#stQuit').textContent='Scrap it'},2500);return}AU.play('bad');TAKES.last=null;close(.1)};
 
@@ -186,7 +186,7 @@ window.studioSession=(title,opt)=>new Promise(res=>{
 
   // ---- 2. TAKE. Rolls lines [from, from+n) with one bar of count-in; returns the freshly sung lines
   const roll=(from,n,o)=>new Promise(r=>{o=o||{};const cv=canvas(area),V=A.V=AU.rig.voice(),PV=from?AU.rig.voice():null,st={},all={m:1,b:1,d:1},D=R.L.slice(from,from+n).map(l=>wire({n:l.n,ad:l.ad.map(a=>({b:a.b,w:a.w})),c:'',ah:[],ok:new Array(64).fill(0),wig:0})),old=R.L.slice();for(let i=0;i<n;i++)R.L[from+i]=D[i];
-    const F={down:0,y:3,key:0,lane:3},P={b:0,v:3,air:1,sing:0,msg:'',msgT:0,only:n===1?from:null};let lastJ=-1,mute=0,choke=0,sing=0,bot={},wdir=0,wl=3,shotI=-1;const tol=.78+sk/260+(o.warm?.25:0),C=[LOOK.mic,LOOK.side,LOOK.wide];
+    const F={down:0,y:3,key:0,lane:3},P={b:0,v:3,air:1,sing:0,msg:'',msgT:0,only:n===1?from:null};let lastJ=-1,mute=0,choke=0,sing=0,bot={},wdir=0,wl=3,shotI=-1;const tol=.78+sk/260+(o.warm?.25:0)+(window.perk&&perk('steady')?.2:0),C=[LOOK.mic,LOOK.side,LOOK.wide];
     A.roll(R.bpm,(i,t,sp)=>{const s=i-16+from*32;if(i<16&&i%4===0)AU.rig.I.stick(t,.16);if(s>=0||i>=12&&0)beatStep(R,s,t,sp,all);else if(!from)beatStep(R,i,t,sp,{m:1});if(from&&s<from*32&&s>=0)singStep(R,PV,old[Math.floor(s/32)],s%32,t,sp,st);if(from&&s===from*32&&PV)PV.off(t);
       if(s>=from*32&&s<(from+n)*32){const L=R.L[Math.floor(s/32)],b=(s%32)/4,nn=L.n.find(q=>Math.abs(q.b-b)<.125);if(nn)AU.rig.I.bell(t,midi(R,nn.a)+12,.22,.035)}});// a quiet guide tone on each note
     const press=()=>{const sb=P.b,L=R.L[Math.floor(sb/8)],b=sb-Math.floor(sb/8)*8;if(L&&sb>=from*8-.3)for(const a of L.ad)if(!a.hit&&!a.gone&&Math.abs(a.b-b)<.36){a.hit=1;L.ah.push({b:a.b,w:a.w});mute=1;AU.rig.I.ad(AU.rig.t+.01,a.w.toLowerCase());P.msg=a.w+'!';P.msgT=.6;return}};
@@ -234,8 +234,8 @@ window.studioSession=(title,opt)=>new Promise(res=>{
       AU.play(acc>.62?'good':'bad');A.do(acc>.74?'celebrate':acc>.4?'nod':'facepalm');if(full&&!punched&&a>=.93)ach('st_one');TAKES.last=pack(R,acc);
       await new Promise(r=>{Q('#stCont').onclick=r;A.kd=e=>{if(e.key==='Enter'||e.code==='Space'){e.preventDefault();r()}};if(AUTO()!=null)setTimeout(r,80)});close(acc)};
 
-  TAKES.last=null;if(!full){R.m=[pk([0,1,2,3]),pk([0,1,2,3,4])];R.b=R.d='ok'}
-  (async()=>{AU.play('riser');if(full)await cook();if(A.over)return;await take();if(A.over)return;await punch();if(A.over)return;await play()})().catch(e=>{console.error('studio '+e.message);A.bail()});
+  TAKES.last=null;if(!ck){R.m=[pk([0,1,2,3]),pk([0,1,2,3,4])];R.b=R.d='ok'}
+  (async()=>{AU.play('riser');if(ck)await cook();if(A.over)return;await take();if(A.over)return;await punch();if(A.over)return;await play()})().catch(e=>{console.error('studio '+e.message);A.bail()});
 });
 
 // the finished song, looping: beat, the exact pitches that were sung, ad-libs, and the ribbon moving with it

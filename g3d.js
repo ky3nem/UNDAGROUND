@@ -1535,7 +1535,7 @@ function placePlayer(look){
 let xupd=[];
 function setScene(name,o,look){
   if(name==='hospital'&&o&&o.npcs&&!o.pp){const i=o.npcs.findIndex(n=>n.mode==='lie');if(i>=0)o=Object.assign({},o,{pp:[1.15,0,-1.15,-1.5],pm:'talk',npcs:o.npcs.map((n,j)=>j===i?Object.assign({},n,{p:[0,.6,-.3],ry:0}):n)})}
-  leaveScene();npcs=[];MO.reset();SHEET=false;CLAYV=false;VIEWA=null;player=null;camAnim=null;yawOff=0;xupd=[];o=o||{};
+  leaveScene();npcs=[];MO.reset();SHEET=false;CLAYV=false;VIEWA=null;player=null;camAnim=null;FREE=null;yawOff=0;xupd=[];o=o||{};
   cam.fov=cam.userData.fov=o.fov||50;cam.updateProjectionMatrix();trauma=punchV=popV=bO=0;fresh=true;force=3;settle=24;
   const hk=HD&&!o.pp&&!o.pm&&!o.rain$&&!(o.npcs||[]).length&&['bedroom','studio','mansion','cell'].includes(name)?Q+name+JSON.stringify(o):null;
   if(hk&&HELD&&HELD.sc._hk===hk){SC=HELD.sc;xupd=HELD.xu;HELD=null;SC.mode=SC._m0;SC.trav=null;SC.N=[];HDU.uRim.value.copy(SC._rim);placePlayer(look);return SC}
@@ -1607,8 +1607,11 @@ function camReset(){if(camAnim){blendFrom(1.1);camAnim=null}}
 function shake(v){trauma=Math.min(1,trauma+(v==null?.5:v))}
 function punch(v){punchV+=v==null?4:v}
 const cnz=(t,s)=>MO.nz(t,s);
+// walking around your place (crib.js): a camera the player holds
+let FREE=null;const _pj=new THREE.Vector3();
 function camera(t,dt){camT=dt;
-  if(camAnim&&camAnim.kind){pairCam(camAnim,(t-camAnim.t0)/camAnim.d,dt);fovK=1}
+  if(FREE){const k=FREE.n?1-Math.exp(-dt*7):1;FREE.n=1;_a.set(FREE.p[0],FREE.p[1],FREE.p[2]);_b.set(FREE.t[0],FREE.t[1],FREE.t[2]);CP.lerp(_a,k);CL.lerp(_b,k);fovK=1;fresh=false;bO=0}
+  else if(camAnim&&camAnim.kind){pairCam(camAnim,(t-camAnim.t0)/camAnim.d,dt);fovK=1}
   else if(camAnim){const c=camAnim,q=(t-c.t0)/c.d,x=Math.min(1,q);// eases in quickly, lands softly, then keeps drifting so nothing ever freezes
     const e=x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2,k=e*.9+x*.1,ov=Math.max(0,Math.min(6,(q-1)*c.d));
     CP.lerpVectors(c.a,c.b,k);CL.lerpVectors(c.la,c.lb,k);
@@ -1737,6 +1740,6 @@ R.shadowMap.enabled=SHADOWS;
 requestAnimationFrame(loop);
 function dressPost(){return SHEET||CLAYV?{thr:.985,bloom:.28,exp:.9,sat:.92,vig:.35,lo:'#1c1c22',hi:'#f4efe8',tone:.85}:{thr:.94,bloom:.5,exp:.98,sat:1,lo:'#121216',hi:'#f6f0e6'}}
 function rebuild(){if(SC&&lastLook){if(SC.name==='dress'&&SC.post)SC.post=Object.assign({},POST0,dressPost());placePlayer(lastLook)}}
-return {ok:true,get hair(){return HAIR.last},kit:{SCENES,mk,amb,pl,dl,add,BX,CY,CN,SPH,M,E,tex,softTex,shiny,rr,pk,get HD(){return HD}},get wire(){return WIRE},setWire(v){WIRE=!!v;try{localStorage.setItem('undaground.wire',v?'1':'0')}catch(e){}rebuild()},get clay(){return CLAYV},setClay(v){CLAYV=!!v;rebuild()},get sheet(){return SHEET},setSheet(v){SHEET=!!v;rebuild()},view(a){VIEWA=a;yawOff=0},setEdges(v){EDGES=!!v;try{localStorage.setItem('undaground.edges',v?'1':'0')}catch(e){}},get edges(){return EDGES&&!HD},fov(v){cam.fov=cam.userData.fov=v||50;cam.updateProjectionMatrix()},mount,setScene,setMode,swap,shot,camReset,shake,punch,crowdPop,npc:who,say:sayLine,cue,pair:(a,b,d)=>pair(who(a),who(b),d,'two'),act:(w,n,o)=>MO.act(who(w),n,o),duo:(a,b,n,o)=>MO.duo(who(a),who(b),n,o),fight:brawl,mood:(w,m)=>MO.mood(who(w),m),over:(w,m)=>MO.over(who(w),m),home:w=>{const c=who(w);if(c)MO.home(c)},later:(d,f)=>MO.later(d,f),slowmo:(k,d)=>MO.slowmo(k,d),canvas:cv,warm,yaw(d){yawOff+=d},render(){draw()},get scene(){return SC},
+return {ok:true,get hair(){return HAIR.last},kit:{SCENES,mk,amb,pl,dl,add,BX,CY,CN,SPH,M,E,tex,softTex,shiny,rr,pk,get HD(){return HD}},get wire(){return WIRE},setWire(v){WIRE=!!v;try{localStorage.setItem('undaground.wire',v?'1':'0')}catch(e){}rebuild()},get clay(){return CLAYV},setClay(v){CLAYV=!!v;rebuild()},get sheet(){return SHEET},setSheet(v){SHEET=!!v;rebuild()},view(a){VIEWA=a;yawOff=0},setEdges(v){EDGES=!!v;try{localStorage.setItem('undaground.edges',v?'1':'0')}catch(e){}},get edges(){return EDGES&&!HD},fov(v){cam.fov=cam.userData.fov=v||50;cam.updateProjectionMatrix()},mount,setScene,setMode,swap,shot,camReset,free(p,t){if(!p){FREE=null;return}FREE={p,t,n:FREE?1:0}},project(x,y,z){_pj.set(x,y,z).project(cam);return [_pj.x*.5+.5,.5-_pj.y*.5,_pj.z]},shake,punch,crowdPop,npc:who,say:sayLine,cue,pair:(a,b,d)=>pair(who(a),who(b),d,'two'),act:(w,n,o)=>MO.act(who(w),n,o),duo:(a,b,n,o)=>MO.duo(who(a),who(b),n,o),fight:brawl,mood:(w,m)=>MO.mood(who(w),m),over:(w,m)=>MO.over(who(w),m),home:w=>{const c=who(w);if(c)MO.home(c)},later:(d,f)=>MO.later(d,f),slowmo:(k,d)=>MO.slowmo(k,d),canvas:cv,warm,yaw(d){yawOff+=d},render(){draw()},get scene(){return SC},
   get quality(){return Q},get qualityName(){return QN[Q]},setQuality,cycleQuality(){const n=QS[(QS.indexOf(Q)+1)%QS.length];setQuality(n);return n}};
 })();

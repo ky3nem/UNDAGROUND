@@ -64,7 +64,7 @@ function songQ(pq){const stud=(STUDIO.find(x=>x[0]===S.studio)||[0,0,0,0])[3];le
 function grade(q){return q>=88?'S':q>=75?'A':q>=60?'B':q>=45?'C':q>=30?'D':'F'}
 function tierOf(f){let t=0;TIERS.forEach((x,i)=>{if(f>=x[0])t=i});return t}
 function stageName(){return (pick(NAMEP)+pick(NAMEW)+pick(['','','','4ever','666','x','2x','.exe'])).trim()}
-function homeScene(){if(S.jail>0)return ['cell',{}];const h=HOMES.find(x=>x[0]===S.home);return [h[3],{v:S.home}]}
+function homeScene(){if(S.jail>0)return ['cell',{}];const h=HOMES.find(x=>x[0]===S.home);return [h[3],window.cribKey?{v:S.home,cr:cribKey()}:{v:S.home}]}
 function carCol(){const c=S.cars.length?CARS.find(x=>x[0]===S.cars[S.cars.length-1]):null;return c?c[4]:'#0b0b0c'}
 function toast(t,sub,cls){const d=document.createElement('div');d.className='toast '+(cls||'');d.innerHTML=(sub?`<small>${sub}</small>`:'')+t;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),3200)}
 
@@ -259,6 +259,7 @@ function render(){
   $('#stats').innerHTML=rows.map(r=>`<div class="st ${r[2]||''}"><span>${r[0]}</span><i><b style="width:${Math.round(r[1])}%"></b></i><em>${Math.round(r[1])}</em></div>`).join('');
   $('#pips').textContent=S.jail>0?`locked up · ${S.jail}mo`:'✱'.repeat(Math.max(0,S.energy))+'·'.repeat(Math.max(0,maxEnergy()-S.energy));
   const sc=G3.scene;$('#vpTag').textContent=sc?sc.label:'';
+  if(window.HOOK_render)HOOK_render();
 }
 function maxEnergy(){return 6+(S.manager?1:0)-(S.job?2:0)+(window.energyBonus?energyBonus():0)}
 
@@ -281,7 +282,7 @@ function nextMonth(){
   total=Math.round(total);
   let gain=total*.025/(1+S.fans/2e6)+S.hype*S.fans*.0004+(S.discord?S.fans*.005:0);
   const churn=S.fans*(sinceRelease()>8?.03:.01);const dF=Math.round(gain-churn);S.fans=Math.max(0,S.fans+dF);
-  let inc=total*.0035*(1-S.cut);if(S.manager)inc*=.88;if(S.job)inc+=1300;
+  let inc=total*.0035*(1-S.cut)*(window.streamMod?streamMod():1);if(S.manager)inc*=.88;if(S.job)inc+=1300;
   const home=HOMES.find(h=>h[0]===S.home),cost=home[2]+S.cars.length*150+(window.monthlyCost?monthlyCost():0);
   const net=Math.round(inc-cost);S.money+=net;
   S.lastStreams=total;S.streamsTotal+=total;S.listeners=Math.round(total*.45+S.fans*.25);
@@ -328,7 +329,7 @@ function checkMilestones(){
 }
 function tourMonth(){
   S.tour--;const per=Math.round(5000+S.fans*.06);const m=Math.round(per*(S.label&&S.label.type==='major'?.5:1)*(S.manager?.88:1));
-  S.money+=m;add('fans',Math.round(S.fans*rnd(.05,.1)));add('health',-8);add('mood',rnd(-6,8));add('skill',2);add('heat',2);
+  S.money+=m;add('fans',Math.round(S.fans*rnd(.05,.1)));add('health',-8*(window.perk&&perk('lungs')?.5:1));add('mood',rnd(-6,8));add('skill',2);add('heat',2);if(window.DID)DID('tour');
   log(`Tour month: ${ri(6,14)} cities, ${usd(m)}.`,'good');
   if(chance(.35)){fireEvent({t:'Tour van broke down',x:'Somewhere in the desert, the van made a sound vans should not make.',ch:[['Rent a car and keep going',s=>{s.money-=Math.min(s.money,1500);return 'Expensive, but you made every show.'}],['Cancel two shows',s=>{add('rep',-4);add('fans',-Math.round(s.fans*.02));return 'Fans in two cities are furious.'}]]})}
   if(S.tour===0){log('Tour wrapped.','big');add('clout',6)}
@@ -352,9 +353,9 @@ function die(why){
 async function ending(title,why,kind){
   const leg=Math.round(S.fans/1000+S.streamsTotal/1e5+S.ach.length*10+S.rep);
   const endH=window.endingsSeen?endingsSeen(kind||(title==='Rest in peace'?'death':'retire')):'';
-  if(!S.endKind)S.endKind=kind||(title==='Rest in peace'?'death':'retire');S.legacy=leg;
+  if(!S.endKind)S.endKind=kind||(title==='Rest in peace'?'death':'retire');S.legacy=leg;const bankH=window.bankLife?bankLife(S,leg,TIERS[tierOf(S.fans)][1]):'';
   const heirs=window.heirChoices?heirChoices():[],heirH=heirs.length&&window.heirNote?heirNote(heirs):'';
-  const pick_=await popup({tag:'Legacy',title,text:`<p>${why}</p><p><b>${S.stage}</b> · ${TIERS[tierOf(S.fans)][1]}<br>${fmt(S.fans)} fans · ${fmt(S.streamsTotal)} lifetime streams<br>${released().length} songs out · ${S.projects.length} projects · ${S.ach.length} achievements</p><p>Legacy score: <b>${fmt(leg)}</b></p>${endH}${heirH}`,choices:heirs.map(h=>h.label).concat(['Start a new life']),sfx:'impact'});
+  const pick_=await popup({tag:'Legacy',title,text:`<p>${why}</p><p><b>${S.stage}</b> · ${TIERS[tierOf(S.fans)][1]}<br>${fmt(S.fans)} fans · ${fmt(S.streamsTotal)} lifetime streams<br>${released().length} songs out · ${S.projects.length} projects · ${S.ach.length} achievements</p><p>Legacy score: <b>${fmt(leg)}</b></p>${bankH}${endH}${heirH}`,choices:heirs.map(h=>h.label).concat(['Start a new life']),sfx:'impact'});
   clearTimeout(saveQ);saveQ=0;saveS=null;try{localStorage.removeItem(SAVE)}catch(e){}
   const par=S;S=null;window.S=null;
   if(pick_<heirs.length&&window.playAsHeir){try{playAsHeir(par,heirs[pick_]);return}catch(e){console.error(e)}}
@@ -510,7 +511,7 @@ me(){
      else if(a==='title'){save();closeSheet();goTitle()}}});
 }
 };
-Object.assign(window,{ending,person,TABS,CINE,list,result,fireEvent,popup,enqueue,toast,closeSheet,openSheet,render,save,pickEvent,grade,openShop,openCars,openHomes,openStudio,openWardrobe,refreshHome,party,maxEnergy,die,openCreator,songName,runCine,homeScene,carCol});
+Object.assign(window,{crRef:()=>CR,drawCreator,openShows,openSongForm,openCatalog,GRADE:grade,ending,person,TABS,CINE,list,result,fireEvent,popup,enqueue,toast,closeSheet,openSheet,render,save,pickEvent,grade,openShop,openCars,openHomes,openStudio,openWardrobe,refreshHome,party,maxEnergy,die,openCreator,songName,runCine,homeScene,carCol});
 document.querySelectorAll('.dock [data-tab]').forEach(b=>b.onclick=()=>{if(qBusy||!S)return;AU.play('tab');TABS[b.dataset.tab]()});
 $('#ageBtn').onclick=nextMonth;
 $('#menuBtn').onclick=()=>{if(qBusy||!S)return;AU.play('tab');TABS.me()};
@@ -518,8 +519,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sheet').classLi
 
 // ---------- studio actions ----------
 function openSongForm(){
-  const prods=[{id:'self',n:'Self-produced',q:Math.round(S.prod)}].concat(unlockedProducers().filter(p=>S.rel[p.id]||p.id==='nyx').map(p=>({id:p.id,n:p.n,q:p.q})));
-  let st={t:songName(),g:S.genre,p:prods[prods.length-1].id,f:[]};const fc=window.featCands?featCands():[];
+  const prods=[{id:'self',n:'Self-produced',q:Math.round(S.prod)}].concat(window.labBeats?labBeats():[]).concat(unlockedProducers().filter(p=>S.rel[p.id]||p.id==='nyx').map(p=>({id:p.id,n:p.n,q:p.q})));
+  let st={t:songName(),g:S.genre,p:prods[prods.length-1].id,f:[]};if(window.LABPICK){const lp=prods.find(p=>p.id===LABPICK);if(lp){st.p=lp.id;st.g=lp.g}window.LABPICK=null}const fc=window.featCands?featCands():[];
   const draw=()=>`<div class="form">
     <div class="fld"><label for="sT">Title</label><div class="row2"><input id="sT" maxlength="26" value="${st.t}"><button class="ghost" id="sR">Random</button></div></div>
     <div class="fld"><span class="lb">Sound</span><div class="chips">${GENRES.map(g=>`<button class="chip ${st.g===g[0]?'on':''}" data-g="${g[0]}">${g[1]}${g[0]===S.trend?'<small>trending</small>':''}</button>`).join('')}</div></div>
@@ -528,16 +529,16 @@ function openSongForm(){
     <div class="row2"><button class="cta" id="sGo2">Studio session · make it yourself</button><button class="ghost" id="sGo">Quick record</button></div><p class="desc">Studio session: build the beat by ear, sing the take with your finger, punch in the weak lines, then hear the song you made. Nail it for up to +12 quality, miss and it costs you. Both cost ✝✝.</p></div>`;
   const bind=b=>{b.onclick=e=>{const g=e.target.closest('[data-g]'),p=e.target.closest('[data-p]'),fb=e.target.closest('[data-f]');st.t=$('#sT').value;
     if(fb){const c=fc.find(x=>x.id===fb.dataset.f);if(!c||c.fixed)return;if(c.lock){AU.play('bad');return toast(c.n+': '+c.lock)}const i=st.f.indexOf(c.id);if(i>=0)st.f.splice(i,1);else{if(st.f.length+(S.inv.feat?1:0)>=3){AU.play('bad');return toast('Three features max.')}st.f.push(c.id)}AU.play('click');b.innerHTML=draw()}
-    else if(g){st.g=g.dataset.g;AU.play('click');b.innerHTML=draw()}else if(p){st.p=p.dataset.p;AU.play('click');b.innerHTML=draw()}
+    else if(g){st.g=g.dataset.g;AU.play('click');b.innerHTML=draw()}else if(p){st.p=p.dataset.p;{const lb=prods.find(x=>x.id===st.p);if(lb&&lb.g)st.g=lb.g}AU.play('click');b.innerHTML=draw()}
     else if(e.target.id==='sR'){st.t=songName();$('#sT').value=st.t;AU.play('click')}
     else if(e.target.id==='sGo'||e.target.id==='sGo2'){if(S.energy<2){AU.play('bad');return toast('Not enough energy.')}
       const FS=fc.filter(c=>c.fixed||st.f.includes(c.id)),fcost=FS.reduce((a,c)=>a+(c.cost||0),0);if(S.money<fcost){AU.play('bad');return toast(`Those features cost ${usd(fcost)}.`)}
-      S.energy-=2;S.money-=fcost;closeSheet();const live=e.target.id==='sGo2';enqueue(async()=>{let bonus=0;const mg=window.studioSession||window.rhythmGame;if(live&&mg){const sc=await mg('Studio session · '+(cleanTxt(st.t)||'untitled'),{words:cleanTxt(st.t),g:st.g,by:st.p==='self'?null:prods.find(x=>x.id===st.p).n,keep:1});bonus=Math.round(sc*20-8)}
+      S.energy-=2;S.money-=fcost;closeSheet();const live=e.target.id==='sGo2';enqueue(async()=>{let bonus=0;const mg=window.studioSession||window.rhythmGame;if(live&&mg){const sc=await mg('Studio session · '+(cleanTxt(st.t)||'untitled'),{words:cleanTxt(st.t),g:st.g,by:st.p==='self'||/^lab:/.test(st.p)?null:prods.find(x=>x.id===st.p).n,keep:1,lab:window.labGet?labGet(st.p):null});bonus=window.perk&&perk('perf')?Math.round(sc*28-9):Math.round(sc*20-8)}else if(window.perk&&perk('quick'))bonus=6
       const pr=prods.find(x=>x.id===st.p);
       let q=bonus+songQ(pr.q)+(st.g===S.genre?3:-4)+(st.g===S.trend?2:0)+rel(st.p)/25+FS.reduce((a,c)=>a+c.q,0)+(FS.length>1?(FS.length-1)*2:0);
-      const g=makeSong({t:cleanTxt(st.t)||songName(),g:st.g,p:st.p,q:clamp(q,3,99),feat:FS.length?featName(FS.map(c=>c.n)):null});g.fn=FS.length;if(live&&window.TAKES)TAKES.keep(g);
+      const g=makeSong({t:cleanTxt(st.t)||songName(),g:st.g,p:/^lab:/.test(st.p)?'self':st.p,q:clamp(q,3,99),feat:FS.length?featName(FS.map(c=>c.n)):null});g.fn=FS.length;if(live&&window.TAKES)TAKES.keep(g);
       FS.forEach(c=>{if(c.fixed)delete S.inv.feat;else if(S.rel[c.id])relAdd(c.id,4)});if(FS.length>1)ach('posse_cut');if(window.pizzaCheck)pizzaCheck(g.t,g);
-      add('skill',1);if(st.p!=='self')relAdd(st.p,3);else add('prod',1);
+      add('skill',1);if(/^lab:/.test(st.p)){add('prod',1);if(window.labUsed)labUsed(st.p,g)}else if(st.p!=='self')relAdd(st.p,3);else add('prod',1);
       log(`Recorded "${g.t}"${g.feat?' feat. '+g.feat:''} — ${GN(g.g)}, grade <b>${grade(g.q)}</b>.`);
       if(!S.ach.includes('first_song')){ach('first_song');cine('record',{t:g.t})}
       if(window.genreClip)genreClip(g);
@@ -573,17 +574,18 @@ function openCatalog(){
 
 // ---------- career actions ----------
 function openShows(){
-  list('Book a show',VENUES.map(v=>({t:v.n,d:`${v.d} Cap ${fmt(v.cap)}${v.pay?' · up to '+usd(v.pay):''}`,e:2,lock:S.fans<v.min?`Needs ${fmt(v.min)} fans`:0,fn:()=>doShow(v)})));
+  list('Book a show',VENUES.map(v=>({t:v.n,d:`${v.d} Cap ${fmt(v.cap)}${v.pay?' · up to '+usd(v.pay):''}`,e:2,lock:S.fans<v.min?`Needs ${fmt(v.min)} fans`:0,keep:window.preShow?1:0,defer:window.preShow?1:0,fn:()=>window.preShow?preShow(v,doShow):doShow(v)})));
 }
 function doShow(v){
-  const turnout=v.id==='house'?ri(20,40):Math.min(v.cap,Math.round(S.fans*rnd(.015,.05)*(1+S.hype/50)+ri(5,40)));
+  const SM=window.showMods?showMods(v):{fans:1,pay:1,hp:1};
+  const turnout=v.id==='house'?ri(20,40):Math.min(v.cap,Math.round(S.fans*rnd(.015,.05)*(1+S.hype/50)*(v.tm||1)+ri(5,40)));
   const sold=turnout>=v.cap;
   const perf=S.skill*.5+S.rep*.15+S.hype*.15+S.mood*.1+(rel('tre')>60?5:0)+rnd(-10,12)+(window.perfBonus?perfBonus():0);
-  const pay=Math.round(v.pay*(turnout/v.cap)*(S.manager?.88:1)*(S.label&&S.label.type==='major'?.6:1));
-  add('fans',Math.round(turnout*(perf/60)*rnd(.3,.8)+(sold?v.cap*.15:0)));add('clout',v.cap/500+(sold?2:0));
-  S.money+=pay;add('health',-3);add('mood',perf>45?6:-4);add('heat',S.genre==='rage'?3:1);add('skill',1);add('hype',2);
-  S.flags.lastShow=S.months;ach('first_show');if(sold)ach('sold_out');if(v.id==='arena')ach('arena');
-  const L1={house:'A living room. Forty people. One speaker.',basement:'Low ceiling. Sweat on the walls.',club:'A real stage. A real sound guy.',venue:'Your name on the marquee.',arena:'Fifteen thousand phones in the air.'}[v.id];
+  const pay=Math.round(v.pay*(turnout/v.cap)*(S.manager?.88:1)*(S.label&&S.label.type==='major'?.6:1)*SM.pay);
+  add('fans',Math.round((turnout*(perf/60)*rnd(.3,.8)+(sold?v.cap*.15:0))*SM.fans));add('clout',v.cap/500+(sold?2:0));
+  S.money+=pay;add('health',-3*SM.hp);add('mood',perf>45?6:-4);add('heat',S.genre==='rage'?3:1);add('skill',1);add('hype',2);
+  S.flags.lastShow=S.months;if(window.DID)DID('show',{v,perf,sold,turnout});ach('first_show');if(sold)ach('sold_out');if(v.id==='arena')ach('arena');
+  const L1=v.l1||{house:'A living room. Forty people. One speaker.',basement:'Low ceiling. Sweat on the walls.',club:'A real stage. A real sound guy.',venue:'Your name on the marquee.',arena:'Fifteen thousand phones in the air.'}[v.id];
   cine('show',{v,line1:L1,line2:sold?'Sold out.':`${turnout} people showed up.`,line3:perf>55?'They knew every word.':'Not your best night.'});
   log(`${v.n}: ${turnout}${sold?' (sold out)':''} people${pay?', '+usd(pay):''}. ${perf>55?'Crowd went crazy.':'Rough set.'}`,perf>55?'good':'');
   const evs=SHOW_EVENTS.filter(e=>!e.c||e.c(v));
@@ -651,7 +653,7 @@ function sw(label,key,cols,val){return `<div class="fld"><span class="lb">${labe
 function lockedFor(key,v){const k=key+':'+v;if(!LOCKED[k])return '';if(S&&S.owned[k])return '';if(window.SECRET_LOCK&&SECRET_LOCK[k])return 'Locked · ???';if(TROPHY[k])return 'Locked · take it from '+TROPHY[k];if(window.FGIFT&&FGIFT[k])return 'Locked · become close friends with '+FGIFT[k];return `Locked · ${usd(LOCKED[k])} at the boutique`}
 function drawCreator(){
   const L=CR.look;
-  $('#cTabs').innerHTML=CTABS.filter(t=>!(wardrobe&&t[0]==='identity')).map(t=>`<button data-t="${t[0]}" class="${crTab===t[0]?'on':''}">${t[1]}</button>`).join('');
+  $('#cTabs').innerHTML=CTABS.concat(window.CTABX||[]).filter(t=>!(wardrobe&&(t[0]==='identity'||t[2]))).map(t=>`<button data-t="${t[0]}" class="${crTab===t[0]?'on':''}">${t[1]}</button>`).join('');
   let h='';
   if(crTab==='identity'){
     h=`<div class="fld"><label for="crName">Real name</label><input id="crName" maxlength="20" value="${CR.name}"></div>
@@ -665,6 +667,7 @@ function drawCreator(){
     h=cyc('Top','top',OPT.top,L.top,lockedFor)+sw('Top colour','topCol',DROP.sw('top',L.top),L.topCol)+cyc('Bottoms','bottom',OPT.bottom,L.bottom,lockedFor)+sw('Bottoms colour','botCol',DROP.sw('bottom',L.bottom),L.botCol)+cyc('Shoes','shoes',OPT.shoes,L.shoes,lockedFor)+sw('Shoe colour','shoeCol',DROP.sw('shoes',L.shoes),L.shoeCol);
   }else if(crTab==='extras'){
     h=cyc('Neck','neck',OPT.neck,L.neck,lockedFor)+cyc('Face tattoos','face',OPT.face,L.face)+cyc('Piercings','pierce',OPT.pierce,L.pierce)+cyc('Grill','grill',OPT.grill,L.grill,lockedFor)+cyc('Gloves','gloves',OPT.gloves,L.gloves)+cyc('Earrings','ears',OPT.ears,L.ears||'none')+cyc('Wrist','wrist',OPT.wrist,L.wrist||'none')+cyc('Arm tattoos','tats',OPT.tats,L.tats||'none')+cyc('Neck tattoo','ntat',OPT.ntat,L.ntat||'none')+cyc('Bag','bag',OPT.bag,L.bag||'none',lockedFor)+cyc('In hand','hold',OPT.hold,L.hold||'none');
+  }else if(window.CTABH&&CTABH[crTab]){h=CTABH[crTab](CR)
   }else{
     h=`<p class="desc">Starting points based on what the 2025–26 underground actually wears. Tweak anything after.</p><div class="chips">${PRESETS.map((p,i)=>`<button class="chip" data-pr="${i}">${p[0]}</button>`).join('')}</div><button class="ghost" id="crShuffle">Randomize everything</button>`;
   }
@@ -721,7 +724,7 @@ $('#cGo').onclick=()=>{
   AU.play('impact');
   if(wardrobe){S.look=CR.look;add('mood',2);log(`New fit. Drip ${drip()}.`);show('game');refreshHome();save();return}
   CR.name=cleanTxt(CR.name,20)||pick(NAMES);CR.stage=cleanTxt(CR.stage,20)||stageName();
-  S=window.S=newState(CR);if(CR.heir&&window.applyHeir)applyHeir(S,CR.heir);group();
+  S=window.S=newState(CR);if(CR.heir&&window.applyHeir)applyHeir(S,CR.heir);group();if(window.onNewLife)onNewLife(S,CR);
   log(`You are <b>${S.name}</b>, ${S.age}, from ${S.city}. You go by <b>${S.stage}</b>.`,'big');
   log(`Your sound: ${GN(S.genre)}. The scene right now is obsessed with ${GN(S.trend)}.`);
   log('Tip: Studio → Record a song. Then hit Next month.');
